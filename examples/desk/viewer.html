@@ -55,7 +55,7 @@ label input{width:17px;height:17px;margin:0}
 #zoomCorner:hover{border-color:var(--accent)}
 #range{width:100%;margin:10px 0 0;display:block}
 output{color:var(--accent);font:600 13px var(--mono)}
-#phase{font-size:13px;color:var(--accent);font-weight:600;margin:9px 0}
+#phase{gap:12px;font-size:13px;color:var(--accent);font-weight:600;margin:9px 0}
 #steps{display:flex;gap:6px;flex-wrap:wrap}
 #steps button{flex:auto;font-size:12px;padding:6px 9px}
 #steps button[aria-pressed=true]{color:var(--accent);border-color:#aed5cd;background:var(--tint)}
@@ -139,10 +139,11 @@ nav button{padding:8px 4px}
 </section>
 <section>
 <h2>{{共同尺寸|Shared dimensions}}</h2>
-<p>{{四柱占据外角，1080 mm 前后梁与 480 mm 侧梁分别顶住立柱相邻两面。|Each 1080 mm long rail and 480 mm side rail meet adjacent faces of a corner leg.}}</p>
-<p>{{桦木多层板 1200 × 600 × 24 mm，四边各伸出 20 mm。骨架 1160 × 560 × 726 mm，采用 40 × 40 mm 铝型材。|A 1200 × 600 × 24 mm birch plywood top overhangs the frame by 20 mm on each side. The 1160 × 560 × 726 mm frame uses 40 × 40 mm extrusions.}}</p>
+<p>{{四柱占据外角，1100 mm 前后梁与 500 mm 侧梁分别顶住立柱相邻两面。|Each 1100 mm long rail and 500 mm side rail meet adjacent faces of a corner leg.}}</p>
+<p>{{桦木多层板 1200 × 600 × 24 mm，四边各伸出 20 mm。骨架 1160 × 560 × 726 mm，采用欧标 3030 槽 8 铝型材。|A 1200 × 600 × 24 mm birch plywood top overhangs the frame by 20 mm on each side. The 1160 × 560 × 726 mm frame uses 30 × 30 mm extrusions with 8 mm slots.}}</p>
 </section>
 <section id="source">
+<p>{{本例在库截面上将芯孔改为 Ø5.0 mm，用于演示 M6 攻丝。原库 Ø6.8 mm 芯孔无法直接攻 M6，采购前请确认实物截面。|For the M6 example, the library profile is adapted to a 5.0 mm core. The original 6.8 mm core cannot be tapped directly for M6. Check the actual stock first.}}</p>
 <p>{{分解位移仅作示意。采购加工前核实槽形、孔位、工具空间和连接承载力。|Offsets in the exploded view are illustrative. Verify slot fit, hole locations, tool access and joint capacity before fabrication.}}</p>
 {{型材截面改编自|Profile adapted from}} <a href="/*PROFILE_URL*/" target="_blank" rel="noopener noreferrer">FreeCAD-library</a> · /*AUTHOR*/ · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>
 </section>
@@ -199,7 +200,7 @@ nav button{padding:8px 4px}
         const member="PXY".includes(prefix);
         const isTop=prefix==="B"||prefix==="T"||(angled?(prefix==="D"||"NSW".includes(prefix)&&n>16):prefix==="W");
         const isCorner=!isTop&&(member?n===1:x<170&&y<170);
-        const meta={id,n,prefix,member,isTop,isCorner,obj,center,size,origin:obj.position.clone(),
+        const meta={id,n,prefix,member,isTop,isCorner,obj,center,size,origin:obj.position.clone(),quaternion:obj.quaternion.clone(),
           xSign:x<580?1:-1,ySign:y<280?1:-1,drawables:[]};
         obj.traverse(child=>{
           if(!child.isMesh)return;
@@ -220,6 +221,26 @@ nav button{padding:8px 4px}
       return items;
     }
     const table={angle:prepare(angle,true),tap:prepare(tap,false)};
+    // A 4 mm across-flats hex key is an assembly aid, outside the parts list.
+    function hexBar(length){
+      const shape=new T.PlaneGeometry(1,1,6,1);
+      const positions=shape.attributes.position;
+      for(let row=0;row<2;row++)for(let n=0;n<=6;n++){
+        const theta=Math.PI*n/3,r=.004/Math.sqrt(3);
+        positions.setXYZ(row*7+n,r*Math.cos(theta),r*Math.sin(theta),row*length);
+      }
+      shape.computeBoundingSphere();
+      const bar=new T.Mesh(shape,new T.MeshBasicMaterial({color:0x085ecb,side:T.DoubleSide}));
+      const rim=new T.LineSegments(new T.EdgesGeometry(shape,20),new T.LineBasicMaterial({color:0x144186,opacity:.72,transparent:true}));
+      bar.add(rim);
+      return bar;
+    }
+    const tool=hexBar(.062),handle=hexBar(.022);
+    handle.position.z=.060;
+    handle.rotation.x=-Math.PI/2;
+    tool.add(handle);
+    tool.visible=false;
+    scene.add(tool);
     const shadeCanvas=document.createElement("canvas");
     shadeCanvas.width=shadeCanvas.height=256;
     const brush=shadeCanvas.getContext("2d");
@@ -244,13 +265,13 @@ nav button{padding:8px 4px}
       P:"{{立柱|Leg}}",X:"{{前后横梁|Long rail}}",Y:"{{侧梁|Side rail}}",
       B:"{{桦木多层板|Birch plywood}}",J:"{{骨架角码|Frame bracket}}",
       D:"{{桌面角码|Desktop bracket}}",T:"{{桌面木螺钉|Wood screw}}",
-      S:"{{M6 内六角圆柱头螺钉|M6 socket head screw}}",W:"{{平垫|Washer}}",
-      N:"{{槽螺母|Slot nut}}",F:"{{定位弹片|Retaining spring}}"
+      S:"{{M6 × 12 杯头螺钉|M6 × 12 socket head screw}}",W:"{{平垫|Washer}}",
+      N:"{{槽螺母|Slot nut}}",F:"{{弹性扣件|Spring fastener}}"
     };
     function description(item){
-      if(item.prefix==="T")return "{{木螺钉|Wood screw}} 4.5 × "+(isAngle()?"20":"45");
-      if(item.prefix==="H")return isTapEnd(item.n)?"{{M8 × 40 梁端螺钉|M8 × 40 rail screw}}":"{{M6 × 25 立柱螺钉|M6 × 25 leg screw}}";
-      if(item.prefix==="N"&&!isAngle())return "{{弹片槽螺母|Spring-loaded slot nut}}";
+      if(item.prefix==="T")return "{{木螺钉|Wood screw}} 4.5 × "+(isAngle()?"20":"40");
+      if(item.prefix==="H")return isTapEnd(item.n)?"{{M6 × 30 杯头螺钉|M6 × 30 socket head screw}}":"{{M6 × 10 圆头 · 304 不锈钢|M6 × 10 button head · 304 stainless}}";
+      if(item.prefix==="F")return "{{弹性扣件 · 厚 1.5 / 孔 Ø8.2|Spring fastener · 1.5 thick / Ø8.2 bore}}";
       return naming[item.prefix]||"{{零件|Part}}";
     }
     function select(item){
@@ -270,10 +291,11 @@ nav button{padding:8px 4px}
         [75,"{{柱面|Leg bolts}}","{{从立柱相邻两面分别向外拆出|Remove screws from adjacent leg faces}}"],
         [100,"{{角码|Brackets}}","{{分离梁下角码，槽螺母留在槽内|Release brackets, keeping nuts in slots}}"]
       ]:[
-        [42,"M8","{{沿 X 轴从立柱外侧抽出 M8|Pull out the M8 along X through the leg}}"],
-        [61,"M6","{{沿侧梁退 28 mm，整颗 M6 移入工具窗|Retract the M6 by 28 mm into the access slot}}"],
-        [78,"{{上提|Lift}}","{{从侧梁工具窗上方取出 M6|Lift the M6 out through the top of the rail}}"],
-        [100,"{{分梁|Rails}}","{{沿相互垂直的方向分开两根梁|Separate rails along perpendicular axes}}"]
+        [36,"{{杯头|Socket head}}","{{先从柱外取出 M6 × 30 杯头|Remove the M6 × 30 through the leg first}}"],
+        [46,"{{前后梁|Long rails}}","{{沿 X 轴分开前后梁与立柱|Separate long rails from legs along X}}"],
+        [59,"{{扳手|Hex key}}","{{4 mm 六角扳手穿柱松开圆头螺钉|Reach the button head with a 4 mm hex key}}"],
+        [81,"{{上提|Lift}}","{{侧梁和扣件一起沿柱槽上提|Lift side rail and fasteners out of the slots}}"],
+        [100,"{{扣件|Fastener}}","{{分开弹性扣件与圆头螺钉|Separate spring fastener and button head}}"]
       ];
       return visibleHardware()?first.concat(rest):first;
     }
@@ -298,13 +320,13 @@ nav button{padding:8px 4px}
       $("zoomCorner").textContent=corner()?"{{返回整桌|Return to full desk}}":"{{近看左前角|Inspect the front-left corner}}";
       $("title").textContent=(isAngle()?"{{A · 角码版|A · Brackets}}":"{{B · 攻丝打孔版|B · Machined}}")+"   /   "+
         (corner()?(isAngle()?"{{左前角仰视|Front left, from below}}":"{{左前角俯视|Front left, from above}}"):view==="under"?"{{桌底|Underside}}":"{{整桌|Full desk}}");
-      $("subtitle").textContent=corner()?(isAngle()?"{{两只梁下角码分别接立柱相邻两面|Two brackets beneath the rails}}":"{{柱外沉孔 Ø15 深 15 mm，侧梁工具窗 16 × 36 mm|Leg counterbore Ø15 × 15 mm · Side rail slot 16 × 36 mm}}"):
+      $("subtitle").textContent=corner()?(isAngle()?"{{两只梁下角码分别接立柱相邻两面|Two brackets beneath the rails}}":"{{立柱外侧沉孔 Ø12 深 12 mm · 扳手通孔 Ø5.5 mm|Leg counterbore Ø12 × 12 mm · Hex key access Ø5.5 mm}}"):
         view==="under"?(isAngle()?"{{从桌面角码向上锁入板底|Wood screws through desktop brackets}}":"{{从横梁下方向上锁入板底|Wood screws through the long rails}}"):
         (topShown()?"{{成品外廓 1200 × 600 × 750 mm|Overall 1200 × 600 × 750 mm}}":"{{骨架 1160 × 560 × 726 mm|Frame 1160 × 560 × 726 mm}}");
-      $("partNumber").textContent=isAngle()?"AD-1200-A2":"AD-1200-T2";
+      $("partNumber").textContent=isAngle()?"AD-1200-A3":"AD-1200-T3";
       $("method").textContent=isAngle()?
         "{{每角两只角码装在梁下，分别连接两根梁与立柱。每只角码用两套 M6 紧固件，型材无需钻孔或攻丝。桌板另由八只角码从下方固定。|Two brackets under the rails attach to adjacent faces of each leg. Each takes two M6 fastener sets. The frame needs no drilling or tapping. Eight more brackets secure the desktop.}}":
-        "{{M8 × 40 从立柱外侧穿入，拧进前后梁端孔。M6 × 25 从侧梁工具窗放入，拧进立柱另一面的弹片螺母。两条路径相互垂直，装桌板前先紧固。|An M8 × 40 screw passes through the leg into the long rail. An M6 × 25 screw drops through the side rail slot and engages a spring nut on the adjacent leg face. Tighten both before fitting the desktop.}}";
+        "{{先用 M6 × 10 圆头螺钉将弹性扣件预装在侧梁两端，随梁从柱顶入槽。用 4 mm 六角扳手穿柱锁紧，再装 M6 × 30 杯头连接前后梁。先装杯头会挡住扳手。|Pre-fit spring fasteners to both ends of each side rail with M6 × 10 button heads. Slide them into the leg slots from above. Tighten with a 4 mm hex key through the leg, then fit the M6 × 30 socket heads for the long rails. Fitting them first blocks the key.}}";
       $("ghostLabel").hidden=!corner();
       $("top").disabled=corner();
       if(corner())$("top").checked=false;
@@ -316,16 +338,22 @@ nav button{padding:8px 4px}
       const bottom=smooth(spread,mount,50);
       const face=smooth(spread,50,75);
       const release=smooth(spread,75,100);
-      const withdraw=smooth(spread,mount,42);
-      const retract=smooth(spread,42,61);
-      const raise=smooth(spread,61,78);
-      const open=smooth(spread,78,100);
+      const withdraw=smooth(spread,mount,36);
+      const longRail=smooth(spread,36,46);
+      const access=smooth(spread,46,56)*(1-smooth(spread,60,67));
+      const raise=smooth(spread,67,81);
+      const separate=smooth(spread,81,100);
+      tool.visible=!isAngle()&&visibleHardware()&&access>0;
+      // The tool approaches H02 from the front (+Y) only after H01 clears its path.
+      tool.position.copy(CAD(15-(corner()?0:48*longRail),25.15-36*(1-access),711));
+      tool.rotation.z=Math.PI/3*smooth(spread,56,60);
       for(const r of table[variant].values()){
         const {obj,id,prefix:p,n,xSign:sx,ySign:sy}=r;
         obj.visible=(!corner()||r.isCorner)&&(r.member||(r.isTop?topShown():visibleHardware()));
         obj.position.copy(r.origin);
+        obj.quaternion.copy(r.quaternion);
         if(r.member){
-          const faded=corner()&&$("ghost").checked;
+          const faded=corner()&&($("ghost").checked||(tool.visible&&id==="P01"));
           for(const {material,wire} of r.drawables){
             wire.material=faded?ghostStyle:style;
             if(material.transparent!==faded){material.transparent=faded;material.needsUpdate=true;}
@@ -357,21 +385,22 @@ nav button{padding:8px 4px}
             }
           }
         }else{
-          // In the full frame, move both outer legs away from each rail.
-          // In the corner view, keep P01 fixed and move X01 and Y01 apart.
-          const dx=60*open*sx,dy=60*open*sy;
-          if(!corner()){
-            if(p!=="X")x-=dx;
-            if(p!=="Y")y-=dy;
-          }else{
-            if(p==="X")x+=60*open;
-            if(p==="Y")y+=60*open;
-          }
-          if(p==="H"&&isTapEnd(n))x-=73*sx*withdraw;
-          if(p==="H"&&!isTapEnd(n)){
-            // The 31 mm screw envelope must be wholly inside the 36 mm window before lifting.
-            y+=sy*(28*retract+60*open);
-            z+=raise*62;
+          // A full rail cannot move away from both end posts simultaneously.
+          // Keep the leg fixed in detail view, and open the two side frames in the full view.
+          if(corner()){
+            if(p==="X")x+=48*longRail;
+          }else if(p!=="X")x-=sx*48*longRail;
+          if(p==="H"&&isTapEnd(n))x-=sx*56*withdraw;
+          if(p==="Y"||p==="F"||(p==="H"&&!isTapEnd(n))){
+            z=51*raise;
+            if(p==="F")y=-sy*18*separate;
+            if(p==="H")y=-sy*41*separate;
+            if(id==="H02"&&access>0){
+              // Rotate the socket with its key around the screw axis.
+              const pivot=CAD(15,26.5,711);
+              obj.position.sub(pivot).applyQuaternion(tool.quaternion).add(pivot);
+              obj.quaternion.premultiply(tool.quaternion);
+            }
           }
         }
         obj.position.add(CAD(x,y,z));
@@ -392,7 +421,7 @@ nav button{padding:8px 4px}
     }
     function animate(to){
       stop();
-      const start=performance.now(),from=spread,duration=Math.max(300,Math.abs(to-from)*33);
+      const start=performance.now(),from=spread,duration=Math.max(300,Math.abs(to-from)*(isAngle()?35:57));
       function tick(time){
         const t=Math.min(1,(time-start)/duration);
         spread=from+(to-from)*smooth(t,0,1);
@@ -405,7 +434,7 @@ nav button{padding:8px 4px}
     function fit(){
       let horizontal=1.62,vertical=1.25;
       if(view==="under"){horizontal=1.6;vertical=1.21;}
-      if(corner()){horizontal=isAngle()?.308:.322;vertical=isAngle()?.267:.265;}
+      if(corner()){horizontal=isAngle()?.283:.245;vertical=isAngle()?.247:.221;}
       const span=Math.max(horizontal/Math.max(120,width-58),vertical/Math.max(120,height-(height<450?105:164)));
       camera.left=-width*span/2; camera.right=-camera.left;
       camera.top=(height/2-(corner()?10:0))*span;
@@ -413,8 +442,8 @@ nav button{padding:8px 4px}
       camera.updateProjectionMatrix();
     }
     function frame(){
-      const target=corner()?(isAngle()?CAD(49,49,655):CAD(27,38,721)):CAD(580,280,390);
-      const eye=corner()?(isAngle()?CAD(1,1,-.75):CAD(-1,-.92,2.08)):view==="under"?CAD(.54,-.86,-2.3):CAD(.81,-1.47,.78);
+      const target=corner()?(isAngle()?CAD(44,44,665):CAD(17,14,723)):CAD(580,280,390);
+      const eye=corner()?(isAngle()?CAD(1,1,-.75):CAD(-1,-1.04,1.01)):view==="under"?CAD(.54,-.86,-2.3):CAD(.81,-1.47,.78);
       controls.target.copy(target);
       camera.position.copy(target).addScaledVector(eye.normalize(),4);
       camera.zoom=1;
@@ -467,21 +496,28 @@ nav button{padding:8px 4px}
       }
       if(corner()){
         if(!visibleHardware())return;
+        if(tool.visible){
+          const [x,y]=at(tool.position.clone().add(V(0,0,.056)));
+          dot(x,y);
+          const ox=Math.min(width-58,x+56);
+          line(x,y,ox,y+34);
+          node("text",{x:ox,y:y+51},"{{扳手 4 mm|4 mm key}}");
+        }
         const locators=isAngle()?
           [["J01","{{前梁|Front rail}}"],["J02","{{侧梁|Side rail}}"]]:
-          [["H01","M8 × 40"],["H02","M6 × 25"]];
+          [["H01","M6 × 30"],["H02","M6 × 10"]];
         const pts=locators.map(([key,text])=>{
           const item=table[variant].get(key);
           const point=item.center.clone().add(item.obj.position).sub(item.origin);
-          if(key==="H01")point.x=item.obj.position.x+.007;
-          if(key==="H02")point.z=item.obj.position.z-.061;
+          if(key==="H01")point.x=item.obj.position.x+.006;
+          if(key==="H02"){point.x=.015;point.y=.711+.051*smooth(spread,67,81);point.z=-.0235+.041*smooth(spread,81,100);}
           return {xy:at(point),label:key+" · "+text};
         }).sort((a,b)=>a.xy[0]-b.xy[0]);
         for(const [index,{xy:[x,y],label}] of pts.entries()){
           if(x<0||x>width||y<0||y>height)continue;
           const dir=index?1:-1;
           const tx=index?width-73:73;
-          const below=!isAngle()&&label.includes("M8");
+          const below=!isAngle()&&label.includes("H01");
           const ty=Math.max(97,Math.min(height-115,below?y+64:y-64));
           line(x,y,x+dir*33,ty);
           line(x+dir*33,ty,tx-dir*55,ty);

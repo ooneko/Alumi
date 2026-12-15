@@ -59,18 +59,20 @@
 
 ## 5. 同一张书桌，角码和攻丝打孔怎么选？
 
-两版书桌都是 **1200 × 600 × 750 mm**。同一份下料单，8 根 4040 铝型材，净长 6.024 m。桌面用 24 mm 桦木多层板，都从底下固定，正面不露钉头。
+两版都用欧标 3030 槽 8 型材，8 根净长 6.104 m。桌面用 24 mm 桦木多层板，成品 **1200 × 600 × 750 mm**。两版都从底下固定桌板，正面不露钉。
 
-![切换全角码与全攻丝打孔两版书桌，查看三向节点与桌面底部](docs/demo/desk-zh.gif)
+![两版 3030 书桌的相邻柱面连接。左侧是梁下角码，右侧是圆头螺钉、弹性扣件和穿柱杯头螺钉](docs/demo/desk-zh.gif)
 
-| 方案 | 三根型材怎么接 | 桌面怎么装 |
+| 方案 | 三向节点 | 桌面固定 |
 |---|---|---|
-| [全角码版](https://github.com/ooneko/Alumi/releases/download/v0.2.0/desk-angle.zip) | 每个角用两只角码，把两根横梁分别连到立柱。型材只直切，不钻孔 | 8 只 L 型角码连接横梁内槽与板底 |
-| [全攻丝打孔版](https://github.com/ooneko/Alumi/releases/download/v0.2.0/desk-tap.zip) | 柱面做平底沉孔，M8 杯头螺钉穿柱拧进横梁端孔。M6 从侧梁端部通孔拧进柱槽内的弹片螺母 | 螺钉从前后梁底部向上锁入板底，不用角码 |
+| [全角码版](https://github.com/ooneko/Alumi/releases/download/v0.2.1/desk-angle.zip) | 每角两只角码，分别将前后梁和侧梁接到立柱相邻面。型材只直切 | 8 只 L 型角码从板底固定 |
+| [全攻丝打孔版](https://github.com/ooneko/Alumi/releases/download/v0.2.1/desk-tap.zip) | 侧梁端装弹性扣件和 M6 × 10 圆头螺钉。另一向用 M6 × 30 杯头螺钉穿柱锁入前后梁 | 从前后梁底向上锁入桌板，不用角码 |
 
-[下载可切换的书桌模型](https://github.com/ooneko/Alumi/releases/download/v0.2.0/desk-zh.html) · [查看三向节点尺寸](examples/desk/README.md)
+[打开两种接法的三维对比](https://github.com/ooneko/Alumi/releases/download/v0.2.1/desk-zh.html) · [查看尺寸与安装顺序](examples/desk/README.md)
 
-两版都由立柱占住外角，前梁和侧梁分别顶住立柱相邻的两个面。攻丝版的 M8 从柱外侧装，M6 从侧梁端部的工具窗放入。加工前先试拼一个角，核实沉孔支承、开窗后的强度和扳手净空。
+注意立柱上两个孔的用途。先用 4 mm 内六角扳手穿过立柱的通孔，锁紧槽内圆头螺钉。抽出扳手后，再装垂直方向的杯头螺钉。先装杯头就会堵住扳手通道。
+
+采购时要确认芯孔能攻 M6。图示 Ø10 圆头与 Ø8.2 扣件孔同心时，每边仅搭接 0.9 mm，须先试装并核查承压。
 
 ---
 

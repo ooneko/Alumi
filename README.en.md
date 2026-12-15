@@ -57,20 +57,22 @@ Each front and rear beam carries three supports centered 80, 335 and 590 mm from
 
 ---
 
-## 5. One desk, two ways to join the corners
+## 5. One 3030 desk, two ways to join the corners
 
-Both desks measure **1200 × 600 × 750 mm**. They use the same eight pieces of 40 × 40 mm extrusion totaling 6.024 m. Both fasten the 24 mm plywood top from below.
+Both desks measure **1200 × 600 × 750 mm**. Each uses eight pieces of European 30 × 30 mm extrusion with 8 mm slots, totaling 6.104 m. Both versions fasten the 24 mm plywood top from below.
 
-![Compare the bracket and machined versions of the same desk at the corner and under the top](docs/demo/desk-en.gif)
+![Two 3030 joints compared. The left uses brackets. The right uses a spring clip and two screws on adjacent post faces.](docs/demo/desk-en.gif)
 
 | Version | Three-way corner | Desktop |
 |---|---|---|
-| [All brackets](https://github.com/ooneko/Alumi/releases/download/v0.2.0/desk-angle.zip) | Two brackets connect the rails to each post. The extrusions need only square cuts. | Eight L brackets fasten the top from below. |
-| [Drilled and tapped](https://github.com/ooneko/Alumi/releases/download/v0.2.0/desk-tap.zip) | An M8 socket head screw sits in a post counterbore and threads into the end of the cross rail. An M6 screw passes through the side rail end into a spring nut in the post. | Screws pass through the rails from below. No brackets. |
+| [All brackets](https://github.com/ooneko/Alumi/releases/download/v0.2.1/desk-angle.zip) | Two angles under the rails meet adjacent post faces. The extrusions need only square cuts. | Eight L brackets attach the top. |
+| [Drilled and tapped](https://github.com/ooneko/Alumi/releases/download/v0.2.1/desk-tap.zip) | An M6 × 10 button head screw holds a spring clip on the side rail end. A perpendicular M6 × 30 socket head screw passes through the post into the cross rail. | Screws pass up through the rails. No brackets. |
 
-[Download the desk comparison](https://github.com/ooneko/Alumi/releases/download/v0.2.0/desk-en.html) · [See joint dimensions](examples/desk/README.md#two-ways-to-build-the-same-desk)
+[Open the desk comparison](https://github.com/ooneko/Alumi/releases/download/v0.2.1/desk-en.html) · [Check the assembly sequence](examples/desk/README.md#two-ways-to-build-the-same-desk)
 
-The post occupies the outside corner. The rail ends meet adjacent faces of the post. Install the M8 from outside the post and the M6 through the side rail access window. Test the counterbore seat, remaining material and wrench clearance on a sample corner.
+Use a 4 mm hex key through the post to tighten the button head screw inside the slot. Withdraw the key before installing the perpendicular screw. Reversing the order blocks the tool path.
+
+Specify stock that accepts an M6 thread. The 10 mm screw head overlaps the 8.2 mm clip hole by only 0.9 mm per side when centered. Check the actual fit and bearing area before ordering.
 
 ---
 

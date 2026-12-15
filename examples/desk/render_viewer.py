@@ -29,7 +29,7 @@ def write(folder, angle_glb, tap_glb):
     library = (ASSETS / "viewer" / "three.min.js").read_text(encoding="utf-8")
     notice = (ASSETS / "viewer" / "LICENSE-three.txt").read_text(encoding="utf-8")
     source = json.loads(
-        (ASSETS / "profiles" / "E4040.json").read_text(encoding="utf-8")
+        (ASSETS / "profiles" / "E3030.json").read_text(encoding="utf-8")
     )["source"]
     models = (_encode(angle_glb), _encode(tap_glb))
     for index, lang in enumerate(("zh", "en")):

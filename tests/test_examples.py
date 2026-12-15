@@ -50,7 +50,10 @@ class ExampleTests(unittest.TestCase):
 
     def test_desk_variants(self):
         g = example("desk")
-        for key, count, depth in [("angle", 105, 16), ("tap", 41, 18.5)]:
+        self.assertEqual(g.CORNERS, [(15, 15), (1145, 15), (15, 545), (1145, 545)])
+        self.assertEqual(g.section()["bore_mm"], 5)
+        self.assertEqual(g.section()["slot_mm"], 8)
+        for key, count, depth in [("angle", 105, 17), ("tap", 37, 18.5)]:
             m = g.Desk(key)
             self.assertEqual(len(m.ids), count)
             self.assertEqual(sum(s.startswith("T") for s in m.ids), 8)
@@ -60,10 +63,23 @@ class ExampleTests(unittest.TestCase):
             self.assertIn(f"cyl(2.25,{depth + 1},z0=-1", m.script)
             self.assertIn("box(1200,600,24,z0=0)", m.script)
             if key == "tap":
-                self.assertIn("cyl(7.5,17,axis=x", m.script)
-                self.assertIn("at=[(0,33,0),(0,447,0)]", m.script)
-                self.assertIn("move(20,55,706)", m.script)
-                self.assertIn("move(15,20,706)", m.script)
-                self.assertIn("cyl(4.5,44", m.script)
-                self.assertIn("H01 =", m.script)
-                self.assertIn("H02 =", m.script)
+                self.assertIn("cyl(6,14,axis=x", m.script)
+                self.assertIn("cyl(3.3,34,segs=28,axis=x", m.script)
+                self.assertIn("cyl(2.75,34,axis=y", m.script)
+                self.assertFalse(any(uid.startswith("N") for uid in m.ids))
+                # The two side rails have axial pilots only. No side window.
+                self.assertIn(" = " + g.rail(500) + "\n", m.script)
+                self.assertIn("cyl(4.1,4,axis=y", g.spring())
+                self.assertIn("revolve(", g.button())
+                self.assertIn("cyl(2.309401,3,segs=6", g.button())
+                parts = dict(line.split(" = ", 1) for line in m.lines if " = " in line)
+                self.assertIn("move(12,15,711)", parts["H01"])
+                for i in (2, 4, 6, 8):
+                    head = parts[f"H{i:02}"]
+                    clip = parts[f"F{i:02}"]
+                    self.assertEqual(parts[head.split()[0]], g.button())
+                    self.assertEqual(parts[clip.split()[0]], g.spring())
+                    self.assertEqual(
+                        head.split("move")[1].split("|")[0], clip.split("move")[1].split("|")[0]
+                    )
+                self.assertIn("move(15,26.5,711)", parts["F02"])

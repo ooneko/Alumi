@@ -14,7 +14,7 @@ import shop  # noqa: E402
 def build(folder):
     folder = Path(folder).absolute()
     here = Path(__file__).resolve().parent
-    for key, issue in [("angle", "AD-1200-A2"), ("tap", "AD-1200-T2")]:
+    for key, issue in [("angle", "AD-1200-A3"), ("tap", "AD-1200-T3")]:
         desk = geometry.Desk(key)
         desk.export(folder)
         pack = folder / key
