@@ -7,3 +7,4 @@ __pycache__/
 /release/
 /build/
 /demo-output/
+/tools/assembly-video/node_modules/

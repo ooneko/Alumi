@@ -1,60 +1,84 @@
 # Alumi
 
-**Design an aluminum extrusion frame in Codex or on the command line. Get a 3D assembly and separate drawings for each workshop.**
+简体中文 · [English](README.en.md)
 
-English · [Simplified Chinese](README.zh-CN.md) · [Download demos](https://github.com/ooneko/Alumi/releases/latest)
+**自己画铝型材家具，商家按图加工，到家按编号拧螺丝。**
 
-<p align="center">
-  <img src="docs/demo/assembly.gif" alt="The workbench comes apart, highlights beam X03 and its 840 mm cut length, then fits back together." width="100%">
-</p>
+告诉 Alumi 你想做多大的工作台、放在哪里、上面要摆什么。先看三维装配，试试推起来晃不晃。定稿后，分别下载铝型材厂、板材厂和自己组装用的文件。
 
-Will a 900 mm bench fit in a 900 mm recess? The workbench above needs **920 mm** once you include the screw heads. Alumi can start with the bare frame dimensions or work backwards from the space you have.
+[下载 3D 工作台](https://github.com/ooneko/Alumi/releases/download/v0.1.2/workbench.html) · [看晃动回放](https://github.com/ooneko/Alumi/releases/download/v0.1.2/sway.html) · [39 秒安装视频](https://github.com/ooneko/Alumi/releases/download/v0.1.2/alumi-assembly-zh.mp4) · [快速上手](#快速上手)
 
-| Example | Section | Bare frame in mm | Finished assembly in mm | Pieces including hardware |
-|---|---|---:|---:|---:|
-| [Workbench](examples/bench.json) | 30 × 30 | 900 × 520 × 720 | 920 × 531.5 × 745.5 | 134 |
-| [Display shelf](examples/shelf.json) | 20 × 20 | 540 × 320 × 630 | 547 × 320 × 641 | 216 |
-| [Equipment rack](examples/rack.json) | 40 × 40 | 1100 × 660 × 800 | 1117.5 × 680 × 800 | 103 |
-| [Instrument enclosure](examples/enclosure.json) | 30 × 30 | 737 × 408.5 × 547.5 | 760 × 420 × 560 | 260 |
+## 1. 像老手一样画，连螺钉头也算进去
 
-Dimensions are width × depth × height. The enclosure example sets `frame.reference` to `overall` so the finished assembly fits the specified space.
+墙边刚好空出 900 mm，能把骨架画成 900 mm 宽吗？这张工作台两侧的螺钉头和平垫各占 10 mm，成品会宽到 **920 mm**。把 900 mm 设成成品外廓，Alumi 就会把骨架收窄到 880 mm。安装余量还要另留。
+
+![把骨架加宽 140 mm，查看横梁、台面和孔位如何变化，再放大梁端攻丝接头](docs/demo/design-zh.gif)
+
+再看加宽的例子。把骨架从 900 mm 改到 1040 mm，前梁 X03 从 840 mm 变成 980 mm，台面从 896 mm 变成 1036 mm。为保证相邻孔距不超过 300 mm，台面安装孔从 8 个增加到 10 个。
+
+可以选角件固定横梁，也可以让螺钉穿过立柱，拧进梁端的螺孔。两颗螺钉会在柱内相撞，或者外露螺钉头挡住侧板时，Alumi 会提示你换一种接法。
+
+## 2. 下单前先推一推，看看哪种型材更稳
+
+同一张工作台，顶部放 40 kg，前后推拉的峰值力为 50 N，每秒往复一次，连续五次。在这组模拟条件下，把 2020 换成 3030，桌面偏离原位的最大距离从 **2.82 mm 降到 0.72 mm**，少了约 74%。
+
+![2020 和 3030 工作台在同一推力下同步晃动。画面把两套位移都放大 80 倍，曲线按实际毫米数标注](docs/demo/sway-zh.gif)
+
+[打开晃动回放](https://github.com/ooneko/Alumi/releases/download/v0.1.2/sway.html)，切换左右和前后，拖到最晃的一刻，再看松手后多久能减到原来的一成。你可以把能接受的位移填进去，或关掉放大效果，按原始比例看。
+
+这个[算例](examples/demo-sway.json)假设地脚固定，接头刚度和阻尼采用演示值。带轮、没有锚固或接头松动的实物可能更晃。**只有你要求力学分析时**，Alumi 才会向你索取商家参数。直接发淘宝商品页或所选规格的截图即可。
+
+[下载仿真报告与复算文件](https://github.com/ooneko/Alumi/releases/download/v0.1.2/simulation-demo.zip) · [查看计算假设](#算例与验证)
+
+## 3. 画完就能分单，发给两家商家加工
+
+下面是骨架宽 900 mm 的工作台加工单。型材厂要知道哪根切多长、哪头攻丝。板材厂要知道板厚、孔径和孔心离板边多远。Alumi 按同一版设计分别出图，改完尺寸不必再抄两遍清单。
+
+![左侧为铝型材厂的下料、钻孔和端攻要求，右侧为板材厂的材质、尺寸和顶板孔位](docs/demo/workshops-zh.png)
+
+| 发给谁 | 对方拿到什么 | 下载样例 |
+|---|---|---|
+| 铝型材厂 | 12 根型材的下料表、钻孔和攻丝图、截面 DXF，另列角件和五金报价 | [型材加工包](https://github.com/ooneko/Alumi/releases/download/v0.1.2/extrusions.zip) |
+| 板材厂 | 18 mm 多层板台面、4 mm 透明背板的开料清单、逐孔坐标和两份 1∶1 DXF | [板材加工包](https://github.com/ooneko/Alumi/releases/download/v0.1.2/panels.zip) |
+
+把对应的 ZIP 发给商家询价。开工前，核对两份清单的设计编号，确认实物截面、孔位公差、表面处理和非标螺钉长度。
+
+## 4. 到家拧螺丝，照着编号把桌子装起来
+
+按图完成切割、打孔和攻丝后，家里就不用再架锯台。先把槽螺母从型材端部穿进去，再合框。下面这颗 S022 穿过右前立柱 P02，拧进前梁 X03 的 M8 螺孔。
+
+[![安装视频节选。预装槽螺母、用内六角扳手拧入穿柱螺钉，再装台面](docs/demo/fasten-zh.gif)](https://github.com/ooneko/Alumi/releases/download/v0.1.2/alumi-assembly-zh.mp4)
+
+[下载完整安装视频 · 39 秒，1080p](https://github.com/ooneko/Alumi/releases/download/v0.1.2/alumi-assembly-zh.mp4) · [下载组装包](https://github.com/ooneko/Alumi/releases/download/v0.1.2/assembly.zip) · [查看动画源代码](tools/assembly-video/README.md)
+
+视频用这张工作台的 134 个三维零件演示装配。第 11 秒看穿柱螺钉，第 20 秒看加强角件，第 24 秒看怎么量对角线。组装包还列出了 32 只滑块各自应该装在哪根杆、哪一面、距端部多远。
 
 ---
 
-## Features
+## 快速上手
 
-- **Frame geometry.** Choose a 20, 30 or 40 mm square section from [FreeCAD-library](https://github.com/FreeCAD/FreeCAD-library). Place two to six rectangular frames along four continuous posts. Each design uses one section.
-- **Joints and holes.** Use plain brackets, gusseted brackets or bolts through posts into tapped beam ends. Alumi rejects bolts that would collide inside a post. The drawings specify thread pitch and depth. The 3D model simplifies the threads.
-- **Panels.** Mount plywood, MDF, acrylic, polycarbonate or aluminum on any of the six outside faces. Each panel gets a hole table and a full-size DXF.
-- **Assembly inspection.** [Sculta](https://github.com/wrong-nebula/sculta) builds and checks the solids. Rotate the assembly, pull it apart and select a beam to match its ID to the cut list.
-- **Optional analysis.** Compare vertical deflection, push the frame in four directions and replay the motion after release.
-
----
-
-## Quickstart
-
-You need Python 3.10 or later and either the Sculta CLI or Node.js 18 or later with npx. Alumi uses the Python standard library.
+准备 Python 3.10 或更高版本，再安装 Sculta 命令行工具，或使用带 npx 的 Node.js 18 及以上版本。Python 部分只用标准库。
 
 ```sh
 git clone https://github.com/ooneko/Alumi.git
 cd Alumi
 ```
 
-### Option 1. Edit the workbench in a browser
+### 方式一，在浏览器里编辑工作台
 
 ```sh
 python3 scripts/frame.py serve examples/bench.json -o build/bench --open
 ```
 
-Change the width, then regenerate. Check the new beam length and panel hole positions before downloading the drawings. The server listens on the local machine. Press Ctrl+C to stop it. To resume, use `build/bench/design.json` as the input.
+试着修改宽度，点击“重新生成”，再核对横梁长度和板件孔位。服务只监听本机地址。按 Ctrl+C 停止，下次将输入文件换成 `build/bench/design.json` 即可继续编辑。macOS 也可双击 `启动设计.command`。
 
-### Option 2. Generate the files without starting a server
+### 方式二，直接生成文件
 
 ```sh
 python3 scripts/frame.py build examples/bench.json -o build/bench
 ```
 
-Open `build/bench/index.html` to inspect the assembly offline. The same folder contains `model.step`, `model.glb` and the editable `design.json`. To render four views from the generated Sculta script, run this command with Node.js installed.
+打开 `build/bench/index.html` 即可离线检查装配。同一目录还包含 `model.step`、`model.glb` 和可编辑的 `design.json`。[Sculta](https://github.com/wrong-nebula/sculta) 生成并检查实体，模型中的螺纹按加工图标注简化。安装了 Node.js 后，还可以用下面的命令生成四视图。
 
 ```sh
 npx --yes sculta-3d@0.4.7 eval --strict --scene --view quad --size 1200 \
@@ -62,14 +86,14 @@ npx --yes sculta-3d@0.4.7 eval --strict --scene --view quad --size 1200 \
 ```
 
 <p align="center">
-  <img src="docs/demo/workbench-views.png" alt="Front, right, top and isometric views of the assembled workbench." width="520">
+  <img src="docs/demo/workbench-views.png" alt="工作台的正视、右视、俯视和轴测图。" width="520">
 </p>
 
 ---
 
-## For AI agents
+## 在 Codex 中使用
 
-The [Alumi skill](SKILL.md) lets Codex edit a design and regenerate its workshop files. Run this once in the cloned repository on macOS or Linux. It leaves any existing installation in place.
+[Alumi 技能](SKILL.md)能让 Codex 修改设计并重新出图。在 macOS 或 Linux 上，从项目根目录执行一次以下命令。已有同名安装会保留。
 
 ```sh
 skills="${CODEX_HOME:-$HOME/.codex}/skills"
@@ -79,99 +103,92 @@ if [ ! -e "$skills/alumi" ] && [ ! -L "$skills/alumi" ]; then
 fi
 ```
 
-Try this in a new Codex conversation.
+在新的 Codex 对话里试试这句话。
 
-> Use $alumi to design an instrument enclosure that fits inside 760 × 420 × 560 mm, including the fasteners. Leave the front open. Use a 5 mm aluminum top and 4 mm clear acrylic sides and back. Give me separate drawings for the extrusion shop, the panel shop and the assembler.
+> 使用 $alumi 设计一个含五金总外廓为 760 × 420 × 560 mm 的仪器罩，正面敞开。顶板用 5 mm 铝板，左右和背面用 4 mm 透明亚克力。请分别给型材厂、板材厂和组装人员出图。
 
-The skill asks for supplier data only when you request structural analysis. A product listing or a photo of the exact section's specification sheet is a good starting point. Check the units. A profile that gives 1.25 m/kg weighs 0.8 kg/m. To calculate bending stiffness, you also need the elastic modulus and second moment of area.
+从生成目录的 `README.md` 可打开各包。每份清单和图纸都印有设计编号，整套项目文件留作内部存档。
 
-## Workshop files
+## 还能画什么
 
-[Download the three workbench packages](https://github.com/ooneko/Alumi/releases/download/v0.1.1/workshop-samples.zip) or open the generated project's `README.md` for links to each ZIP. The design ID on the drawings and spreadsheets lets the workshops check that they have the same revision.
+内置 [FreeCAD-library](https://github.com/FreeCAD/FreeCAD-library) 的 2020、3030、4040 三款正方形截面。每套设计使用一种截面，四根通高立柱之间布置 2 至 6 层等距水平框。可用直角件、加强角件和端面攻丝连接。六面可外贴多层板、密度板、亚克力、聚碳酸酯或铝板。
 
-| Recipient | What to send |
+| 示例 | 型材截面 | 骨架尺寸 mm | 含板材与五金的外廓 mm | 总件数，含五金 |
+|---|---|---:|---:|---:|
+| [装配工作台](examples/bench.json) | 30 × 30 | 900 × 520 × 720 | 920 × 531.5 × 745.5 | 134 |
+| [展示架](examples/shelf.json) | 20 × 20 | 540 × 320 × 630 | 547 × 320 × 641 | 216 |
+| [设备框架](examples/rack.json) | 40 × 40 | 1100 × 660 × 800 | 1117.5 × 680 × 800 | 103 |
+| [仪器罩](examples/enclosure.json) | 30 × 30 | 737 × 408.5 × 547.5 | 760 × 420 × 560 | 260 |
+
+尺寸按宽、深、高排列。仪器罩示例把 `frame.reference` 设为 `overall`，程序会先扣除板厚和外露五金占用的空间。
+
+## 运行环境
+
+| 用途 | 要求 |
 |---|---|
-| 01 · Extrusion shop | Cut list, saw schedule, drilling and tapping drawings, section DXF and a separate hardware list for pricing |
-| 02 · Panel shop | Material, thickness, finished dimensions, hole coordinates and a 1:1 DXF per panel |
-| 03 · Assembler | Receiving checklist, numbered views, joint and fastener locations, installation sequence and offline 3D viewer |
-| 04 · Design reviewer, on request | Sway replay, report, Excel results, VTK files, CSV time histories and Python scripts to repeat the analysis |
+| 比较截面或独立复算 | Python 3.10 及以上版本 |
+| 三维建模 | 依次检查 `SCULTA_BIN`、系统路径中的 `sculta` 和 `npx --yes sculta-3d@0.4.7`。首次调用 npx 可能需要联网 |
+| 打印 PDF | 使用 Chrome 或 Chromium，可用 `CHROME_BIN` 指定程序路径。缺少浏览器时会生成可打印的 A3 HTML |
+| 查看[三维演示](https://github.com/ooneko/Alumi/releases/download/v0.1.2/workbench.html)或[晃动回放](https://github.com/ooneko/Alumi/releases/download/v0.1.2/sway.html) | 下载 HTML 后在本地打开。三维查看器需要 WebGL 2 |
 
-Keep the parent project folder for your own records. It includes the source design and any supplier data you entered.
+本机编辑器、技能说明、技术文档和加工图纸使用简体中文。
 
-## Where Alumi runs
+## 技术文档
 
-| Task | Requirement |
+| 目的 | 说明 |
 |---|---|
-| Compare sections or rerun the analysis scripts | Python 3.10 or later |
-| Build geometry | Alumi checks `SCULTA_BIN`, then `sculta` on your path, then `npx --yes sculta-3d@0.4.7`. The first npx run can require internet access. |
-| Print PDFs | Install Chrome or Chromium, or set `CHROME_BIN` to its executable. Without a browser, Alumi writes printable A3 HTML. |
-| Open the [3D demo](https://github.com/ooneko/Alumi/releases/download/v0.1.1/workbench.html) or [English sway replay](https://github.com/ooneko/Alumi/releases/download/v0.1.1/sway-en.html) | Download the HTML and open it locally. The 3D viewer requires WebGL 2. |
-
-The local editor, skill instructions, reference guides and generated workshop documents currently use Simplified Chinese.
-
-## Documentation
-
-| Goal | Guide |
-|---|---|
-| Set dimensions, joints, panels and saw allowances | [Design configuration](references/config.md) |
-| Check slot dimensions and trace the original models | [Section library](references/profiles.md) |
-| Convert density and mass per meter | [Material inputs](references/materials.md) |
-| Check beam deflection, posts and end reactions | [Hand calculations](references/mechanics.md) and [vertical finite elements](references/fem.md) |
-| Model the feet, joint stiffness and push direction | [Lateral frame model](references/lateral.md) |
-| Choose a push frequency and estimate decay | [Sway model](references/sway.md) |
+| 设置尺寸、接头、板件和锯缝 | [设计参数](references/config.md) |
+| 核对槽口和原始模型 | [型材截面库](references/profiles.md) |
+| 换算密度、米重和每公斤长度 | [材料参数](references/materials.md) |
+| 复核梁挠度、柱压和梁端反力 | [手算方法](references/mechanics.md)与[竖向有限元](references/fem.md) |
+| 设置柱脚、接头转动刚度与推力方向 | [侧推模型](references/lateral.md) |
+| 选取推拉频率并估算衰减 | [摇晃模型](references/sway.md) |
 
 ---
 
-## Benchmarks and checks
+## 算例与验证
 
-### Which section meets the deflection target?
+### 哪种截面满足挠度要求？
 
 ```sh
 python3 scripts/frame.py compare examples/bench.json
 ```
 
-The workbench carries a 40 kg distributed load. The two main beams share it equally. The comparison keeps the bare frame dimensions fixed, so a wider post shortens the clear span. The target is the span divided by 300.
+工作台承受 40 kg 均布外载，两根主梁各分担一半。比较时固定骨架外廓，立柱越宽，主梁净跨越短。示例把挠度限值设为净跨的 1/300。
 
-| Section | Mass of extrusions | Main beam deflection | Target |
+| 截面 | 型材总质量 | 主梁挠度 | 挠度限值 |
 |---|---:|---:|---:|
 | 20 × 20 | 3.82 kg | 4.71 mm | 2.87 mm |
 | 30 × 30 | 7.33 kg | 1.07 mm | 2.80 mm |
 | 40 × 40 | 14.06 kg | 0.32 mm | 2.73 mm |
 
-The 30 mm section is the lightest of these three that meets the example's deflection target. Material strength and joint capacity still need supplier data.
+在满足示例挠度要求的两种截面中，30 mm 型材更轻。材料强度与接头承载力仍需厂商数据复核。
 
-### How much does it move?
-
-[Open the English replay](https://github.com/ooneko/Alumi/releases/download/v0.1.1/sway-en.html) · [Download the simulation files](https://github.com/ooneko/Alumi/releases/download/v0.1.1/simulation-demo.zip)
-
-<p align="center">
-  <img src="docs/demo/sway-en.png" alt="The simulated top moves 0.73 mm sideways and 0.72 mm front to back. The chart shows the motion after release." width="100%">
-</p>
-
-The [demo](examples/demo-sway.json) assumes fixed feet and a 40 kg load. A 50 N sinusoidal force acts at 1 Hz for five cycles along each axis separately. Peak travel from rest is **0.73 mm sideways** and **0.72 mm front to back**. After release, the amplitude falls to a tenth of its initial value in about two seconds.
+### 复现晃动对比
 
 ```sh
+python3 tools/compare-sway.py
 python3 scripts/frame.py build examples/demo-sway.json -o build/sway
 ```
 
-Alumi uses a spatial frame model for static pushes and a damped oscillator for each direction of motion. The replay magnifies the calculated displacement. Turn off magnification to see the true deformation ratio. The orange marker shows your preferred limit.
+对比采用同一个 900 × 520 × 720 mm 骨架。两套模型都把梁端转动刚度设为 500 N·m/rad，阻尼比设为 3%。换型后，程序按型材自重重新估算参与摇晃的质量。侧推用空间框架计算，两个方向的往复运动各用一个阻尼振动模型。回放里的橙线代表个人使用偏好，不能当作安全限值。
 
-For your own analysis, set `simulation` to `true`. Check the supports, load placement, section properties, joint stiffness and damping. The demo sets `allow_estimates` to `true` to fill gaps with illustrative values. Use that setting only if you accept those assumptions.
+实际分析时，将 `simulation` 设为 `true`，核实支承、载荷位置、截面参数、接头刚度和阻尼。演示开启了 `allow_estimates`，缺少的参数会用假设值补齐。只有接受这些假设时才启用该选项。
 
-These calculations cannot establish a load rating. Sliding feet, casters and loose joints can change the response. Check panel bending, anchorage, tipping and joint strength before fabrication.
+计算结果不能用来认定额定承重。脚底滑动、脚轮和接头松动都可能改变实物表现。加工前还需复核板件挠曲、锚固、抗倾覆和接头强度。
 
 ---
 
-## Contributing
+## 参与项目
 
-Run the tests from the repository root.
+在仓库根目录运行测试。
 
 ```sh
 python3 -B -m unittest discover -s tests
 ```
 
-When [reporting a problem](https://github.com/ooneko/Alumi/issues), include a minimal design JSON, the command you ran and the affected part ID. Remove private supplier details first.
+[反馈问题](https://github.com/ooneko/Alumi/issues)时，请附上能复现问题的最小设计 JSON、运行命令和相关件号，先移除私有厂商信息。
 
-## License
+## 许可
 
-Alumi's original code uses the [MIT License](LICENSE). The derived section data follows [CC BY 3.0](assets/LICENSE-Assets). See the [authors, sources and changes](references/profiles.md). The viewer bundles [Three.js under MIT](assets/viewer/LICENSE-three.txt). Alumi calls Sculta as a separate GPL-3.0-or-later program.
+Alumi 原创代码采用 [MIT 许可](LICENSE)。截面衍生数据按 [CC BY 3.0](assets/LICENSE-Assets) 分发，详见[作者、来源与改动](references/profiles.md)。查看器内置的 [Three.js 采用 MIT 许可](assets/viewer/LICENSE-three.txt)。Alumi 通过命令行单独调用采用 GPL-3.0-or-later 许可的 Sculta。
