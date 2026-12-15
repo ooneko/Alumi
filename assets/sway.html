@@ -1,0 +1,144 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>框架晃动回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#133447;font:15px/1.65 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1220px;margin:0 auto;padding:24px 28px 32px}header,.row,.seg{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;color:#557079;font-size:14px}
+header b{letter-spacing:1.8px;color:#087667}h1{font-size:clamp(22px,3vw,34px);letter-spacing:-.45px;line-height:1.36;margin:17px 0 6px}
+p{margin:0;color:#526975}.layout{margin-top:22px;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(330px,1fr);background:white;border:1px solid #d5e2e3;border-radius:14px;overflow:hidden}
+aside,section{padding:22px;min-width:0}section{border-right:1px solid #dbe4e8}aside{padding:26px}h2{margin:0;font-size:17px}
+.seg{background:#edf2f4;gap:3px;padding:4px;border-radius:8px}button,select,input{font:inherit;cursor:pointer;color:inherit}button,select{border:0;border-radius:6px;background:transparent;font-size:14px;font-weight:600;padding:6px 15px}
+button[aria-pressed=true]{background:white;color:#006e67;box-shadow:0 1px 4px #00253321}
+.row{justify-content:space-between}small{font-size:13px;color:#5e747f}canvas{width:100%;display:block;height:334px}
+#trace{height:100px;cursor:crosshair;margin-top:14px}#play{background:#006f67;color:white;min-width:70px}#seek{min-width:85px;flex:1}
+input[type=range]{accent-color:#07776f}#reading{font-weight:700;font-size:19px;color:#006f67}#phase{font-weight:600;font-size:14px}
+#scale{font-size:13px;color:#48636d}#motion{background:radial-gradient(#d4e2e580 .8px,transparent .8px) 0 0/17px 17px;margin:16px 0 12px;border-radius:8px}
+#clock{font-size:13px}select{border:1px solid #dce7e9;padding:5px 7px}#actions{gap:8px}
+#metrics{margin-top:14px}article{padding:14px 0;border-top:1px solid #e2ebec}article b{font-size:16px}article strong{font-size:25px}article i{display:block;height:100%}
+.bar{margin:7px 0 10px;background:#e9eff2;position:relative;height:10px;border-radius:2px}.bar em{position:absolute;top:-5px;background:#b95222;height:20px;width:2px}
+#pref{margin:7px 0 13px;padding:15px;background:#f1f6f6;border-radius:9px}#pref input{width:82px;border:1px solid #bfcecf;font-size:15px;padding:3px 5px;border-radius:4px;cursor:text}
+#result{font-weight:650;margin:8px 0 4px}#settle{font-size:14px}footer{padding:16px 4px;font-size:14px}footer p{margin-bottom:4px}#warn{color:#98451e}
+#note{border-left:3px solid #138375;padding-left:12px}
+@media(max-width:860px){.layout{display:block}main{padding:15px}section{border-right:0;border-bottom:1px solid #e2ebec}section,aside{padding:15px}canvas{height:270px}#seek{min-width:60px}button{padding:5px 9px}}
+</style>
+<main>
+<header><b>ALU FRAME　 /　晃动回放</b><span id="name"></span></header>
+<h1 id="headline"></h1><p id="intro"></p>
+<div class="layout"><section>
+<div class="row"><div class="seg"><button id="x">左右推</button><button id="y">前后推</button></div>
+<label id="scale"><input type="checkbox" id="zoom" checked> <span id="factor"></span></label></div>
+<canvas id="motion" aria-label="动态显示各层与原位的距离"></canvas>
+<div class="row"><span id="phase"></span><span id="reading"></span></div>
+<div class="row" id="actions"><button id="play">播放</button><input id="seek" type="range" aria-label="回放进度" min="0" max="10000" value="0"><span id="clock"></span><select id="speed" aria-label="播放速度"><option value=".01">0.01 倍</option><option value=".1">0.1 倍</option><option value=".25">0.25 倍</option><option value="1" selected>原速</option><option value="2">2 倍</option></select></div>
+<canvas id="trace" aria-label="推拉位移曲线"></canvas>
+<div class="row"><small>点击曲线查看任一时刻</small><div class="seg"><button id="peak">最晃时</button><button id="release">松手后</button></div></div>
+</section>
+<aside><h2>顶部离原位最远有多远？</h2>
+<small>比较两个方向反复推拉时的单侧峰值</small>
+<div id="metrics"></div>
+<div id="pref"><div class="row"><label for="limit">我能接受的单侧位移</label><label><input type="number" min=".01" step="any" id="limit"> mm</label></div><div id="result"></div><small id="basis"></small></div>
+<h2>松手后，还会晃多久？</h2>
+<p id="settle"></p></aside></div>
+<footer><p id="warn"></p><div id="note"></div></footer></main>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+const $=id=>document.getElementById(id), P=JSON.parse($('data').textContent), axes=P.axes, tone={x:'#1b69ad',y:'#008076'},
+fmt=x=>Math.abs(x)>0&&(Math.abs(x)<.01||Math.abs(x)>9999)?Number(x).toPrecision(2):Number(x).toFixed(2);
+$('headline').textContent=P.headline;
+$('name').textContent=P.name+'　/　'+P.issue+(P.estimated?'　/　估算演示':'');
+$('intro').textContent='顶部载荷 '+P.vertical+' kg，'+P.base+'。每秒往复 '+P.frequency+' 次，连续推拉 '+P.cycles+' 次。两个方向分别施力，虚线标出原位。';
+$('warn').textContent=P.warning.join(' ');
+$('note').textContent=(P.estimated?'部分数据为演示假设，不能当作实物测试。':'')+'根据空间框架的计算刚度和等效振动质量模拟。回放按静推变形比例显示各层走势，未模拟滑移、间隙和板件加劲。位移偏好不代表承载安全。';
+$('settle').textContent=axes.x.decay===null?'未设置阻尼，模型中松手后仍会继续晃动。':'振幅降到刚松手时的十分之一，左右约需 '+fmt(axes.x.decay)+' 秒，前后约需 '+fmt(axes.y.decay)+' 秒。体感还取决于松手时晃得有多大。';
+$('limit').value=P.limit;
+function summary(){
+ const lim=Number($('limit').value),max=1.12*Math.max(lim,axes.x.peak,axes.y.peak),valid=lim>0&&isFinite(lim);
+ $('metrics').replaceChildren();
+ for(const k of ['x','y']){
+  let q=axes[k],a=document.createElement('article');
+  a.innerHTML='<div class="row"><b>'+q.direction+' · '+q.force+' N</b><strong style="color:'+tone[k]+'">'+fmt(q.peak)+' mm</strong></div><div class="bar"><i style="width:'+100*q.peak/max+'%;background:'+tone[k]+'"></i>'+(valid?'<em style="left:'+100*lim/max+'%"></em>':'')+'</div><small>持续推住移动 '+fmt(q.push)+' mm，往返全程 '+fmt(q.max-q.min)+' mm</small>';
+  $('metrics').appendChild(a);
+ }
+ let over=Object.values(axes).filter(q=>q.peak>lim);
+ $('result').textContent=valid?['两方向都在这个范围内',over[0]?.direction+'晃动超过参考线','两个方向都超过参考线'][over.length]:'请输入大于 0 的位移';
+ $('result').style.color=over.length?'#98451e':'#006c60';
+ $('basis').textContent=(+lim===P.limit&&!P.customLimit?'初始 2 mm 是示例值。':'')+'橙线代表你的偏好，可输入更适合用途的数值。';
+}
+$('limit').oninput=summary;summary();
+let axis=P.highest,q=axes[axis],time=q.peakTime,playing=false,last=0;
+function prepare(canvas){
+ let w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio,2); if(!w||!h)return;
+ if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
+ const c=canvas.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);c.lineJoin='round';c.lineCap='round';
+ function line(points,col,size=1,dash=[]){c.beginPath();c.setLineDash(dash);for(let p of points)c.lineTo(...p);c.strokeStyle=col;c.lineWidth=size;c.stroke();c.setLineDash([])}
+ function text(t,x,y,clr='#536b78',align='left'){c.fillStyle=clr;c.font='13px system-ui';c.textAlign=align;c.fillText(t,x,y)}
+ return {w,h,c,line,text};
+}
+function sample(t){
+ const data=q.points;let i=0,j=data.length-1;
+ while(j>i+1){let k=(i+j)>>1;if(data[k][0]<=t)i=k;else j=k}
+ const a=data[i],b=data[j],r=(t-a[0])/(b[0]-a[0]||1);
+ return [a[1]+r*(b[1]-a[1]),a[4]+r*(b[4]-a[4])];
+}
+function draw(){
+ const [v,f]=sample(time),side=axis==='x'?(v>=0?'右':'左'):(v>=0?'后':'前');
+ const {w,h,c,line,text}=prepare($('motion')), A=Object.values(q.posts), n=A[0].length;
+ const mag=$('zoom').checked?Math.max(1,Math.min(P.height*.14,(axis==='x'?P.width:P.depth)*.17)/q.peak):1;
+ $('factor').textContent=mag>1?'位移放大 '+(+mag.toPrecision(3))+' 倍':'原始比例';
+ let ext=axis==='x'?P.width:P.depth,dep=axis==='x'?P.depth:P.width;
+ const k=Math.min((w-52)/(ext+.42*dep+q.peak*mag*2),(h-63)/(P.height+.23*dep));
+ const coeff=axis==='x'?1:-1;
+ function coord(node,shift){
+   const [x,y,z]=node.xyz,a=x-P.width/2+shift*node.ux_mm,b=y-P.depth/2+shift*node.uy_mm;
+   const u=axis==='x'?a:b,depth=axis==='x'?b:-a;
+   return [w/2+k*(u+.42*depth),h/2+k*(P.height/2-z-shift*node.uz_mm-.23*depth)+8];
+ }
+ const members=[];
+ for(let i=0;i<4;i++){
+   for(let j=1;j<n;j++){members.push([A[i][j-1],A[i][j]]);members.push([A[i][j],A[[1,3,0,2][i]][j]])}
+ }
+ const depth=([a,b])=>axis==='x'?a.xyz[1]+b.xyz[1]:-a.xyz[0]-b.xyz[0];
+ members.sort((a,b)=>depth(b)-depth(a));
+ for(const [a,b] of members)line([coord(a,0),coord(b,0)],'#8b9fac',1.3,[4,4]);
+ const shift=v*mag/q.push,sw=Math.max(4,Math.min(14,P.section*k));
+ for(const [a,b] of members){
+  const p=[coord(a,shift),coord(b,shift)],top=a.xyz[2]===b.xyz[2]&&a.xyz[2]===A[0][n-1].xyz[2];
+  line(p,top?tone[axis]:'#3d5a6d',sw);line(p,top?'#8fdbda':'#bfd2d9',sw*.5);
+ }
+ for(const col of A){
+  let [a,b]=coord(col[0],0);line([[a-7,b+4],[a+7,b+4]],'#113347',3);
+ }
+ const arrow=w/2,delta=f/q.force*Math.min(94,w*.21);
+ if(Math.abs(delta)>4){const end=arrow+delta;
+  line([[arrow,20],[end,20]],tone[axis],3);
+  line([[end-7*Math.sign(delta),14],[end,20],[end-7*Math.sign(delta),26]],tone[axis],3)}
+ text(axis==='x'?'← 左':'← 前',12,25);text(axis==='x'?'右 →':'后 →',w-12,25,'#536b78','right');
+ $('reading').textContent=Math.abs(v)<1e-6?'原位':'向'+side+' '+fmt(Math.abs(v))+' mm';
+ $('phase').textContent=time>=q.stop?'已松手 · 自由晃动':'推拉中 · '+fmt(Math.abs(f))+' N';
+ $('seek').value=Math.round(10000*time/q.duration);$('clock').textContent=fmt(time)+' s';
+ const graph=prepare($('trace')),cx=t=>5+(graph.w-10)*t/q.duration;
+ graph.c.fillStyle='#fff1e5';graph.c.fillRect(cx(q.stop),4,graph.w-cx(q.stop),68);
+ graph.line([[4,38],[graph.w-4,38]],'#b2c5cd',1);
+ graph.line(q.points.map(p=>[cx(p[0]),38-32*p[1]/q.peak]),tone[axis],1.45);
+ graph.line([[cx(time),0],[cx(time),76]],'#0d3249',1.7);
+ graph.text('0 s',3,94);graph.text('松手 '+fmt(q.stop)+' s',Math.min(graph.w-128,Math.max(80,cx(q.stop))),94,'#9c431f','center');graph.text(fmt(q.duration)+' s',graph.w-3,94,'#536b78','right');
+}
+function toggle(on){
+ playing=on;$('play').textContent=on?'暂停':'播放';
+ if(on){last=performance.now();requestAnimationFrame(tick)}
+}
+function tick(now){if(!playing)return;
+ time=Math.min(q.duration,time+Math.max(0,Math.min(.1,(now-last)/1000))*Number($('speed').value));last=now;draw();
+ if(time>=q.duration)toggle(false);else requestAnimationFrame(tick)
+}
+function jump(t){toggle(false);time=Math.max(0,Math.min(q.duration,t));draw()}
+function select(k){axis=k;q=axes[k];for(let a of ['x','y'])$(a).setAttribute('aria-pressed',a===k);
+ $('speed').value=Math.max(P.frequency,q.natural)>30?'.01':Math.max(P.frequency,q.natural)>8?'.1':'1';jump(q.peakTime)}
+$('x').onclick=()=>select('x');$('y').onclick=()=>select('y');
+$('play').onclick=()=>{if(!playing&&(time===q.peakTime||time>=q.duration))time=0;toggle(!playing)};
+$('peak').onclick=()=>jump(q.peakTime);$('release').onclick=()=>{jump(q.stop);toggle(true)};
+$('zoom').onchange=draw;$('trace').onclick=e=>jump(q.duration*(e.offsetX-5)/($('trace').clientWidth-10));
+$('seek').oninput=()=>jump(q.duration*Number($('seek').value)/10000);
+window.onresize=draw;select(axis);
+</script></html>

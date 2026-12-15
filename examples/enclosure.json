@@ -1,0 +1,44 @@
+{
+  "name": "三层仪器罩",
+  "profile": "E3030",
+  "frame": {
+    "width": 760,
+    "depth": 420,
+    "height": 560,
+    "levels": 3,
+    "reference": "overall"
+  },
+  "joints": {
+    "x": "angle",
+    "y": "angle"
+  },
+  "panels": [
+    {
+      "face": "top",
+      "material": "aluminum",
+      "thickness": 5
+    },
+    {
+      "face": "left",
+      "material": "acrylic",
+      "thickness": 4
+    },
+    {
+      "face": "right",
+      "material": "acrylic",
+      "thickness": 4
+    },
+    {
+      "face": "back",
+      "material": "acrylic",
+      "thickness": 4
+    }
+  ],
+  "load": {
+    "payload_kg": 18,
+    "case": "uniform",
+    "share": 0.5,
+    "factor": 1.5,
+    "deflection_ratio": 300
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "name": "设备框架",
+  "profile": "E4040",
+  "frame": {
+    "width": 1100,
+    "depth": 660,
+    "height": 800,
+    "levels": 2
+  },
+  "joints": {
+    "x": "gusset",
+    "y": "tap"
+  },
+  "panels": [
+    {
+      "face": "right",
+      "material": "mdf",
+      "thickness": 10,
+      "inset": 3
+    }
+  ],
+  "load": {
+    "payload_kg": 80,
+    "case": "center",
+    "share": 0.65,
+    "factor": 1.5,
+    "deflection_ratio": 300
+  },
+  "stock": {
+    "length": 6000,
+    "kerf": 3,
+    "trim": 5
+  }
+}

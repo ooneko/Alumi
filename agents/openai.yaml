@@ -1,0 +1,4 @@
+interface:
+  display_name: "铝型材设计"
+  short_description: "铝型材与板材分厂出图、装配清单及按需生成的有限元仿真报告"
+  default_prompt: "用 $alu-frame 设计一座铝型材工作台，比较三个截面，输出可调整的三维装配、加工图和安装说明。"

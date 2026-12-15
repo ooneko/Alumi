@@ -1,0 +1,40 @@
+{
+  "name": "装配工作台",
+  "profile": "E3030",
+  "frame": {
+    "width": 900,
+    "depth": 520,
+    "height": 720,
+    "levels": 2
+  },
+  "joints": {
+    "x": "tap",
+    "y": "gusset"
+  },
+  "panels": [
+    {
+      "face": "top",
+      "material": "plywood",
+      "thickness": 18,
+      "inset": 2
+    },
+    {
+      "face": "back",
+      "material": "polycarbonate",
+      "thickness": 4,
+      "inset": 2
+    }
+  ],
+  "load": {
+    "payload_kg": 40,
+    "case": "uniform",
+    "share": 0.5,
+    "factor": 1.5,
+    "deflection_ratio": 300
+  },
+  "stock": {
+    "length": 6000,
+    "kerf": 3,
+    "trim": 5
+  }
+}

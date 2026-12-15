@@ -1,0 +1,40 @@
+{
+  "name": "三层展示架",
+  "profile": "E2020",
+  "frame": {
+    "width": 540,
+    "depth": 320,
+    "height": 630,
+    "levels": 3
+  },
+  "joints": {
+    "x": "angle",
+    "y": "gusset"
+  },
+  "panels": [
+    {
+      "face": "top",
+      "material": "acrylic",
+      "thickness": 6,
+      "inset": 2
+    },
+    {
+      "face": "left",
+      "material": "aluminum",
+      "thickness": 2,
+      "inset": 2
+    }
+  ],
+  "load": {
+    "payload_kg": 6,
+    "case": "center",
+    "share": 0.5,
+    "factor": 1.5,
+    "deflection_ratio": 300
+  },
+  "stock": {
+    "length": 6000,
+    "kerf": 3,
+    "trim": 5
+  }
+}

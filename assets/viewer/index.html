@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' blob: data:">
+<title>铝型材装配</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 38 38" aria-hidden="true">
+    <path fill="#1264d6" d="M19 0 36 9.5v19L19 38 2 28.5v-19z"/>
+    <path stroke="#fff" stroke-width="2.2" fill="none" stroke-linejoin="round" d="m8 13 11-6 11 6-11 6zM8 13v12l11 6 11-6V13m-11 6v12M8 25l11-6 11 6"/>
+  </svg>
+  <div><strong id="title">装配预览</strong><div id="headline"></div></div>
+  <span class="spacer"></span>
+  <span id="mode"></span>
+  <button id="getModel" class="primary"><svg viewBox="0 0 24 24"><path d="M5 16v4h14v-4M12 3v12m-5-5 5 5 5-5"/></svg>导出 GLB</button>
+</header>
+<main>
+  <section id="stage" aria-label="三维装配模型">
+    <canvas id="view"></canvas>
+    <svg id="labels"></svg>
+    <svg id="axes" viewBox="-52 -52 104 104"></svg>
+    <div id="legend"><b id="viewname">等轴视图</b><div id="dimline">外廓尺寸 · mm</div></div>
+    <div id="note" role="status">正在生成视图…</div>
+    <div id="tools" class="float">
+      <button data-view="iso" class="on">等轴</button>
+      <button data-view="front">正视</button>
+      <button data-view="right">右视</button>
+      <button data-view="top">俯视</button>
+      <i></i>
+      <button id="ruler" title="显示或隐藏外廓尺寸" aria-label="外廓尺寸" class="on">
+        <svg viewBox="0 0 24 24"><path d="M2 16 16 2l6 6L8 22zM13 5l3 3M10 8l2 2M7 11l3 3M4 14l2 2"/></svg>
+      </button>
+      <button id="reset" title="重置视图、装配和选择" aria-label="重置">
+        <svg viewBox="0 0 24 24"><path d="M3 4v6h6m-6 0a9 9 0 1 1 1 7"/></svg>
+      </button>
+    </div>
+    <div id="hint">拖动旋转　·　滚轮缩放　·　右键平移　·　单击选件</div>
+  </section>
+  <aside>
+    <nav>
+      <button data-tab="inspect" class="active">装配检查</button>
+      <button data-tab="edit">参数调整</button>
+    </nav>
+    <section id="inspect">
+      <div class="scroll">
+        <div id="deliveries" hidden>
+          <div class="sectiontitle"><b>清单与图纸</b><small>按收件方下载</small></div>
+          <div id="recipients"></div>
+        </div>
+        <div class="sectiontitle"><b>装配分解</b><button id="explodeButton" class="textbtn">展开</button></div>
+        <div class="expandrow"><input type="range" id="explode" min="0" max="100" value="0" aria-label="装配分解程度"><output id="percent">0%</output></div>
+        <div class="sectiontitle"><b>零件目录</b> <small id="count"></small><span class="spacer"></span><button id="showall" class="textbtn">全部显示</button></div>
+        <div id="tree"></div>
+        <div id="summary"></div>
+        <div id="credit"></div>
+      </div>
+      <div id="inspector"><small>零件详情 · mm</small><button id="clear" class="textbtn" hidden>取消选择</button><button id="focusPart" class="textbtn" hidden>聚焦</button>
+        <div id="parttitle"></div><div id="partdetail"></div>
+      </div>
+    </section>
+    <section id="edit" hidden>
+      <form id="fields" class="scroll" autocomplete="off">
+        <div id="inputs"></div>
+      </form>
+      <footer>
+        <div id="message" role="status"></div>
+        <div class="row"><button id="undo">还原</button><button id="download">下载 JSON</button><button id="apply" class="primary">重新生成</button></div>
+      </footer>
+    </section>
+  </aside>
+</main>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>/*LIBRARY*/</script>
+<script>/*APP*/</script>
+</body>
+</html>
