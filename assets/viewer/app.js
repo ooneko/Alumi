@@ -8,9 +8,9 @@
      ["/", "/index.html"].includes(location.pathname);
   const filesafe = title.replace(/[\\/:*?"<>|]/g, "_");
   const frame = config.frame;
-  document.title = title + " · 三维装配";
+  document.title = title + " · Alumi";
   $("title").textContent = title;
-  $("headline").textContent = [config.profile, (frame.reference==="overall"?"总外廓 ":"骨架 ") + frame.width + " × " + frame.depth + " × " + frame.height + " mm", "Sculta"].join("  /  ");
+  $("headline").textContent = ["Alumi", config.profile, (frame.reference==="overall"?"总外廓 ":"骨架 ") + frame.width + " × " + frame.depth + " × " + frame.height + " mm", "Sculta"].join("  /  ");
   $("mode").textContent = online ? "本机调整" : "离线预览";
   $("mode").classList.toggle("online", online);
   $("summary").textContent = summary;
@@ -92,7 +92,7 @@
   const materials = {plywood:"多层板", acrylic:"透明亚克力板", polycarbonate:"透明聚碳酸酯板", aluminum:"铝板", mdf:"密度板"};
   const joints = {angle:"直角件", gusset:"加强角件", tap:"端面攻丝"};
   const profiles = {E2020:"E2020 · V-Slot 20 × 20", E3030:"E3030 · HFS 30 × 30", E4040:"E4040 · I 型轻量 40 × 40"};
-  const notice = online ? "重新生成将更新本机项目和全部图纸。" : "下载修改后的 JSON，在 alu-frame 中重新生成模型与图纸。";
+  const notice = online ? "重新生成将更新本机项目和全部图纸。" : "下载修改后的 JSON，在 Alumi 中重新生成模型与图纸。";
   function message(text=notice, bad=false){
     $("message").textContent = text;
     $("message").classList.toggle("bad", bad);

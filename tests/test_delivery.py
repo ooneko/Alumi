@@ -11,6 +11,7 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import delivery, lists, model, shop
+import frame
 
 
 def sample():
@@ -58,6 +59,17 @@ class DeliveryTests(unittest.TestCase):
                     self.assertIn("安装说明.md", files)
                     self.assertNotIn(".csv", z.read(name + "/安装说明.md").decode())
                     self.assertIn("I03", text)
+
+    def test_pre_rename_project_preserves_edits(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for name in ("model.glb", "index.html", "design.json"):
+                (folder / name).write_bytes(b"file")
+            (folder / frame.LEGACY_STAMP).write_text(json.dumps(frame.stamp(folder)), encoding="utf8")
+            frame.verify_target(folder)
+            (folder / "index.html").write_bytes(b"local edit")
+            with self.assertRaises(ValueError):
+                frame.verify_target(folder)
 
     def test_empty_panels(self):
         p, m = self.prepare({**sample(), "panels": []})

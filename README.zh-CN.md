@@ -1,6 +1,6 @@
-# Alu Frame · 铝型材设计
+# Alumi · 铝型材设计
 
-[English](README.md) · **简体中文** · [下载演示文件](https://github.com/ooneko/alu-frame/releases/latest)
+[English](README.md) · **简体中文** · [下载演示文件](https://github.com/ooneko/Alumi/releases/latest)
 
 设计四柱铝型材框架，在浏览器里拆看三维装配，再把清单和图纸分别交给型材厂、板材厂和组装人员。可以作为 [Codex 技能](SKILL.md) 使用，也可以独立运行 Python 命令。截面来自 [FreeCAD-library](https://github.com/FreeCAD/FreeCAD-library)，三维建模由 [Sculta](https://github.com/wrong-nebula/sculta) 完成。
 
@@ -12,10 +12,10 @@
 
 | 示例 | 可以查看的内容 |
 |---|---|
-| [三维装配](https://github.com/ooneko/alu-frame/releases/download/v0.1.0/workbench.html) | 旋转、分解、隐藏零件或点选编号与尺寸 |
-| [晃动回放](https://github.com/ooneko/alu-frame/releases/download/v0.1.0/sway.html) | 切换左右和前后，拖动时间轴，查看最晃的一刻和松手后的衰减，可关闭位移放大 |
-| [三份独立交付包](https://github.com/ooneko/alu-frame/releases/download/v0.1.0/workshop-samples.zip) | 同一工作台的铝型材加工、板材加工和组装样例 |
-| [仿真样例](https://github.com/ooneko/alu-frame/releases/download/v0.1.0/simulation-demo.zip) | 看图读结果，也可解压后单独运行求解器复算 |
+| [三维装配](https://github.com/ooneko/Alumi/releases/download/v0.1.1/workbench.html) | 旋转、分解、隐藏零件或点选编号与尺寸 |
+| [晃动回放](https://github.com/ooneko/Alumi/releases/download/v0.1.1/sway.html) | 切换左右和前后，拖动时间轴，查看最晃的一刻和松手后的衰减，可关闭位移放大 |
+| [三份独立交付包](https://github.com/ooneko/Alumi/releases/download/v0.1.1/workshop-samples.zip) | 同一工作台的铝型材加工、板材加工和组装样例 |
+| [仿真样例](https://github.com/ooneko/Alumi/releases/download/v0.1.1/simulation-demo.zip) | 看图读结果，也可解压后单独运行求解器复算 |
 
 下载 HTML 后在浏览器里打开即可离线查看。当前界面、技能说明和加工文件使用简体中文。
 
@@ -30,8 +30,8 @@
 需要 Python 3.10+，以及 Sculta 命令行工具或带 npx 的 Node.js 18+。Python 脚本只用标准库。首次使用 npx 会联网获取 `sculta-3d@0.4.7`。自动生成 PDF 需要 Chrome 或 Chromium，缺少浏览器时提供可打印的 A3 HTML。可用 `CHROME_BIN` 和 `SCULTA_BIN` 指定程序路径。
 
 ```sh
-git clone https://github.com/ooneko/alu-frame.git
-cd alu-frame
+git clone https://github.com/ooneko/Alumi.git
+cd Alumi
 python3 scripts/frame.py serve examples/bench.json -o build/bench --open
 ```
 
@@ -52,14 +52,14 @@ python3 -B -m unittest discover -s tests
 ```sh
 skills="${CODEX_HOME:-$HOME/.codex}/skills"
 mkdir -p "$skills"
-if [ ! -e "$skills/alu-frame" ] && [ ! -L "$skills/alu-frame" ]; then
-  ln -s "$PWD" "$skills/alu-frame"
+if [ ! -e "$skills/alumi" ] && [ ! -L "$skills/alumi" ]; then
+  ln -s "$PWD" "$skills/alumi"
 fi
 ```
 
 在新对话里试试这句话。
 
-> 使用 $alu-frame 设计一个含五金总外廓为 760 × 420 × 560 mm 的仪器罩，正面敞开，顶板用 5 mm 铝板，左右和背面用 4 mm 透明亚克力。请按厂商拆分清单和图纸，并给我组装说明。
+> 使用 $alumi 设计一个含五金总外廓为 760 × 420 × 560 mm 的仪器罩，正面敞开，顶板用 5 mm 铝板，左右和背面用 4 mm 透明亚克力。请按厂商拆分清单和图纸，并给我组装说明。
 
 ## 交付给谁
 

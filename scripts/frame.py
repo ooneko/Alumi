@@ -28,7 +28,8 @@ import viewer  # noqa: E402
 from model import Design, KITS, ROOT  # noqa: E402
 
 VERSION = "0.4.7"
-STAMP = ".alu-frame.json"
+STAMP = ".alumi.json"
+LEGACY_STAMP = ".alu-frame.json"  # v0.1.0 输出在下次成功生成时迁移。
 
 
 def report_json(data):
@@ -117,11 +118,11 @@ def summary(m):
     return f"静载初算{mechanics.LABELS[r['status']]}  ·  X 梁挠度 {b['deflection_mm']:.2f} / {b['limit_mm']:.2f} mm"
 
 
-def stamp(folder):
+def stamp(folder, marker=STAMP):
     return {
         p.relative_to(folder).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
         for p in folder.rglob("*")
-        if p.is_file() and p.name not in (STAMP, ".DS_Store")
+        if p.is_file() and p != folder / marker and p.name != ".DS_Store"
     }
 
 
@@ -131,10 +132,12 @@ def verify_target(folder):
     if not folder.exists() or not list(folder.iterdir()):
         return
     tag = folder / STAMP
+    if not tag.exists():
+        tag = folder / LEGACY_STAMP
     if not tag.is_file() or any(p.is_symlink() for p in folder.rglob("*")):
         raise ValueError("请选择空目录，避免覆盖现有文件")
     known = json.loads(tag.read_text(encoding="utf8"))
-    files = stamp(folder)
+    files = stamp(folder, tag.name)
     if not isinstance(known, dict) or not {"model.glb", "design.json", "index.html"}.issubset(known):
         raise ValueError("无法识别输出目录清单，请另选空目录")
     dirs = {parent.as_posix() for name in known for parent in Path(name).parents}
@@ -151,7 +154,7 @@ def build(c, folder, pdf=True):
     bars = shop.plan(m.members, c.get("stock", {}))
     stock = {**shop.DEFAULT_STOCK, **c.get("stock", {})}
     folder.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=".alu-", dir=folder.parent) as staging:
+    with tempfile.TemporaryDirectory(prefix=".alumi-", dir=folder.parent) as staging:
         out = Path(staging) / "new"
         out.mkdir()
         bounds, findings = engine(out, m)
@@ -186,7 +189,7 @@ def build(c, folder, pdf=True):
         )
         detail = summary(m)
         paths = "，".join(f"{key} × {q}" for key, q in findings.items()) or "无"
-        readme = f"""# 项目存档 · {delivery.version(m)}
+        readme = f"""# Alumi 项目存档 · {delivery.version(m)}
 
 分发时只取相应的独立压缩包。总目录含设计源文件和内部参数。
 

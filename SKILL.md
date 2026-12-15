@@ -1,9 +1,9 @@
 ---
-name: alu-frame
+name: alumi
 description: 设计或修改 2020、3030、4040 铝型材工作台、机架和外罩。基于 FreeCAD-library 与 Sculta 做可调整的三维装配、角件、端面攻丝、穿柱打孔和板件安装，分别生成铝型材厂、板材厂及组装用清单和图纸。用户要求承重、挠度、侧向力、晃动或力学分析时，采集商家型材参数并交付有限元仿真和可视化晃动回放。
 ---
 
-# 铝型材框架设计
+# Alumi · 铝型材框架设计
 
 已有方案从 `design.json` 继续。新方案选取接近的 [工作台](examples/bench.json)、[仪器罩](examples/enclosure.json)、[展示架](examples/shelf.json) 或 [设备框架](examples/rack.json)，在项目目录另存配置。示例尺寸和工况不能当成用户提供的数据。
 

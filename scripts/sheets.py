@@ -36,7 +36,7 @@ class Sheet:
         self.rect(0, 0, 1440, 1018, "#fff", "none")
         self.rect(48, 43, 10, 50, ACC, "none")
         role = getattr(m, "recipient", "")
-        label = "ALU FRAME     /     " + code
+        label = "Alumi     /     " + code
         if role:
             label += f"     /     {role}     /     {m.issue}"
         self.txt(78, 58, label, 16, ACC, 700)

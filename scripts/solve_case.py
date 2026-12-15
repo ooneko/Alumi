@@ -11,7 +11,7 @@ def vtk(result):
     elements = result["elements"]
     out = [
         "# vtk DataFile Version 3.0",
-        "ALU FRAME / vertical beams and columns / mm MPa",
+        "Alumi / vertical beams and columns / mm MPa",
         "ASCII",
         "DATASET UNSTRUCTURED_GRID",
     ]
@@ -93,7 +93,7 @@ def lateral_vtk(axes, cases):
     )
     out = [
         "# vtk DataFile Version 3.0",
-        "ALU FRAME / joint displacement increments / mm",
+        "Alumi / joint displacement increments / mm",
         "ASCII",
         "DATASET UNSTRUCTURED_GRID",
         f"POINTS {len(nodes)} double",

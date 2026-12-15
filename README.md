@@ -1,8 +1,8 @@
-# Alu Frame
+# Alumi
 
-**English** · [简体中文](README.zh-CN.md) · [Download the demo files](https://github.com/ooneko/alu-frame/releases/latest)
+**English** · [简体中文](README.zh-CN.md) · [Download the demo files](https://github.com/ooneko/Alumi/releases/latest)
 
-Design a four-post aluminum extrusion frame, inspect the assembly in 3D, and give each workshop its own drawings. Alu Frame works as a [Codex skill](SKILL.md) or a local Python CLI. It uses [FreeCAD-library](https://github.com/FreeCAD/FreeCAD-library) cross-sections and [Sculta](https://github.com/wrong-nebula/sculta) for geometry.
+Design a four-post aluminum extrusion frame, inspect the assembly in 3D, and give each workshop its own drawings. Alumi works as a [Codex skill](SKILL.md) or a local Python CLI. It uses [FreeCAD-library](https://github.com/FreeCAD/FreeCAD-library) cross-sections and [Sculta](https://github.com/wrong-nebula/sculta) for geometry.
 
 ![A workbench rotates, separates into parts, highlights an 840 mm beam and comes back together](docs/demo/assembly.gif)
 
@@ -12,10 +12,10 @@ The [workbench](examples/bench.json) has a **900 × 520 × 720 mm** bare frame, 
 
 | Try it | What to look for |
 |---|---|
-| [3D assembly](https://github.com/ooneko/alu-frame/releases/download/v0.1.0/workbench.html) | Rotate, explode, hide groups or select a part to find its ID and size. |
-| [Sway replay](https://github.com/ooneko/alu-frame/releases/download/v0.1.0/sway.html) | Switch push direction, scrub the motion, jump to peak travel or watch the frame settle. Turn off magnification to see the model at its true deformation ratio. |
-| [Fabrication and assembly samples](https://github.com/ooneko/alu-frame/releases/download/v0.1.0/workshop-samples.zip) | Inspect the individual supplier packages for the same workbench. |
-| [Reproducible analysis](https://github.com/ooneko/alu-frame/releases/download/v0.1.0/simulation-demo.zip) | Read the illustrated report or rerun its solvers from the extracted directory. |
+| [3D assembly](https://github.com/ooneko/Alumi/releases/download/v0.1.1/workbench.html) | Rotate, explode, hide groups or select a part to find its ID and size. |
+| [Sway replay](https://github.com/ooneko/Alumi/releases/download/v0.1.1/sway.html) | Switch push direction, scrub the motion, jump to peak travel or watch the frame settle. Turn off magnification to see the model at its true deformation ratio. |
+| [Fabrication and assembly samples](https://github.com/ooneko/Alumi/releases/download/v0.1.1/workshop-samples.zip) | Inspect the individual supplier packages for the same workbench. |
+| [Reproducible analysis](https://github.com/ooneko/Alumi/releases/download/v0.1.1/simulation-demo.zip) | Read the illustrated report or rerun its solvers from the extracted directory. |
 
 Download the HTML files and open them locally. They work offline. The current interface, skill instructions and generated shop documents are in Simplified Chinese.
 
@@ -30,8 +30,8 @@ In the [illustrative case](examples/demo-sway.json), the bench carries 40 kg. A 
 Use Python 3.10+ and either the Sculta CLI or Node.js 18+ with npx. The Python code uses only the standard library. The fallback command fetches `sculta-3d@0.4.7` on first use. Chrome or Chromium enables automatic PDF export. Set `CHROME_BIN` or `SCULTA_BIN` to an executable path if needed. Without Chrome the generator produces printable A3 HTML.
 
 ```sh
-git clone https://github.com/ooneko/alu-frame.git
-cd alu-frame
+git clone https://github.com/ooneko/Alumi.git
+cd Alumi
 python3 scripts/frame.py serve examples/bench.json -o build/bench --open
 ```
 
@@ -52,14 +52,14 @@ From the cloned directory, link it into your local Codex skill directory on macO
 ```sh
 skills="${CODEX_HOME:-$HOME/.codex}/skills"
 mkdir -p "$skills"
-if [ ! -e "$skills/alu-frame" ] && [ ! -L "$skills/alu-frame" ]; then
-  ln -s "$PWD" "$skills/alu-frame"
+if [ ! -e "$skills/alumi" ] && [ ! -L "$skills/alumi" ]; then
+  ln -s "$PWD" "$skills/alumi"
 fi
 ```
 
 Try this in a new Codex conversation.
 
-> Use $alu-frame to design a 760 × 420 × 560 mm instrument enclosure including fasteners. Leave the front open, use a 5 mm aluminum top and 4 mm clear acrylic sides and back. Give me separate shop drawings and assembly instructions.
+> Use $alumi to design a 760 × 420 × 560 mm instrument enclosure including fasteners. Leave the front open, use a 5 mm aluminum top and 4 mm clear acrylic sides and back. Give me separate shop drawings and assembly instructions.
 
 ## Deliverables
 
