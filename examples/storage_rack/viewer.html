@@ -1,0 +1,182 @@
+<!doctype html><html lang="{{zh-CN|en}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src blob: data:">
+<title>{{九层储物架 · Alumi|Nine-tier storage rack · Alumi}}</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef4f6;color:#153649;font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;--accent:#047569;--dim:#516979;--line:#d8e3e7}h1,h2,p{margin:0}h1{font-size:18px;letter-spacing:-.3px}h2{font-size:15px}strong{font-weight:650}button,input{font:inherit;cursor:pointer;accent-color:var(--accent)}button{background:white;border:1px solid var(--line);border-radius:7px;color:#19394b;padding:7px 12px;font-size:13px;font-weight:550}button:hover{background:#eef8f7}button.on{background:var(--accent);border-color:var(--accent);color:white}button:focus-visible,input:focus-visible{outline:3px solid #d18a36;outline-offset:2px}header{height:67px;display:flex;align-items:center;gap:13px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line)}header svg{width:32px;height:32px}header b{font-size:21px;color:var(--accent);letter-spacing:-.7px}header i{height:22px;border-left:1px solid #cddbe1}header #size{margin-left:auto;font:600 13px Menlo,Consolas,monospace;color:#2d5162}
+main{display:grid;grid-template-columns:minmax(0,1fr) 351px;height:calc(100dvh - 67px)}#stage{position:relative;overflow:hidden;background:radial-gradient(#cedde4 .8px,transparent .9px) 0 0/21px 21px,linear-gradient(150deg,#f4f8fa,#e8f0f3)}canvas,#labels{position:absolute;inset:0;width:100%;height:100%;display:block}canvas{touch-action:none}#labels,#caption,#hint{pointer-events:none}#caption{position:absolute;left:23px;top:19px;color:#405e70;font-size:13px;font-weight:600}#caption strong{font-size:16px;display:block;color:#173849}#hint{position:absolute;bottom:10px;left:0;width:100%;text-align:center;font-size:12px;color:#50697b}#loading{position:absolute;width:100%;text-align:center;top:46%;font-weight:600}#bar{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;background:#fff;border:1px solid var(--line);box-shadow:0 4px 15px #123c5010;border-radius:10px;padding:5px;gap:2px;white-space:nowrap}#bar button{border:0}
+aside{padding:19px 20px 24px;background:#fff;overflow-y:auto;border-left:1px solid var(--line)}nav,.row{display:flex;gap:7px}nav button,.row button{flex:1}nav{margin-bottom:17px}nav button{padding:10px 6px;font-size:14px}.alert{background:#fff3e8;color:#8a381c;border-left:3px solid #d9662a;border-radius:0 6px 6px 0;font-size:13px;padding:10px 12px}.alert strong{display:block;font-size:14px;margin-bottom:2px}section{border-bottom:1px solid var(--line);padding:16px 0}section:last-child{border-bottom:0;padding-bottom:0}section p{color:var(--dim);margin-top:6px;font-size:13px}section h2{margin-bottom:8px}.row{margin-top:10px}label{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-weight:600}label input{width:17px;height:17px;margin:0}label+small{display:block;color:var(--dim);margin-top:3px;font-size:12px}label:not(:first-of-type){margin-top:13px}input[type=range]{width:100%;margin:13px 0 4px}output{color:var(--accent);font-weight:650}#deckInfo{display:flex;justify-content:space-between;font-size:12px;color:var(--dim)}#phase{font-weight:650;color:var(--accent);min-height:20px}#wall{width:100%;margin-top:10px}.step{display:flex;gap:9px;align-items:baseline;margin:8px 0;font-size:13px}.step b{color:var(--accent);font-family:Menlo,monospace}#labels text{font:600 13px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;paint-order:stroke;stroke:#eff6f8;stroke-width:5px;stroke-linejoin:round;fill:#1b5c6b}[hidden]{display:none!important}
+@media(max-width:760px){header{height:56px;padding:0 14px;gap:8px}header b,header i{display:none}header h1{font-size:14px}header #size{font-size:10px}header svg{width:24px}main{display:block;height:auto}#stage{height:51dvh;min-height:310px;position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line)}aside{overflow:visible;padding:14px 17px 25px}#hint{display:none}#bar{bottom:8px}#bar button{padding:7px 9px;font-size:12px}#caption{left:12px;top:9px;font-size:11px}#caption strong{font-size:13px}#labels text{font-size:11px}nav{margin-bottom:10px}}
+</style></head><body>
+<header><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#047569" fill-rule="evenodd" d="M0 0h12v4H6l6 7h8l6-7h-6V0h12v12h-4V6l-7 6v8l7 6v-6h4v12H20v-4h6l-6-7h-8l-6 7h6v4H0V20h4v6l7-6v-8L4 6v6H0ZM13 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/></svg><b>Alumi</b><i></i><h1>{{九层储物架|Nine-tier rack}}</h1><span id="size"></span></header>
+<main><div id="stage"><canvas id="view" aria-label="{{储物架三维模型|3D storage rack}}"></canvas><svg id="labels"></svg><div id="caption"><strong id="mode"></strong><span id="sub"></span></div><div id="loading">{{正在载入模型…|Loading model…}}</div>
+<div id="bar"><button data-view="iso">{{等轴|3D}}</button><button data-view="front">{{正面|Front}}</button><button data-view="right">{{右侧|Right}}</button><button data-view="back">{{背面|Rear}}</button><button id="fit">{{复位|Reset}}</button></div>
+<div id="hint">{{拖动旋转　·　滚轮或双指缩放　·　右键平移|Drag to orbit   ·   Scroll or pinch to zoom   ·   Right-drag to pan}}</div></div>
+<aside><nav><button id="all">{{整架|Full rack}}</button><button id="tier">{{第五层详图|Tier 5 detail}}</button></nav>
+<div class="alert"><strong>{{必须四点墙固|Four wall anchors required}}</strong>{{固定前严禁装箱或推拉。双 X 不能替代墙固。承载与托件卡合仍需核验。|Do not load or push the rack before anchoring. X braces cannot replace wall anchors. Capacity and clip fit are unverified.}}</div>
+<div id="whole">
+<section><h2>{{箱位预览|Box layout}}</h2><div class="row"><button id="empty">{{空架|Empty}}</button><button id="filled">{{装箱示意|18 boxes}}</button></div><p>{{9 层，每层 2 箱。顶框不铺板。|Nine tiers with two boxes per tier. The top frame stays open.}}</p>
+<button id="wall">{{查看四点墙固位置|Show anchor locations}}</button>
+<p>{{后柱中上部各两处。标高 1342、2390 mm 仅供布置参考，不是钻孔坐标。墙件未建模。|Two points per rear post. Heights of 1,342 and 2,390 mm are for layout only. Drilling coordinates and anchor hardware are not modeled.}}</p></section>
+<section><h2>{{选装件|Options}}</h2>
+<label>{{背面双 X 撑|Rear double X braces}}<input type="checkbox" id="brace"></label><small>{{含背撑端件，总深 292 mm。|End fittings increase depth to 292 mm.}}</small>
+<label>{{右侧独立洞洞板|Right pegboards}}<input type="checkbox" id="peg"></label><small>{{每格独立一块，共 9 块。|Nine individual panels, one per tier.}}</small>
+<label>{{右侧挂钩|Hooks on right}}<input type="checkbox" id="hooks"></label>
+<small>{{含钩总宽 734.5 mm，右侧须敞开。|Hooks increase width to 734.5 mm. Keep the right side open.}}</small>
+</section>
+<section><h2>{{齐平层板|Flush shelves}}</h2><p>{{9 块桦木多层板，每块 668 × 236 × 12 mm。板面与梁顶齐平。层板直接搁放，无孔、无螺钉。|Nine birch plywood boards, each 668 × 236 × 12 mm. They rest flush with the beams, without holes or screws.}}</p></section></div>
+<div id="detail" hidden>
+<section><h2>{{第五层 · 后装层板托|Tier 5 · Slot-in clips}}</h2>
+<p>{{橙色为 6 只层板托，前后梁各 3 只。隐藏其余构件以查看托件。|Six orange clips support the board, three per beam. Other tiers and posts are hidden for clarity.}}</p>
+<div class="row"><button id="lift">{{抬板|Lift board}}</button><button id="seat">{{落板|Seat board}}</button></div>
+<div class="row"><button id="closeup">{{放大前托|Front clip detail}}</button><button id="overview">{{整层|Whole tier}}</button><button id="under">{{仰视|Below}}</button></div>
+</section><section><label for="progress">{{装配进度|Installation}}<output id="state"></output></label>
+<input type="range" id="progress" min="0" max="100" value="70" step=".1"><div id="deckInfo"><span>{{对槽|Align}}</span><span>{{插入|Insert}}</span><span>{{转平|Rotate}}</span><span>{{落板|Lower}}</span></div>
+<p id="phase"></p><div class="row"><button id="play">{{演示安装|Install}}</button><button id="remove">{{演示拆卸|Remove}}</button></div></section>
+<section><h2>{{安装顺序|Sequence}}</h2>
+<div class="step"><b>01</b><span>{{托件仰起 40°，沿槽口方向插入 12 mm。|Tilt each clip up 40° and slide 12 mm toward the slot.}}</span></div>
+<div class="step"><b>02</b><span>{{前后托沿横梁长轴 X 反向转平。|Rotate the front and rear clips in opposite directions about the beam axis X.}}</span></div>
+<div class="step"><b>03</b><span>{{确认 6 只托件均已卡稳，再放下层板。拆托前先抬走层板。|Check that all six clips are secure before lowering the board. Lift it before removing the clips.}}</span></div>
+<p>{{运动为装配示意。实际槽形、插入间隙和托件抗滑需试配。|Illustrative motion only. Verify slot shape, clearance and resistance to slipping on actual parts.}}</p>
+</section></div></aside></main>
+<script>/*THREE*/</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),vec=(x,y,z)=>new T.Vector3(x,y,z);
+const model='/*MODEL*/';
+const state={detail:false,close:false,wall:false,loaded:false,pose:'iso',progress:70};
+const directions={iso:[.51,.3,1],under:[.14,-2.4,1],right:[1,0,0],front:[0,0,1],back:[0,0,-1]};
+const X=vec(1,0,0);
+function on(id,val){$(id).classList.toggle('on',val);$(id).setAttribute('aria-pressed',val)}
+const number=v=>Number(v.toFixed(1));
+function fail(err){console.error(err);$('loading').hidden=false;$('loading').textContent='{{请使用支持 WebGL 2 的浏览器。|Please use a WebGL 2 browser.}}'}
+new T.GLTFLoader().parseAsync(Uint8Array.from(atob(model),x=>x.charCodeAt(0)).buffer,'').then(({scene})=>start(scene)).catch(fail);
+function start(root){
+ const canvas=$('view'),stage=$('stage'),renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+ const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.001,50),controls=new T.OrbitControls(camera,canvas);
+ scene.add(root,new T.HemisphereLight(0xffffff,0xb6c9d5,1.95));
+ for(const [pos,power] of [[[3,6,4],1.75],[[-3,4,-2],1.15],[[4,2,-5],.85]]){
+  const sun=new T.DirectionalLight(0xffffff,power);sun.position.set(...pos);scene.add(sun);
+ }
+ const nodes=root.children.map(node=>({node,id:node.name,pos:node.position.clone(),rot:node.quaternion.clone()}));
+ const deck=root.getObjectByName("Deck_05"),original=deck.material,ghost=original.clone();
+ ghost.transparent=true;ghost.opacity=.21;ghost.depthWrite=false;
+ const end=Math.PI/180;
+ function project(x,y,z){
+  const p=vec(x/1000,z/1000,-y/1000).project(camera);
+  return [(1+p.x)*stage.clientWidth/2,(1-p.y)*stage.clientHeight/2]
+ }
+ function markers(){
+  const el=$('labels');let svg='';
+  function dim(a,b,label){
+   const [x,y]=a,[u,v]=b;
+   let angle=Math.atan2(v-y,u-x)/end;
+   if(angle>90)angle-=180;if(angle< -90)angle+=180;
+   if(Math.hypot(u-x,v-y)<58)return;
+   svg+='<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="#5f8897"/>';
+   for(const [m,n] of [a,b])svg+='<circle cx="'+m+'" cy="'+n+'" r="2.5" fill="#326475"/>';
+   svg+='<text transform="translate('+((x+u)/2)+' '+((y+v)/2)+') rotate('+angle+')" y="4" text-anchor="middle">'+label+'</text>';
+  }
+  if(!state.detail){
+   if(state.wall){
+    for(const z of [1342,2390])for(const x of [10,700]){
+     const [a,b]=project(x,280,z);
+     const sign=x===10?1:-1;
+     svg+='<circle cx="'+a+'" cy="'+b+'" r="9" fill="#ffdda2" stroke="#9e450c" stroke-width="2"/><circle cx="'+a+'" cy="'+b+'" r="3.5" fill="#9e450c"/><text x="'+(a+sign*17)+'" y="'+(b+5)+'" text-anchor="'+(sign>0?'start':'end')+'">'+z+'</text>';
+    }
+   }else{
+    const w=$('hooks').checked?734.5:710;
+    if(state.pose==='right')dim(project(750,0,-80),project(750,$('brace').checked?292:280,-80),$('brace').checked?292:280);
+    else dim(project(0,0,-80),project(w,0,-80),w);
+    const x=state.pose==='back'?830:-115,y=state.pose==='right'?-120:0;
+    dim(project(x,y,0),project(x,y,2400),2400);
+   }
+  }
+  el.innerHTML=svg;
+ }
+ function repaint(){renderer.render(scene,camera);markers()}
+ controls.addEventListener('change',repaint);
+ function cameraFit(){
+  const W=stage.clientWidth,H=stage.clientHeight;renderer.setSize(W,H,false);
+  const detail=state.detail,close=state.close&&detail;
+  const center=close?vec(.355,1.085,-.024):detail?vec(.355,1.175,-.14):vec(.355,1.15,-.14);
+  const dir=state.pose==='iso'?(close?[.62,.35,-1]:detail?[.22,.76,1]:directions.iso):directions[state.pose];
+  camera.position.copy(center).add(vec(...dir).normalize().multiplyScalar(5));
+  camera.lookAt(center);controls.target.copy(center);camera.updateMatrixWorld();
+  const span=close?.195:detail?.92:1.29;
+  const height=close?.15:detail?.61:2.99;
+  const r=Math.max(span/W,height/Math.max(H-66,180));
+  camera.left=-W*r/2;camera.right=W*r/2;camera.top=H*r/2;camera.bottom=-H*r/2;
+  camera.zoom=1;camera.updateProjectionMatrix();controls.update();
+  for(const btn of document.querySelectorAll('[data-view]'))btn.classList.toggle('on',state.pose===btn.dataset.view);
+  repaint()
+ }
+ function update(){
+  const d=state.detail,q=state.progress;
+  deck.material=d&&state.close?ghost:original;
+  const raised=Math.max(0,Math.min(1,(100-q)/30))*210,angle=Math.max(0,Math.min(1,(70-q)/40))*40,dist=Math.max(0,(30-q)/30)*12;
+  for(const {id,node,pos,rot} of nodes){
+    node.visible=d?/^(Deck|Seat|Beam|Side)_05(?:_|$)/.test(id):
+     id.startsWith('Carton')?state.loaded:id.startsWith('Br_')?$('brace').checked:id.startsWith('Panel_')?$('peg').checked:id.startsWith('Hook_')?$('hooks').checked:true;
+    if(!id.startsWith('Seat_05')&&id!=='Deck_05')continue;
+    node.position.copy(pos);node.quaternion.copy(rot);
+    if(d){
+     if(id==='Deck_05')node.position.y+=raised/1000;
+     else{
+      const sign=id.includes('_F')?1:-1;
+      const pivot=vec(0,1.080,sign>0?-.020:-.260),a=sign*angle*end;
+      node.position.sub(pivot).applyAxisAngle(X,a).add(pivot);node.position.z-=sign*dist/1000;
+      node.rotateOnWorldAxis(X,a);
+     }
+    }
+  }
+  $('whole').hidden=d;$('detail').hidden=!d;
+  $('size').textContent=($('hooks').checked?'734.5':'710')+' × '+($('brace').checked?'292':'280')+' × 2400 mm';
+  $('mode').textContent=d?(state.close?'{{前梁中托|Center front clip}}':'{{第五层 · 齐平内嵌|Tier 5 · Flush fit}}'):state.wall?'{{墙固参考点|Anchor layout}}':'{{整架 · 2020 型材|Full rack · 20 × 20}}';
+  $('sub').textContent=d?'{{落座标高 1090 mm|Seated height 1,090 mm}}':state.wall?'{{参考标高 · mm|Reference heights · mm}}':'{{外廓尺寸 · mm|Overall dimensions · mm}}';
+  $('state').textContent=number(angle)+'° · '+number(raised)+' mm';
+  $('phase').textContent=q<30?'{{槽口外距离|Gap to slot}} '+number(dist)+' mm':q<70?'{{托件仰角|Clip tilt}} '+number(angle)+'°':q===100?'{{层板已落座|Board seated}}':'{{层板抬高|Board lift}} '+number(raised)+' mm';
+  $('progress').value=q;
+  on('all',!d);on('tier',d);on('empty',!state.loaded);on('filled',state.loaded);on('wall',state.wall);on('closeup',state.close);on('overview',!state.close&&state.pose!=='under');on('under',state.pose==='under');on('lift',q===70);on('seat',q===100);
+  repaint()
+ }
+ let anim=0;
+ function animate(target,playFromEnd){
+  cancelAnimationFrame(anim);
+  let start=state.progress;
+  const steps=playFromEnd?[target===100?0:100,target]:[target];
+  function part(){
+   const goal=steps.shift(),dur=Math.max(100,Math.abs(goal-start)*(steps.length?9:28)),origin=performance.now();
+   function tick(now){
+    const f=Math.max(0,Math.min(1,(now-origin)/dur));
+    state.progress=start+(goal-start)*f;update();
+    if(f<1)anim=requestAnimationFrame(tick);else if(steps.length){start=goal;part()}
+   }
+   anim=requestAnimationFrame(tick)
+  }
+  part()
+ }
+ function switchTo(d,close=false,pose='iso',wall=false){
+  cancelAnimationFrame(anim);Object.assign(state,{detail:d,close,pose,wall});update();cameraFit();
+ }
+ $('all').onclick=()=>switchTo(false);$('tier').onclick=()=>switchTo(true);
+ $('empty').onclick=()=>{state.loaded=false;update()};$('filled').onclick=()=>{state.loaded=true;update()};
+ $('brace').onchange=()=>switchTo(false,false,$('brace').checked?'back':'iso');
+ $('peg').onchange=()=>{if(!$('peg').checked)$('hooks').checked=false;switchTo(false,false,$('peg').checked?'right':'iso')};
+ $('hooks').onchange=()=>{if($('hooks').checked)$('peg').checked=true;switchTo(false,false,'iso')};
+ $('wall').onclick=()=>switchTo(false,false,state.wall?'iso':'back',!state.wall);
+ $('under').onclick=()=>switchTo(true,false,'under');$('closeup').onclick=()=>switchTo(true,true);$('overview').onclick=()=>switchTo(true);
+ $('lift').onclick=()=>animate(70);$('seat').onclick=()=>animate(100);
+ $('play').onclick=()=>animate(100,true);
+ $('remove').onclick=()=>animate(0,true);
+ $('progress').oninput=e=>{cancelAnimationFrame(anim);state.progress=Number(e.target.value);update()};
+ for(const btn of document.querySelectorAll('[data-view]'))btn.onclick=()=>switchTo(state.detail,state.close,btn.dataset.view);
+ $('fit').onclick=()=>switchTo(state.detail,state.close);
+ controls.addEventListener("start",()=>{
+   if(state.wall){state.wall=false;on('wall',false);update()}
+   for(const btn of document.querySelectorAll('[data-view]'))btn.classList.remove('on')
+ });
+ new ResizeObserver(cameraFit).observe(stage);
+ $('loading').hidden=true;switchTo(false)
+}
+</script></body></html>

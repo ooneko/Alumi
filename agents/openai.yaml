@@ -1,4 +1,4 @@
 interface:
   display_name: "Alumi"
   short_description: "铝型材与板材分厂出图、装配清单及按需生成的有限元仿真报告"
-  default_prompt: "用 $alumi 设计一座铝型材工作台，比较三个截面，输出可调整的三维装配、加工图和安装说明。"
+  default_prompt: "用 $alumi 复建九层储物架，使用后装式层板托和 12 mm 免打孔层板，输出三维装配、分厂图纸和安装说明。"

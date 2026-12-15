@@ -2,67 +2,101 @@
 
 简体中文 · [English](README.en.md)
 
-**自己画铝型材家具，商家按图加工，到家按编号拧螺丝。**
+**自己画铝型材架子，商家按图加工，到家照着编号装。**
 
-告诉 Alumi 你想做多大的工作台、放在哪里、上面要摆什么。先看三维装配，试试推起来晃不晃。定稿后，分别下载铝型材厂、板材厂和自己组装用的文件。
+宽 720 mm、深 300 mm 的空位，能放下 18 个纸箱吗？这套九层储物架用 44 根 2020 铝型材，每层放两箱。架子装好以后再装层板托，9 块桦木层板直接搁上去，正反面都不用打孔。
 
-[下载 3D 工作台](https://github.com/ooneko/Alumi/releases/download/v0.1.2/workbench.html) · [看晃动回放](https://github.com/ooneko/Alumi/releases/download/v0.1.2/sway.html) · [39 秒安装视频](https://github.com/ooneko/Alumi/releases/download/v0.1.2/alumi-assembly-zh.mp4) · [快速上手](#快速上手)
+[下载三维预览](https://github.com/ooneko/Alumi/releases/download/v0.2.0/rack-zh.html) · [39 秒安装视频](https://github.com/ooneko/Alumi/releases/download/v0.2.0/alumi-rack-zh.mp4) · [下载 STEP 和 Sculta 模型](https://github.com/ooneko/Alumi/releases/download/v0.2.0/rack-cad.zip) · [快速上手](#快速上手)
 
-## 1. 像老手一样画，连螺钉头也算进去
+## 1. 像老手一样画，连取箱的空隙也留好
 
-墙边刚好空出 900 mm，能把骨架画成 900 mm 宽吗？这张工作台两侧的螺钉头和平垫各占 10 mm，成品会宽到 **920 mm**。把 900 mm 设成成品外廓，Alumi 就会把骨架收窄到 880 mm。安装余量还要另留。
+架子宽 710、深 280、高 2400 mm，含 5 mm 脚垫。每格净宽 670 mm，放两个宽 320 mm 的箱子，左右和中间各剩 10 mm。箱子高 200 mm，上方还留了 42 mm。
 
-![把骨架加宽 140 mm，查看横梁、台面和孔位如何变化，再放大梁端攻丝接头](docs/demo/design-zh.gif)
+![九层储物架装箱、抬板、从横梁内侧安装层板托，再放下层板。右侧洞洞板与挂钩可选装](docs/demo/rack-design-zh.gif)
 
-再看加宽的例子。把骨架从 900 mm 改到 1040 mm，前梁 X03 从 840 mm 变成 980 mm，台面从 896 mm 变成 1036 mm。为保证相邻孔距不超过 300 mm，台面安装孔从 8 个增加到 10 个。
+在三维预览中打开“第五层详图”，拖动滑条看卡头怎么进槽。切到仰视，可以看清每块板下方的六个支点。
 
-可以选角件固定横梁，也可以让螺钉穿过立柱，拧进梁端的螺孔。两颗螺钉会在柱内相撞，或者外露螺钉头挡住侧板时，Alumi 会提示你换一种接法。
+如果右侧靠墙，别忘了挂钩。选装侧面挂钩后总宽达到 **734.5 mm**，放不进 720 mm 的空位。背面双 X 拉撑也会把总深增加到 292 mm。
 
-## 2. 下单前先推一推，看看哪种型材更稳
+## 2. 都用 2020，加两组 X 撑有多大区别？
 
-同一张工作台，顶部放 40 kg，前后推拉的峰值力为 50 N，每秒往复一次，连续五次。在这组模拟条件下，把 2020 换成 3030，桌面偏离原位的最大距离从 **2.82 mm 降到 0.72 mm**，少了约 74%。
+左边是全 2020 铝型材架，右边只在背面增加上下两组 X 撑。两座架子同尺寸、同载荷、同位置施力。向右施加 20 N 水平力时，前左柱顶部的侧移从 **4.48 mm 降到 1.84 mm**，减少约 59%。
 
-![2020 和 3030 工作台在同一推力下同步晃动。画面把两套位移都放大 80 倍，曲线按实际毫米数标注](docs/demo/sway-zh.gif)
+[![两座全 2020 储物架对比，右侧增加背部双 X 撑。侧移放大 100 倍](docs/demo/rack-support-zh.gif)](https://github.com/ooneko/Alumi/releases/download/v0.2.0/alumi-2020-vs-x-zh.mp4)
 
-[打开晃动回放](https://github.com/ooneko/Alumi/releases/download/v0.1.2/sway.html)，切换左右和前后，拖到最晃的一刻，再看松手后多久能减到原来的一成。你可以把能接受的位移填进去，或关掉放大效果，按原始比例看。
+[看 21 秒对比视频](https://github.com/ooneko/Alumi/releases/download/v0.2.0/alumi-2020-vs-x-zh.mp4) · [切换到实际变形比例](https://github.com/ooneko/Alumi/releases/download/v0.2.0/rack-support-zh.html) · [查看计算条件](examples/storage_rack/README.md#原搭接版左右侧移对比)
 
-这个[算例](examples/demo-sway.json)假设地脚固定，接头刚度和阻尼采用演示值。带轮、没有锚固或接头松动的实物可能更晃。**只有你要求力学分析时**，Alumi 才会向你索取商家参数。直接发淘宝商品页或所选规格的截图即可。
+原搭接层板架的静力算例按 18 箱、每箱 8 kg、施力高度 2390 mm 计算。视频用 41 个加载点展示静态变形。侧移减小不能推算出额定承重提高了多少。新版齐平层板与托件仍需另行核验。
 
-[下载仿真报告与复算文件](https://github.com/ooneko/Alumi/releases/download/v0.1.2/simulation-demo.zip) · [查看计算假设](#算例与验证)
+**实架必须四点墙固，双 X 撑不能替代防倾倒固定。** 为单独比较加撑的作用，两组计算都省略了墙固。禁止在未固定的实架上装箱或推拉。
 
-## 3. 画完就能分单，发给两家商家加工
+只有你要求力学分析时，Alumi 才会向你索取实际型材、连接和支承参数。可以先发淘宝商品页或所选规格的截图。
 
-下面是骨架宽 900 mm 的工作台加工单。型材厂要知道哪根切多长、哪头攻丝。板材厂要知道板厚、孔径和孔心离板边多远。Alumi 按同一版设计分别出图，改完尺寸不必再抄两遍清单。
+## 3. 画好就能分单，两家商家各拿一份
 
-![左侧为铝型材厂的下料、钻孔和端攻要求，右侧为板材厂的材质、尺寸和顶板孔位](docs/demo/workshops-zh.png)
+型材厂要切 4 根立柱、20 根前后梁和 20 根侧梁，成品净长共 27.78 m。板材厂只需按封边后尺寸开料。图纸和 Excel 都印有 **AR-710-F1**，方便对版。
 
-| 发给谁 | 对方拿到什么 | 下载样例 |
+![两张加工单分别列出 2020 型材下料、54 只后装层板托和 9 块无孔层板](docs/demo/rack-shops-zh.png)
+
+| 发给谁 | 文件内容 | 下载 |
 |---|---|---|
-| 铝型材厂 | 12 根型材的下料表、钻孔和攻丝图、截面 DXF，另列角件和五金报价 | [型材加工包](https://github.com/ooneko/Alumi/releases/download/v0.1.2/extrusions.zip) |
-| 板材厂 | 18 mm 多层板台面、4 mm 透明背板的开料清单、逐孔坐标和两份 1∶1 DXF | [板材加工包](https://github.com/ooneko/Alumi/releases/download/v0.1.2/panels.zip) |
+| 铝型材厂 | 逐根下料、层板托配合图和配件清单。80 处梁端按内置接头实物确认加工要求 | [铝型材包](https://github.com/ooneko/Alumi/releases/download/v0.2.0/extrusions.zip) |
+| 板材厂 | 9 块 668 × 236 × 12 mm 桦木多层板、封边要求、无孔外轮廓 DXF | [板材包](https://github.com/ooneko/Alumi/releases/download/v0.2.0/panels.zip) |
 
-把对应的 ZIP 发给商家询价。开工前，核对两份清单的设计编号，确认实物截面、孔位公差、表面处理和非标螺钉长度。
+把对应的 ZIP 发给商家询价。批量开料前先试装一层，核实槽口、接头、托件卡合和封边后的板厚。
 
-## 4. 到家拧螺丝，照着编号把桌子装起来
+## 4. 到家装好框架，层板直接搁上去
 
-按图完成切割、打孔和攻丝后，家里就不用再架锯台。先把槽螺母从型材端部穿进去，再合框。下面这颗 S022 穿过右前立柱 P02，拧进前梁 X03 的 M8 螺孔。
+先支稳框架，锁紧梁柱接头，完成四点墙固并验收。然后从架内侧把层板托向上倾，卡头插进槽口，向下转到水平。托件的靠脚应贴住横梁。**不必拆横梁，也不用给层板拧螺钉。**
 
-[![安装视频节选。预装槽螺母、用内六角扳手拧入穿柱螺钉，再装台面](docs/demo/fasten-zh.gif)](https://github.com/ooneko/Alumi/releases/download/v0.1.2/alumi-assembly-zh.mp4)
+[![安装节选。倾斜插入后装层板托，向下转平，从正面送入层板，再看齐平剖面](docs/demo/rack-install-zh.gif)](https://github.com/ooneko/Alumi/releases/download/v0.2.0/alumi-rack-zh.mp4)
 
-[下载完整安装视频 · 39 秒，1080p](https://github.com/ooneko/Alumi/releases/download/v0.1.2/alumi-assembly-zh.mp4) · [下载组装包](https://github.com/ooneko/Alumi/releases/download/v0.1.2/assembly.zip) · [查看动画源代码](tools/assembly-video/README.md)
+[完整安装视频 · 39 秒，1080p](https://github.com/ooneko/Alumi/releases/download/v0.2.0/alumi-rack-zh.mp4) · [组装清单、图纸与三维预览](https://github.com/ooneko/Alumi/releases/download/v0.2.0/assembly.zip) · [视频源码](tools/assembly-video/README.md)
 
-视频用这张工作台的 134 个三维零件演示装配。第 11 秒看穿柱螺钉，第 20 秒看加强角件，第 24 秒看怎么量对角线。组装包还列出了 32 只滑块各自应该装在哪根杆、哪一面、距端部多远。
+每层前后横梁各装 3 只托件，中心距梁左端分别为 80、335、590 mm。参照 [TUP 的 8 mm 齐平做法](https://makerworld.com.cn/zh/models/602081-lu-xing-cai-ceng-ban-tuo-2020#profileId-535614)，本例为 12 mm 板重新画了卡头，将托面再降低 4 mm。示意装入角度约 40°，实际配合、防滑移、抗抬升和承载均需试装复核。
+
+---
+
+## 5. 同一张书桌，角码和攻丝打孔怎么选？
+
+两版书桌都是 **1200 × 600 × 750 mm**。同一份下料单，8 根 4040 铝型材，净长 6.024 m。桌面用 24 mm 桦木多层板，都从底下固定，正面不露钉头。
+
+![切换全角码与全攻丝打孔两版书桌，查看三向节点与桌面底部](docs/demo/desk-zh.gif)
+
+| 方案 | 三根型材怎么接 | 桌面怎么装 |
+|---|---|---|
+| [全角码版](https://github.com/ooneko/Alumi/releases/download/v0.2.0/desk-angle.zip) | 每个角用两只角码，把两根横梁分别连到立柱。型材只直切，不钻孔 | 8 只 L 型角码连接横梁内槽与板底 |
+| [全攻丝打孔版](https://github.com/ooneko/Alumi/releases/download/v0.2.0/desk-tap.zip) | 柱面做平底沉孔，M8 杯头螺钉穿柱拧进横梁端孔。M6 从侧梁端部通孔拧进柱槽内的弹片螺母 | 螺钉从前后梁底部向上锁入板底，不用角码 |
+
+[下载可切换的书桌模型](https://github.com/ooneko/Alumi/releases/download/v0.2.0/desk-zh.html) · [查看三向节点尺寸](examples/desk/README.md)
+
+两版都由立柱占住外角，前梁和侧梁分别顶住立柱相邻的两个面。攻丝版的 M8 从柱外侧装，M6 从侧梁端部的工具窗放入。加工前先试拼一个角，核实沉孔支承、开窗后的强度和扳手净空。
 
 ---
 
 ## 快速上手
 
-准备 Python 3.10 或更高版本，再安装 Sculta 命令行工具，或使用带 npx 的 Node.js 18 及以上版本。Python 部分只用标准库。
+准备 Python 3.10 及以上版本，再安装 [Sculta](https://github.com/wrong-nebula/sculta) 或带 npx 的 Node.js 18 及以上版本。安装 Chrome 后可自动导出 PDF。
 
 ```sh
 git clone https://github.com/ooneko/Alumi.git
 cd Alumi
+python3 examples/storage_rack/build.py -o build/storage-rack
 ```
+
+打开 `build/storage-rack/rack-zh.html` 看整架和托件装拆。两套厂商包、组装包、STEP、GLB 和 Sculta 脚本保存在同一目录。详见[九层储物架案例](examples/storage_rack/README.md)。
+
+### 重建两版书桌
+
+```sh
+python3 examples/desk/build.py -o build/desk
+```
+
+打开 `build/desk/desk-zh.html` 比较两套节点。下单时只取选定版本的加工包。
+
+### 设计其他尺寸的工作台和框架
+
+九层储物架是固定尺寸案例。下面的通用编辑器适用于 2 至 6 层四柱框架，采用独立的板件连接方案。可在浏览器中调整型材、尺寸、接头和板材。
 
 ### 方式一，在浏览器里编辑工作台
 
@@ -78,16 +112,7 @@ python3 scripts/frame.py serve examples/bench.json -o build/bench --open
 python3 scripts/frame.py build examples/bench.json -o build/bench
 ```
 
-打开 `build/bench/index.html` 即可离线检查装配。同一目录还包含 `model.step`、`model.glb` 和可编辑的 `design.json`。[Sculta](https://github.com/wrong-nebula/sculta) 生成并检查实体，模型中的螺纹按加工图标注简化。安装了 Node.js 后，还可以用下面的命令生成四视图。
-
-```sh
-npx --yes sculta-3d@0.4.7 eval --strict --scene --view quad --size 1200 \
-  --render build/bench-views.png build/bench/model.sculta
-```
-
-<p align="center">
-  <img src="docs/demo/workbench-views.png" alt="工作台的正视、右视、俯视和轴测图。" width="520">
-</p>
+打开 `build/bench/index.html` 即可离线检查装配。同一目录还包含 `model.step`、`model.glb` 和可编辑的 `design.json`。[Sculta](https://github.com/wrong-nebula/sculta) 生成并检查实体，模型中的螺纹按加工图标注简化。
 
 ---
 
@@ -105,9 +130,9 @@ fi
 
 在新的 Codex 对话里试试这句话。
 
-> 使用 $alumi 设计一个含五金总外廓为 760 × 420 × 560 mm 的仪器罩，正面敞开。顶板用 5 mm 铝板，左右和背面用 4 mm 透明亚克力。请分别给型材厂、板材厂和组装人员出图。
+> 用 $alumi 复建首页的九层储物架。层板用 12 mm 桦木多层板，合框后安装层板托，板面与梁顶齐平。请给我分厂清单和装配图。
 
-从生成目录的 `README.md` 可打开各包。每份清单和图纸都印有设计编号，整套项目文件留作内部存档。
+九层案例在输出目录根部生成三份 ZIP。通用框架可从生成目录的 `README.md` 打开各包。每份清单和图纸都印有设计编号，整套项目文件留作内部存档。
 
 ## 还能画什么
 
@@ -129,9 +154,9 @@ fi
 | 比较截面或独立复算 | Python 3.10 及以上版本 |
 | 三维建模 | 依次检查 `SCULTA_BIN`、系统路径中的 `sculta` 和 `npx --yes sculta-3d@0.4.7`。首次调用 npx 可能需要联网 |
 | 打印 PDF | 使用 Chrome 或 Chromium，可用 `CHROME_BIN` 指定程序路径。缺少浏览器时会生成可打印的 A3 HTML |
-| 查看[三维演示](https://github.com/ooneko/Alumi/releases/download/v0.1.2/workbench.html)或[晃动回放](https://github.com/ooneko/Alumi/releases/download/v0.1.2/sway.html) | 下载 HTML 后在本地打开。三维查看器需要 WebGL 2 |
+| 查看[工作台演示](https://github.com/ooneko/Alumi/releases/download/v0.1.2/workbench.html)或[晃动回放](https://github.com/ooneko/Alumi/releases/download/v0.1.2/sway.html) | 下载 HTML 后在本地打开。三维查看器需要 WebGL 2 |
 
-本机编辑器、技能说明、技术文档和加工图纸使用简体中文。
+九层储物架的预览和视频提供中英文两版。通用编辑器、技能说明与加工图纸使用简体中文。
 
 ## 技术文档
 
@@ -146,7 +171,7 @@ fi
 
 ---
 
-## 算例与验证
+## 工作台算例与验证
 
 ### 哪种截面满足挠度要求？
 
@@ -164,14 +189,14 @@ python3 scripts/frame.py compare examples/bench.json
 
 在满足示例挠度要求的两种截面中，30 mm 型材更轻。材料强度与接头承载力仍需厂商数据复核。
 
-### 复现晃动对比
+### 复现工作台晃动对比
 
 ```sh
 python3 tools/compare-sway.py
 python3 scripts/frame.py build examples/demo-sway.json -o build/sway
 ```
 
-对比采用同一个 900 × 520 × 720 mm 骨架。两套模型都把梁端转动刚度设为 500 N·m/rad，阻尼比设为 3%。换型后，程序按型材自重重新估算参与摇晃的质量。侧推用空间框架计算，两个方向的往复运动各用一个阻尼振动模型。回放里的橙线代表个人使用偏好，不能当作安全限值。
+对比采用同一个 900 × 520 × 720 mm 骨架。这是另一组工作台示例。两套模型都把梁端转动刚度设为 500 N·m/rad，阻尼比设为 3%。换型后，程序按型材自重重新估算参与摇晃的质量。侧推用空间框架计算，两个方向的往复运动各用一个阻尼振动模型。回放里的橙线代表个人使用偏好，不能当作安全限值。
 
 实际分析时，将 `simulation` 设为 `true`，核实支承、载荷位置、截面参数、接头刚度和阻尼。演示开启了 `allow_estimates`，缺少的参数会用假设值补齐。只有接受这些假设时才启用该选项。
 

@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="{{zh-CN|en}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src blob: data:">
+<title>{{书桌连接对比|Desk joint comparison}} · Alumi</title>
+<style>
+:root{--ink:#153649;--dim:#516979;--line:#d7e2e6;--accent:#047569;--tint:#e8f6f3;--soft:#f7fafb;--mono:"SF Mono",Menlo,Consolas,monospace;font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI",sans-serif;color:var(--ink)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,p{margin:0}
+body{background:#fff}
+h1{font-size:18px;letter-spacing:-.4px}
+h2{font-size:15px;font-weight:650}
+strong{font-weight:650}
+button,input{font:inherit;accent-color:var(--accent);cursor:pointer}
+button{background:#fff;border:1px solid var(--line);border-radius:7px;color:var(--ink);padding:8px 11px;font-size:13px;font-weight:550}
+button:hover{background:var(--tint);color:var(--accent)}
+button[aria-pressed=true]{color:#fff;background:var(--accent);border-color:var(--accent)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #d18a36;outline-offset:2px}
+button:disabled,input:disabled{opacity:.48;cursor:default}
+button.link{flex-shrink:0;border:0;background:none;padding:3px 0;color:var(--accent)}
+button.link:hover{text-decoration:underline}
+header{height:68px;display:flex;align-items:center;gap:13px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line)}
+header svg{width:33px;height:33px}
+header b{font-size:22px;color:var(--accent);letter-spacing:-.7px}
+header i{height:22px;border-left:1px solid var(--line)}
+header span{margin-left:auto;font:600 13px var(--mono);color:#2d5162;white-space:nowrap}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(335px,27vw,383px);height:calc(100vh - 68px);height:calc(100dvh - 68px)}
+#stage{position:relative;overflow:hidden;background:radial-gradient(#cedde4 .8px,transparent .9px) 0 0/21px 21px,linear-gradient(150deg,#f4f8fa,#e8f0f3)}
+canvas,#labels{position:absolute;inset:0;width:100%;height:100%;display:block}
+canvas{touch-action:none}
+#caption,#hint,#labels{pointer-events:none}
+#caption{background:#f3f8fade;border-radius:7px;padding:4px 8px;position:absolute;left:24px;top:20px;max-width:90%;color:var(--dim);font-size:13px}
+#caption strong{display:block;font-size:17px;color:var(--ink);line-height:1.7}
+#hint,#loading{position:absolute;bottom:11px;width:100%;text-align:center;color:var(--dim);font-size:12px}
+#loading{bottom:47%;font-weight:600;font-size:14px}
+#labels text{font:600 13px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;paint-order:stroke;stroke:#eff6f8;stroke-width:5px;stroke-linejoin:round;fill:#19586c;text-anchor:middle}
+#toolbar{position:absolute;bottom:39px;left:50%;transform:translateX(-50%);display:flex;background:#fff;border:1px solid var(--line);box-shadow:0 4px 15px #123c5012;border-radius:11px;padding:5px;gap:3px;white-space:nowrap}
+#toolbar button{border:0}
+aside{background:#fff;overflow-y:auto;border-left:1px solid var(--line);padding:21px 21px 24px}
+section+section{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+p{font-size:13px;color:var(--dim);line-height:1.62}
+p + p{margin-top:6px}
+nav,.row{display:flex;gap:8px;align-items:center}
+nav{margin:11px 0}
+nav button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 4px;white-space:nowrap;font-size:14px}
+nav button span{font-family:var(--mono);font-weight:650}
+.row{justify-content:space-between}
+.row + .row{margin-top:9px}
+label.row{cursor:pointer;font-size:13px;font-weight:550;position:relative}
+label input{width:17px;height:17px;margin:0}
+#zoomCorner{width:100%;margin-top:11px;font-weight:600;color:var(--accent);border-color:#aed5cd;background:var(--tint)}
+#zoomCorner:hover{border-color:var(--accent)}
+#range{width:100%;margin:10px 0 0;display:block}
+output{color:var(--accent);font:600 13px var(--mono)}
+#phase{font-size:13px;color:var(--accent);font-weight:600;margin:9px 0}
+#steps{display:flex;gap:6px;flex-wrap:wrap}
+#steps button{flex:auto;font-size:12px;padding:6px 9px}
+#steps button[aria-pressed=true]{color:var(--accent);border-color:#aed5cd;background:var(--tint)}
+#selection{background:var(--soft);padding:11px 13px;border-radius:8px}
+#selection p{font-size:12.5px;margin-top:4px}
+#selection .row{align-items:baseline}
+#selection strong{overflow-wrap:anywhere}
+#source{font-size:11.5px}
+#source a{color:inherit;text-underline-offset:2px}
+#source a:hover{color:var(--accent)}
+#source p{font-size:12px;line-height:1.55;margin-bottom:8px}
+@media(max-width:850px){#toolbar button{padding:8px 9px}#caption{left:15px;top:12px}}
+@media(max-width:760px){
+header{height:56px;padding:0 14px;gap:8px}
+header b,header i,#hint{display:none}
+header svg{width:24px}
+header h1{font-size:15px}
+header span{font-size:10px}
+main{display:block;height:auto}
+#stage{height:50vh;height:50dvh;min-height:255px;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line)}
+aside{overflow:visible;border:0;padding:14px 16px 26px}
+nav{margin:6px 0 8px}
+nav button{padding:8px 4px}
+#caption{left:14px;top:8px;font-size:11px}
+#caption strong{font-size:14px}
+#toolbar{bottom:10px;padding:4px}
+#toolbar button{font-size:12px;padding:7px 9px}
+#labels text{font-size:11px}
+}
+@media(max-width:360px){header span{font-size:9px}header h1{font-size:13px}#toolbar button{padding:7px}}
+@media(max-height:530px) and (max-width:760px){#stage{position:relative;height:70vh}}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#047569" fill-rule="evenodd" d="M0 0h12v4H6l6 7h8l6-7h-6V0h12v12h-4V6l-7 6v8l7 6v-6h4v12H20v-4h6l-6-7h-8l-6 7h6v4H0V20h4v6l7-6v-8L4 6v6H0ZM13 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/></svg>
+<b>Alumi</b><i></i><h1>{{书桌连接对比|Desk joints}}</h1>
+<span>1200 × 600 × 750 mm</span>
+</header>
+<main>
+<div id="stage">
+<canvas id="view" aria-label="{{书桌三维装配|3D desk assembly}}"></canvas>
+<svg id="labels" aria-hidden="true"></svg>
+<div id="caption"><strong id="title"></strong><span id="subtitle"></span></div>
+<div id="loading" role="status">{{正在载入模型…|Loading models…}}</div>
+<div id="toolbar">
+<button data-view="desk">{{整桌|Desk}}</button>
+<button data-view="corner">{{左前角|Front left}}</button>
+<button data-view="under">{{桌底|Underneath}}</button>
+<button id="reset">{{复位|Reset}}</button>
+</div>
+<div id="hint">{{拖动旋转　·　滚轮或双指缩放　·　右键平移　·　点选零件|Drag to orbit   ·   Scroll or pinch to zoom   ·   Right-drag to pan   ·   Select a part}}</div>
+</div>
+<aside>
+<section>
+<div class="row"><h2>{{骨架连接|Frame joints}}</h2><output id="partNumber"></output></div>
+<nav>
+<button data-variant="angle"><span>A</span>{{角码版|Brackets}}</button>
+<button data-variant="tap"><span>B</span>{{攻丝打孔版|Machined}}</button>
+</nav>
+<p id="method"></p>
+<button id="zoomCorner">{{近看左前角|Inspect the front-left corner}}</button>
+</section>
+<section>
+<label class="row">{{显示桌面|Show desktop}}<input id="top" type="checkbox" checked></label>
+<label class="row">{{显示骨架紧固件|Show frame hardware}}<input id="hardware" type="checkbox" checked></label>
+<label class="row">{{显示尺寸与标注|Show dimensions and labels}}<input id="annotations" type="checkbox" checked></label>
+<label class="row" id="ghostLabel" hidden>{{半透明型材|See through extrusions}}<input id="ghost" type="checkbox"></label>
+</section>
+<section>
+<div class="row"><h2>{{分解查看|Exploded view}}</h2><output id="percent" for="range">0%</output></div>
+<input id="range" type="range" min="0" max="100" value="0" step="1" aria-label="{{分解程度|Explode amount}}">
+<div class="row" id="phase"><span id="phaseText"></span><button id="play" class="link">{{播放分解|Explode}}</button></div>
+<div id="steps"></div>
+</section>
+<section>
+<div id="selection">
+<div class="row"><strong id="selected">{{零件详情|Part details}}</strong><button id="clear" class="link" hidden>{{取消选择|Clear}}</button></div>
+<p id="spec">{{点选模型查看零件编号及规格。|Select a part to see its ID and dimensions.}}</p>
+</div>
+</section>
+<section>
+<h2>{{共同尺寸|Shared dimensions}}</h2>
+<p>{{四柱占据外角，1080 mm 前后梁与 480 mm 侧梁分别顶住立柱相邻两面。|Each 1080 mm long rail and 480 mm side rail meet adjacent faces of a corner leg.}}</p>
+<p>{{桦木多层板 1200 × 600 × 24 mm，四边各伸出 20 mm。骨架 1160 × 560 × 726 mm，采用 40 × 40 mm 铝型材。|A 1200 × 600 × 24 mm birch plywood top overhangs the frame by 20 mm on each side. The 1160 × 560 × 726 mm frame uses 40 × 40 mm extrusions.}}</p>
+</section>
+<section id="source">
+<p>{{分解位移仅作示意。采购加工前核实槽形、孔位、工具空间和连接承载力。|Offsets in the exploded view are illustrative. Verify slot fit, hole locations, tool access and joint capacity before fabrication.}}</p>
+{{型材截面改编自|Profile adapted from}} <a href="/*PROFILE_URL*/" target="_blank" rel="noopener noreferrer">FreeCAD-library</a> · /*AUTHOR*/ · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>
+</section>
+</aside>
+</main>
+<script id="angle" type="application/octet-stream">/*ANGLE*/</script>
+<script id="tap" type="application/octet-stream">/*TAP*/</script>
+<script>/*THREE*/</script>
+<script>
+"use strict";
+(() => {
+  const $ = id => document.getElementById(id);
+  const many = selector => document.querySelectorAll(selector);
+  const V = (...args) => new T.Vector3(...args);
+  const smooth = (x, min, max) => {
+    const t = Math.max(0,Math.min(1,(x-min)/(max-min)));
+    return t*t*(3-2*t);
+  };
+  const CAD = (x,y,z) => V(x/1000,z/1000,-y/1000);
+  const canvas=$("view");
+  async function read(key){
+    const raw=Uint8Array.from(atob($(key).textContent),c=>c.charCodeAt(0));
+    return (await new T.GLTFLoader().parseAsync(raw.buffer,"")).scene;
+  }
+  async function start(){
+    const [angle,tap] = await Promise.all([read("angle"),read("tap")]);
+    const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    const camera=new T.OrthographicCamera(-1,1,1,-1,.001,25);
+    const controls=new T.OrbitControls(camera,canvas);
+    controls.minZoom=.08;
+    controls.maxZoom=50;
+    controls.zoomToCursor=true;
+    const scene=new T.Scene();
+    scene.add(angle,tap,new T.HemisphereLight(0xf7faff,0xc2d2e5,1.7));
+    for(const [x,y,z,color,intensity] of [[3,6,4,0xfff6e6,1.8],[-4,2,1,0xe6f1ff,.9],[1,2,-4,0xffffff,.95],[-2,-5,2,0xeaf4ff,.82]]){
+      const light=new T.DirectionalLight(color,intensity);
+      light.position.set(x,y,z);
+      scene.add(light);
+    }
+    const style=new T.LineBasicMaterial({color:0x243d48,opacity:.27,transparent:true});
+    const ghostStyle=new T.LineBasicMaterial({color:0x243d48,opacity:.13,transparent:true});
+    const edges=new Map();
+    const focusColor=new T.Color(0xd66121);
+    const ray=new T.Raycaster();
+    function prepare(root,angled){
+      const items=new Map();
+      for(const obj of root.children){
+        const id=obj.userData.name||obj.name;
+        const prefix=id.charAt(0),n=Number(id.slice(1));
+        const box=new T.Box3().setFromObject(obj);
+        const center=box.getCenter(V()),size=box.getSize(V());
+        const x=center.x*1000,y=-center.z*1000;
+        const member="PXY".includes(prefix);
+        const isTop=prefix==="B"||prefix==="T"||(angled?(prefix==="D"||"NSW".includes(prefix)&&n>16):prefix==="W");
+        const isCorner=!isTop&&(member?n===1:x<170&&y<170);
+        const meta={id,n,prefix,member,isTop,isCorner,obj,center,size,origin:obj.position.clone(),
+          xSign:x<580?1:-1,ySign:y<280?1:-1,drawables:[]};
+        obj.traverse(child=>{
+          if(!child.isMesh)return;
+          const material=child.material.clone();
+          material.metalness=Math.min(.22,material.metalness);
+          const back=material.clone();
+          back.color.copy(focusColor);
+          back.emissive?.copy(focusColor).multiplyScalar(.14);
+          if(!edges.has(child.geometry))edges.set(child.geometry,new T.EdgesGeometry(child.geometry,28));
+          const wire=new T.LineSegments(edges.get(child.geometry),style);
+          child.add(wire);
+          child.material=material;
+          child.userData.part=meta;
+          meta.drawables.push({child,material,back,wire});
+        });
+        items.set(id,meta);
+      }
+      return items;
+    }
+    const table={angle:prepare(angle,true),tap:prepare(tap,false)};
+    const shadeCanvas=document.createElement("canvas");
+    shadeCanvas.width=shadeCanvas.height=256;
+    const brush=shadeCanvas.getContext("2d");
+    const falloff=brush.createRadialGradient(128,128,0,128,128,128);
+    falloff.addColorStop(0,"#122e423d");falloff.addColorStop(.67,"#26404f14");falloff.addColorStop(1,"#34516800");
+    brush.fillStyle=falloff;brush.fillRect(0,0,256,256);
+    const shadow=new T.Mesh(new T.PlaneGeometry(2.35,1.36),new T.MeshBasicMaterial({
+      map:new T.CanvasTexture(shadeCanvas),transparent:true,depthWrite:false,side:T.DoubleSide
+    }));
+    shadow.rotation.x=-Math.PI/2;shadow.position.copy(CAD(580,280,-2));shadow.renderOrder=-1;
+    scene.add(shadow);
+
+    let variant="angle",view="desk",spread=0,part=null,raf=0,motion=0,width=1,height=1;
+    const isAngle=()=>variant==="angle";
+    const corner=()=>view==="corner";
+    const topShown=()=>!corner()&&$("top").checked;
+    const visibleHardware=()=>$("hardware").checked;
+    const numbers=x=>String(Number((x*1000).toFixed(1)));
+    const sizes=v=>[v.x,v.z,v.y].map(numbers).join(" × ")+" mm";
+    const isTapEnd=n=>n%2===1;
+    const naming={
+      P:"{{立柱|Leg}}",X:"{{前后横梁|Long rail}}",Y:"{{侧梁|Side rail}}",
+      B:"{{桦木多层板|Birch plywood}}",J:"{{骨架角码|Frame bracket}}",
+      D:"{{桌面角码|Desktop bracket}}",T:"{{桌面木螺钉|Wood screw}}",
+      S:"{{M6 内六角圆柱头螺钉|M6 socket head screw}}",W:"{{平垫|Washer}}",
+      N:"{{槽螺母|Slot nut}}",F:"{{定位弹片|Retaining spring}}"
+    };
+    function description(item){
+      if(item.prefix==="T")return "{{木螺钉|Wood screw}} 4.5 × "+(isAngle()?"20":"45");
+      if(item.prefix==="H")return isTapEnd(item.n)?"{{M8 × 40 梁端螺钉|M8 × 40 rail screw}}":"{{M6 × 25 立柱螺钉|M6 × 25 leg screw}}";
+      if(item.prefix==="N"&&!isAngle())return "{{弹片槽螺母|Spring-loaded slot nut}}";
+      return naming[item.prefix]||"{{零件|Part}}";
+    }
+    function select(item){
+      if(part)for(const d of part.drawables)d.child.material=d.material;
+      part=item;
+      if(part)for(const d of part.drawables)d.child.material=d.back;
+      $("clear").hidden=!part;
+      $("selected").textContent=part?part.id+" · "+description(part):"{{零件详情|Part details}}";
+      $("spec").textContent=part?"{{外廓|Bounds}} X × Y × Z   ·   "+sizes(part.size):"{{点选模型查看零件编号及规格。|Select a part to see its ID and dimensions.}}";
+      request();
+    }
+    function steps(){
+      const first=[[0,"{{合拢|Together}}","{{装配位置|Assembled}}"]];
+      if(!corner()&&topShown())first.push([24,"{{桌面|Top}}","{{桌面与板底固定件|Desktop and underside fasteners}}"]);
+      const rest=isAngle()?[
+        [50,"{{梁底|Rail bolts}}","{{向下取出梁底的 M6 螺钉|Remove the M6 screws under the rails}}"],
+        [75,"{{柱面|Leg bolts}}","{{从立柱相邻两面分别向外拆出|Remove screws from adjacent leg faces}}"],
+        [100,"{{角码|Brackets}}","{{分离梁下角码，槽螺母留在槽内|Release brackets, keeping nuts in slots}}"]
+      ]:[
+        [42,"M8","{{沿 X 轴从立柱外侧抽出 M8|Pull out the M8 along X through the leg}}"],
+        [61,"M6","{{沿侧梁退 28 mm，整颗 M6 移入工具窗|Retract the M6 by 28 mm into the access slot}}"],
+        [78,"{{上提|Lift}}","{{从侧梁工具窗上方取出 M6|Lift the M6 out through the top of the rail}}"],
+        [100,"{{分梁|Rails}}","{{沿相互垂直的方向分开两根梁|Separate rails along perpendicular axes}}"]
+      ];
+      return visibleHardware()?first.concat(rest):first;
+    }
+    function phaseControls(){
+      const row=$("steps");row.replaceChildren();
+      const phases=steps();
+      for(const [value,label,meaning] of phases){
+        const button=document.createElement("button");
+        button.textContent=label;button.dataset.value=value;
+        button.title=meaning;button.onclick=()=>animate(value);
+        row.append(button);
+      }
+      const limit=phases.at(-1)[0];
+      $("range").max=limit;
+      $("range").disabled=$("play").disabled=!limit;
+      spread=Math.min(spread,limit);
+    }
+    function updateControls(){
+      angle.visible=isAngle();tap.visible=!isAngle();
+      for(const btn of many("[data-variant]"))btn.setAttribute("aria-pressed",String(btn.dataset.variant===variant));
+      for(const btn of many("[data-view]"))btn.setAttribute("aria-pressed",String(btn.dataset.view===view));
+      $("zoomCorner").textContent=corner()?"{{返回整桌|Return to full desk}}":"{{近看左前角|Inspect the front-left corner}}";
+      $("title").textContent=(isAngle()?"{{A · 角码版|A · Brackets}}":"{{B · 攻丝打孔版|B · Machined}}")+"   /   "+
+        (corner()?(isAngle()?"{{左前角仰视|Front left, from below}}":"{{左前角俯视|Front left, from above}}"):view==="under"?"{{桌底|Underside}}":"{{整桌|Full desk}}");
+      $("subtitle").textContent=corner()?(isAngle()?"{{两只梁下角码分别接立柱相邻两面|Two brackets beneath the rails}}":"{{柱外沉孔 Ø15 深 15 mm，侧梁工具窗 16 × 36 mm|Leg counterbore Ø15 × 15 mm · Side rail slot 16 × 36 mm}}"):
+        view==="under"?(isAngle()?"{{从桌面角码向上锁入板底|Wood screws through desktop brackets}}":"{{从横梁下方向上锁入板底|Wood screws through the long rails}}"):
+        (topShown()?"{{成品外廓 1200 × 600 × 750 mm|Overall 1200 × 600 × 750 mm}}":"{{骨架 1160 × 560 × 726 mm|Frame 1160 × 560 × 726 mm}}");
+      $("partNumber").textContent=isAngle()?"AD-1200-A2":"AD-1200-T2";
+      $("method").textContent=isAngle()?
+        "{{每角两只角码装在梁下，分别连接两根梁与立柱。每只角码用两套 M6 紧固件，型材无需钻孔或攻丝。桌板另由八只角码从下方固定。|Two brackets under the rails attach to adjacent faces of each leg. Each takes two M6 fastener sets. The frame needs no drilling or tapping. Eight more brackets secure the desktop.}}":
+        "{{M8 × 40 从立柱外侧穿入，拧进前后梁端孔。M6 × 25 从侧梁工具窗放入，拧进立柱另一面的弹片螺母。两条路径相互垂直，装桌板前先紧固。|An M8 × 40 screw passes through the leg into the long rail. An M6 × 25 screw drops through the side rail slot and engages a spring nut on the adjacent leg face. Tighten both before fitting the desktop.}}";
+      $("ghostLabel").hidden=!corner();
+      $("top").disabled=corner();
+      if(corner())$("top").checked=false;
+      phaseControls();
+    }
+    function updateParts(){
+      const mount=corner()||!topShown()?0:24;
+      const lift=mount?smooth(spread,0,24):0;
+      const bottom=smooth(spread,mount,50);
+      const face=smooth(spread,50,75);
+      const release=smooth(spread,75,100);
+      const withdraw=smooth(spread,mount,42);
+      const retract=smooth(spread,42,61);
+      const raise=smooth(spread,61,78);
+      const open=smooth(spread,78,100);
+      for(const r of table[variant].values()){
+        const {obj,id,prefix:p,n,xSign:sx,ySign:sy}=r;
+        obj.visible=(!corner()||r.isCorner)&&(r.member||(r.isTop?topShown():visibleHardware()));
+        obj.position.copy(r.origin);
+        if(r.member){
+          const faded=corner()&&$("ghost").checked;
+          for(const {material,wire} of r.drawables){
+            wire.material=faded?ghostStyle:style;
+            if(material.transparent!==faded){material.transparent=faded;material.needsUpdate=true;}
+            material.depthWrite=!faded;
+            material.opacity=faded?.055:1;
+          }
+        }
+        if(!obj.visible)continue;
+        let x=0,y=0,z=0;
+        if(p==="B")z=130*lift;
+        else if(p==="T"||(!isAngle()&&p==="W"))z=(p==="T"?-116:-58)*lift;
+        else if(isAngle()){
+          if(p==="D")y=sy*50*release;
+          if(p==="J"){
+            if(n%2===1)x=sx*32*release;
+            else y=sy*32*release;
+            z=-32*release;
+          }
+          if(p==="S"||p==="W"){
+            const offset=p==="S"?62:30;
+            if(n>16)y=sy*(offset*bottom+50*release);
+            else{
+              // Each pair belongs to one bracket. Odd screws exit downwards.
+              const alongX=Math.ceil(n/2)%2===1;
+              const distance=32*release+(n%2===0?offset*face:0);
+              if(alongX)x=sx*distance;
+              else y=sy*distance;
+              z=-32*release-(n%2===1?offset*bottom:0);
+            }
+          }
+        }else{
+          // In the full frame, move both outer legs away from each rail.
+          // In the corner view, keep P01 fixed and move X01 and Y01 apart.
+          const dx=60*open*sx,dy=60*open*sy;
+          if(!corner()){
+            if(p!=="X")x-=dx;
+            if(p!=="Y")y-=dy;
+          }else{
+            if(p==="X")x+=60*open;
+            if(p==="Y")y+=60*open;
+          }
+          if(p==="H"&&isTapEnd(n))x-=73*sx*withdraw;
+          if(p==="H"&&!isTapEnd(n)){
+            // The 31 mm screw envelope must be wholly inside the 36 mm window before lifting.
+            y+=sy*(28*retract+60*open);
+            z+=raise*62;
+          }
+        }
+        obj.position.add(CAD(x,y,z));
+      }
+      if(part&&!part.obj.visible)select(null);
+      shadow.visible=view==="desk";
+      $("range").value=spread.toFixed(1);
+      $("percent").textContent=Math.round(spread)+"%";
+      const phases=steps();
+      const phase=phases.find(([n])=>spread<=n+.01)||phases.at(-1);
+      $("phaseText").textContent=phase[2];
+      for(const button of many("#steps button"))button.setAttribute("aria-pressed",String(phase[0]===Number(button.dataset.value)));
+      $("play").textContent=motion?"{{暂停|Pause}}":spread>0?"{{收拢|Assemble}}":"{{播放分解|Explode}}";
+      request();
+    }
+    function stop(){
+      cancelAnimationFrame(motion);motion=0;
+    }
+    function animate(to){
+      stop();
+      const start=performance.now(),from=spread,duration=Math.max(300,Math.abs(to-from)*33);
+      function tick(time){
+        const t=Math.min(1,(time-start)/duration);
+        spread=from+(to-from)*smooth(t,0,1);
+        motion=t<1?requestAnimationFrame(tick):0;
+        updateParts();
+      }
+      if(matchMedia("(prefers-reduced-motion: reduce)").matches){spread=to;updateParts();}
+      else motion=requestAnimationFrame(tick);
+    }
+    function fit(){
+      let horizontal=1.62,vertical=1.25;
+      if(view==="under"){horizontal=1.6;vertical=1.21;}
+      if(corner()){horizontal=isAngle()?.308:.322;vertical=isAngle()?.267:.265;}
+      const span=Math.max(horizontal/Math.max(120,width-58),vertical/Math.max(120,height-(height<450?105:164)));
+      camera.left=-width*span/2; camera.right=-camera.left;
+      camera.top=(height/2-(corner()?10:0))*span;
+      camera.bottom=camera.top-height*span;
+      camera.updateProjectionMatrix();
+    }
+    function frame(){
+      const target=corner()?(isAngle()?CAD(49,49,655):CAD(27,38,721)):CAD(580,280,390);
+      const eye=corner()?(isAngle()?CAD(1,1,-.75):CAD(-1,-.92,2.08)):view==="under"?CAD(.54,-.86,-2.3):CAD(.81,-1.47,.78);
+      controls.target.copy(target);
+      camera.position.copy(target).addScaledVector(eye.normalize(),4);
+      camera.zoom=1;
+      fit();controls.update();
+    }
+    let rememberedTop=true;
+    function choose(which,mode){
+      const changed=which!==variant;
+      if(!corner())rememberedTop=$("top").checked;
+      if(corner()&&mode!=="corner")$("top").checked=rememberedTop;
+      stop();select(null);
+      if(mode!==view||changed)spread=0;
+      variant=which;view=mode;
+      if(corner())$("hardware").checked=true;
+      updateControls();updateParts();frame();
+    }
+    for(const button of many("[data-variant]"))button.onclick=()=>choose(button.dataset.variant,view);
+    for(const button of many("[data-view]"))button.onclick=()=>choose(variant,button.dataset.view);
+    $("zoomCorner").onclick=()=>choose(variant,corner()?"desk":"corner");
+    $("reset").onclick=()=>{
+      rememberedTop=true;spread=0;$("ghost").checked=false;
+      $("top").checked=$("hardware").checked=$("annotations").checked=true;
+      choose(variant,"desk");
+    };
+    for(const id of ["top","hardware"])$(id).onchange=()=>{
+      stop();spread=0;updateControls();updateParts();
+    };
+    $("annotations").onchange=()=>request();
+    $("ghost").onchange=()=>updateParts();
+    $("clear").onclick=()=>select(null);
+    $("range").oninput=e=>{stop();spread=Number(e.target.value);updateParts()};
+    $("play").onclick=()=>{
+      if(motion){stop();updateParts();return;}
+      animate(spread>0?0:Number($("range").max));
+    };
+    function projections(){
+      const svg=$("labels");svg.replaceChildren();
+      if(!$("annotations").checked)return;
+      function node(tag,attrs,label){
+        const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+        for(const [name,value] of Object.entries(attrs))el.setAttribute(name,value);
+        if(label)el.textContent=label;
+        svg.append(el);
+      }
+      const line=(x,y,u,v)=>node("line",{x1:x,y1:y,x2:u,y2:v,stroke:"#366a78","stroke-width":1.2});
+      const dot=(x,y)=>node("circle",{cx:x,cy:y,r:3,fill:"#047569",stroke:"white","stroke-width":1.3});
+      function at(point){
+        const p=point.clone().project(camera);
+        return [(1+p.x)*width/2,(1-p.y)*height/2];
+      }
+      if(corner()){
+        if(!visibleHardware())return;
+        const locators=isAngle()?
+          [["J01","{{前梁|Front rail}}"],["J02","{{侧梁|Side rail}}"]]:
+          [["H01","M8 × 40"],["H02","M6 × 25"]];
+        const pts=locators.map(([key,text])=>{
+          const item=table[variant].get(key);
+          const point=item.center.clone().add(item.obj.position).sub(item.origin);
+          if(key==="H01")point.x=item.obj.position.x+.007;
+          if(key==="H02")point.z=item.obj.position.z-.061;
+          return {xy:at(point),label:key+" · "+text};
+        }).sort((a,b)=>a.xy[0]-b.xy[0]);
+        for(const [index,{xy:[x,y],label}] of pts.entries()){
+          if(x<0||x>width||y<0||y>height)continue;
+          const dir=index?1:-1;
+          const tx=index?width-73:73;
+          const below=!isAngle()&&label.includes("M8");
+          const ty=Math.max(97,Math.min(height-115,below?y+64:y-64));
+          line(x,y,x+dir*33,ty);
+          line(x+dir*33,ty,tx-dir*55,ty);
+          dot(x,y);
+          node("text",{x:tx,y:ty-8},label);
+        }
+        return;
+      }
+      if(view==="under"){
+        if(topShown()){
+          for(let i=1;i<=8;i++){
+            const item=table[variant].get("T0"+i);
+            if(!item)continue;
+            const pt=item.center.clone().add(item.obj.position).sub(item.origin);
+            const [x,y]=at(pt);
+            node("circle",{cx:x,cy:y,r:Math.max(6,Math.min(14,width*.011)),stroke:"#047569","stroke-width":1.7,fill:"none"});
+          }
+        }
+        return;
+      }
+      if(spread>0)return;
+      const desktop=topShown(),w=desktop?1200:1160,d=desktop?600:560,h=desktop?750:726;
+      const axes=[CAD(w,0,0),CAD(0,d,0),CAD(0,0,h)];
+      const [cx,cy]=at(CAD(580,280,h/2));
+      const lines=axes.map(axis=>{
+        const [x,y]=at(CAD(580,280,h/2).add(axis));return [x-cx,y-cy];
+      });
+      for(const [i,[dx,dy]] of lines.entries()){
+        const len=Math.hypot(dx,dy);
+        if(len<48)continue;
+        let nx=-dy/len,ny=dx/len;
+        if((i===0?ny:i===1?nx:-nx)<0){nx=-nx;ny=-ny}
+        let x=cx,y=cy;
+        lines.forEach(([u,v],j)=>{
+          if(j===i)return;
+          const sign=u*nx+v*ny>0?.5:-.5;
+          x+=sign*u;y+=sign*v;
+        });
+        const offset=width<520?15:25;
+        for(const f of [-.5,.5]){
+          const a=x+dx*f,b=y+dy*f;
+          line(a+nx*3,b+ny*3,a+nx*(offset+4),b+ny*(offset+4));
+          dot(a+nx*offset,b+ny*offset);
+        }
+        x+=nx*offset;y+=ny*offset;
+        line(x-dx/2,y-dy/2,x+dx/2,y+dy/2);
+        let angle=Math.atan2(dy,dx)*180/Math.PI;
+        if(angle>90)angle-=180;
+        if(angle< -90)angle+=180;
+        node("text",{x,y,transform:"rotate("+angle+" "+x+" "+y+")","dominant-baseline":"central"},String([w,d,h][i]));
+      }
+    }
+    function request(){
+      if(raf)return;
+      raf=requestAnimationFrame(()=>{
+        raf=0;renderer.render(scene,camera);projections();
+      });
+    }
+    controls.addEventListener("change",request);
+    new ResizeObserver(()=>{
+      width=Math.max(1,canvas.clientWidth);height=Math.max(1,canvas.clientHeight);
+      renderer.setSize(width,height,false);fit();request();
+    }).observe($("stage"));
+    let down;
+    canvas.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY]});
+    canvas.addEventListener("pointerup",e=>{
+      if(!down||e.button!==0||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4)return;
+      const r=canvas.getBoundingClientRect();
+      ray.setFromCamera(new T.Vector2((e.clientX-r.left)/width*2-1,1-(e.clientY-r.top)/height*2),camera);
+      const targets=[];
+      for(const item of table[variant].values()){
+        if(item.obj.visible)for(const d of item.drawables)targets.push(d.child);
+      }
+      const hits=ray.intersectObjects(targets,false);
+      const hit=corner()&&$("ghost").checked?
+        hits.find(h=>!h.object.userData.part.member)||hits[0]:hits[0];
+      select(hit?.object.userData.part||null);
+    });
+    document.addEventListener("keydown",e=>{if(e.key==="Escape")select(null)});
+    $("loading").hidden=true;
+    choose("angle","desk");
+  }
+  start().catch(error=>{
+    console.error(error);
+    $("loading").textContent="{{无法打开三维模型，请使用支持 WebGL 2 的浏览器。|Could not load 3D models. Please use a WebGL 2 browser.}}";
+  });
+})();
+</script>
+</body>
+</html>
