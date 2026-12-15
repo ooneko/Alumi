@@ -1,53 +1,75 @@
-# Alumi · 铝型材设计
+# Alumi
 
-[English](README.md) · **简体中文** · [下载演示文件](https://github.com/ooneko/Alumi/releases/latest)
+**用 Codex 或命令行设计铝型材框架，生成三维装配，再把图纸和清单分给型材厂、板材厂和组装人员。**
 
-设计四柱铝型材框架，在浏览器里拆看三维装配，再把清单和图纸分别交给型材厂、板材厂和组装人员。可以作为 [Codex 技能](SKILL.md) 使用，也可以独立运行 Python 命令。截面来自 [FreeCAD-library](https://github.com/FreeCAD/FreeCAD-library)，三维建模由 [Sculta](https://github.com/wrong-nebula/sculta) 完成。
+[English](README.md) · 简体中文 · [下载演示文件](https://github.com/ooneko/Alumi/releases/latest)
 
-![工作台旋转、分解、选中 840 mm 横梁并复装](docs/demo/assembly.gif)
+<p align="center">
+  <img src="docs/demo/assembly.gif" alt="工作台分解后，高亮显示 X03 横梁和 840 mm 下料长度，再回到装配状态。" width="100%">
+</p>
 
-## 演示
+900 mm 宽的工作台能放进 900 mm 宽的凹位吗？上图的骨架宽 900 mm，算上两侧螺钉头，实际需要 **920 mm**。你可以给出骨架尺寸，也可以让 Alumi 根据可用空间反算骨架。
 
-[装配工作台](examples/bench.json)的骨架尺寸是 **900 × 520 × 720 mm**，配多层板台面与透明聚碳酸酯背板。X 向横梁采用端面攻丝，Y 向用加强角件。计入外贴板、平垫和螺钉头后，总外廓是 **920 × 531.5 × 745.5 mm**。空间有限时，将 `frame.reference` 设为 `overall`，让程序反算骨架。
+| 示例 | 型材截面 | 骨架尺寸 mm | 含板材与五金的外廓 mm | 总件数，含五金 |
+|---|---|---:|---:|---:|
+| [装配工作台](examples/bench.json) | 30 × 30 | 900 × 520 × 720 | 920 × 531.5 × 745.5 | 134 |
+| [展示架](examples/shelf.json) | 20 × 20 | 540 × 320 × 630 | 547 × 320 × 641 | 216 |
+| [设备框架](examples/rack.json) | 40 × 40 | 1100 × 660 × 800 | 1117.5 × 680 × 800 | 103 |
+| [仪器罩](examples/enclosure.json) | 30 × 30 | 737 × 408.5 × 547.5 | 760 × 420 × 560 | 260 |
 
-| 示例 | 可以查看的内容 |
-|---|---|
-| [三维装配](https://github.com/ooneko/Alumi/releases/download/v0.1.1/workbench.html) | 旋转、分解、隐藏零件或点选编号与尺寸 |
-| [晃动回放](https://github.com/ooneko/Alumi/releases/download/v0.1.1/sway.html) | 切换左右和前后，拖动时间轴，查看最晃的一刻和松手后的衰减，可关闭位移放大 |
-| [三份独立交付包](https://github.com/ooneko/Alumi/releases/download/v0.1.1/workshop-samples.zip) | 同一工作台的铝型材加工、板材加工和组装样例 |
-| [仿真样例](https://github.com/ooneko/Alumi/releases/download/v0.1.1/simulation-demo.zip) | 看图读结果，也可解压后单独运行求解器复算 |
+尺寸按宽、深、高排列。仪器罩示例把 `frame.reference` 设为 `overall`，程序会先扣除板厚和外露五金占用的空间。
 
-下载 HTML 后在浏览器里打开即可离线查看。当前界面、技能说明和加工文件使用简体中文。
+---
 
-### 这样设计晃不晃？
+## 功能
 
-![晃动回放，展示位移放大、两个方向的对比和松手后的衰减](docs/demo/sway.png)
+- **框架建模。** 从 [FreeCAD-library](https://github.com/FreeCAD/FreeCAD-library) 选用边长 20、30 或 40 mm 的正方形截面。每套框架用一种截面，四根通高立柱之间可布置 2 至 6 层等距水平框。
+- **连接和孔位。** 可选直角件、带肋加强角件，或让螺钉穿过立柱拧入梁端。两颗螺钉会在柱内相撞时，程序会提示修改。螺距和有效牙深见加工图，三维模型简化了螺纹。
+- **板材安装。** 六个外侧面可安装多层板、密度板、亚克力、聚碳酸酯或铝板。每块板都有孔位表和 1∶1 DXF。
+- **装配检查。** [Sculta](https://github.com/wrong-nebula/sculta) 生成并检查实体。旋转、分解模型，选中横梁就能按件号查下料表。
+- **按需分析。** 比较竖向挠度，查看前后左右四个方向的侧推结果，回放反复推拉和松手后的晃动。
 
-[示例工况](examples/demo-sway.json)在顶部放置 40 kg 载荷，左右、前后分别施加峰值 50 N 的正弦推力，每秒往复一次，连续五次后松手。顶部离原位最远约为**左右 0.73 mm、前后 0.72 mm**。示例假设地脚固定，并使用演示用接头刚度和阻尼值。实物表现需用实际参数复核。橙色参考线代表个人使用偏好，可自由调整，不能当作安全限值。
+---
 
-## 本机运行
+## 快速上手
 
-需要 Python 3.10+，以及 Sculta 命令行工具或带 npx 的 Node.js 18+。Python 脚本只用标准库。首次使用 npx 会联网获取 `sculta-3d@0.4.7`。自动生成 PDF 需要 Chrome 或 Chromium，缺少浏览器时提供可打印的 A3 HTML。可用 `CHROME_BIN` 和 `SCULTA_BIN` 指定程序路径。
+准备 Python 3.10 或更高版本，再安装 Sculta 命令行工具，或使用带 npx 的 Node.js 18 及以上版本。Python 部分只用标准库。
 
 ```sh
 git clone https://github.com/ooneko/Alumi.git
 cd Alumi
+```
+
+### 方式一，在浏览器里编辑工作台
+
+```sh
 python3 scripts/frame.py serve examples/bench.json -o build/bench --open
 ```
 
-在浏览器中修改尺寸、型材、连接件、安装板或载荷，点击“重新生成”同步更新模型与图纸。本机服务仅监听回环地址，按 Ctrl+C 停止。下次以 `build/bench/design.json` 为输入继续编辑。macOS 也可双击 `启动设计.command`。
+试着修改宽度，点击“重新生成”，再核对横梁长度和板件孔位。服务只监听本机地址。按 Ctrl+C 停止，下次将输入文件换成 `build/bench/design.json` 即可继续编辑。macOS 也可双击 `启动设计.command`。
+
+### 方式二，直接生成文件
 
 ```sh
-# 比较截面、生成分厂文件、运行仿真演示、执行测试
-python3 scripts/frame.py compare examples/bench.json
 python3 scripts/frame.py build examples/bench.json -o build/bench
-python3 scripts/frame.py build examples/demo-sway.json -o build/sway
-python3 -B -m unittest discover -s tests
 ```
 
-### 安装为 Codex 技能
+打开 `build/bench/index.html` 即可离线检查装配。同一目录还包含 `model.step`、`model.glb` 和可编辑的 `design.json`。安装了 Node.js 后，还可以用下面的命令从 Sculta 脚本生成四视图。
 
-在 macOS 或 Linux 上，从项目根目录执行以下命令。已有同名安装会保留。
+```sh
+npx --yes sculta-3d@0.4.7 eval --strict --scene --view quad --size 1200 \
+  --render build/bench-views.png build/bench/model.sculta
+```
+
+<p align="center">
+  <img src="docs/demo/workbench-views.png" alt="工作台的正视、右视、俯视和轴测图。" width="520">
+</p>
+
+---
+
+## 在 Codex 中使用
+
+[Alumi 技能](SKILL.md)能让 Codex 修改设计并重新出图。在 macOS 或 Linux 上，从项目根目录执行一次以下命令。已有同名安装会保留。
 
 ```sh
 skills="${CODEX_HOME:-$HOME/.codex}/skills"
@@ -57,38 +79,99 @@ if [ ! -e "$skills/alumi" ] && [ ! -L "$skills/alumi" ]; then
 fi
 ```
 
-在新对话里试试这句话。
+在新的 Codex 对话里试试这句话。
 
-> 使用 $alumi 设计一个含五金总外廓为 760 × 420 × 560 mm 的仪器罩，正面敞开，顶板用 5 mm 铝板，左右和背面用 4 mm 透明亚克力。请按厂商拆分清单和图纸，并给我组装说明。
+> 使用 $alumi 设计一个含五金总外廓为 760 × 420 × 560 mm 的仪器罩，正面敞开。顶板用 5 mm 铝板，左右和背面用 4 mm 透明亚克力。请分别给型材厂、板材厂和组装人员出图。
 
-## 交付给谁
+只有你要求力学分析时，技能才会索取商家参数。可以直接发淘宝链接或选中规格的截图。先看单位，商家写的每公斤 1.25 米相当于每米 0.8 千克。米重用于计算自重，算抗弯刚度还需要弹性模量和截面惯性矩。
 
-成果目录内的 `交付/` 按收件人拆分。每个 ZIP 都能单独使用，图纸与 Excel 清单共用同一个设计编号。上层工程目录留作内部存档。
+## 分厂交付
 
-| 交付包 | 内容 |
+[下载工作台的三份样例](https://github.com/ooneko/Alumi/releases/download/v0.1.1/workshop-samples.zip)，或从生成目录的 `README.md` 打开各自的 ZIP。图纸和 Excel 清单上印有同一个设计编号，便于收件人核对版本。
+
+| 收件人 | 交付内容 |
 |---|---|
-| 01 · 铝型材厂商 | 成品下料、锯切顺序、钻孔攻丝、截面 DXF、连接详图和单独报价的五金 |
-| 02 · 板材厂商 | 材质、厚度、成品尺寸、逐孔坐标、分件图和每块板的 1∶1 DXF |
-| 03 · 组装人员 | 到货点收表、编号轴测图、接头定位、滑块与紧固点、安装说明和离线三维装配 |
-| 04 · 按需提供的力学仿真 | 晃动回放、报告、位移及应力云图、反力、Excel、VTK、CSV 时程、输入和独立复算代码 |
+| 01 · 铝型材厂商 | 下料清单、锯切顺序、钻孔攻丝图、截面 DXF 和单独报价的五金清单 |
+| 02 · 板材厂商 | 材质、厚度、成品尺寸、逐孔坐标及每块板的 1∶1 DXF |
+| 03 · 组装人员 | 到货点收表、编号图、角件和紧固点位置、安装顺序和离线三维装配 |
+| 04 · 按需提供给设计复核人员 | 晃动回放、仿真报告、Excel 结果、VTK、CSV 时程和独立复算脚本 |
 
-工程目录另有 STEP、GLB、Sculta 脚本、可编辑 JSON、SVG、接触检查和总图册。三维模型中的紧固件简化表达，螺距和有效牙深以图纸标注为准。
+各包位于 `交付/`。上层目录包含设计源文件及录入的厂商资料，留作内部存档。
 
-## 适用范围和参数
+## 运行环境
 
-当前支持四根通高立柱、2–6 层等距水平框，每套采用一种正方形截面。内置 OpenBuilds V-Slot 20 × 20、Misumi HFS 30 × 30 和轻型 I 槽 40 × 40。六面可外贴多层板、密度板、亚克力、聚碳酸酯或铝板。详见[配置说明](references/config.md)。
+| 用途 | 要求 |
+|---|---|
+| 比较截面或独立复算 | Python 3.10 及以上版本 |
+| 三维建模 | 依次检查 `SCULTA_BIN`、系统路径中的 `sculta` 和 `npx --yes sculta-3d@0.4.7`。首次调用 npx 可能需要联网 |
+| 打印 PDF | 使用 Chrome 或 Chromium，可用 `CHROME_BIN` 指定程序路径。缺少浏览器时会生成可打印的 A3 HTML |
+| 查看[三维演示](https://github.com/ooneko/Alumi/releases/download/v0.1.1/workbench.html)或[晃动回放](https://github.com/ooneko/Alumi/releases/download/v0.1.1/sway.html) | 下载 HTML 后在本地打开。三维查看器需要 WebGL 2 |
 
-**只有用户要求力学分析时，技能才会索取商家力学参数。** 可以直接提供淘宝商品页、选中型号的规格表截图或实测记录。请核对型号、轻重型、合金状态、截面、载荷位置、支承、接头和推拉条件。商家标注的“密度”可能是 kg/m、m/kg 或 kg/m³，须看单位。米重能计算自重，抗弯刚度仍需要截面惯性矩和弹性模量。
+本机编辑器、技能说明、技术文档和加工图纸使用简体中文。
 
-设置 `simulation` 为 true 生成第四包。资料不全时会列出缺项。只有接受估算时才启用 `allow_estimates`。演示配置为展示功能开启了该选项，不可用作实际供货参数。
+## 技术文档
 
-- [竖向静载](references/fem.md)采用轴杆柱和简支梁单元。
-- [四向侧推](references/lateral.md)采用空间框架、梁端转动弹簧和固定或铰接柱脚。
-- [往复摇晃与衰减](references/sway.md)按两个方向分别计算等效单自由度响应。回放按计算位移缩放静力变形形状。
-- [材料与米重换算](references/materials.md)及[手算复核](references/mechanics.md)说明参数单位和假设。
+| 目的 | 说明 |
+|---|---|
+| 设置尺寸、接头、板件和锯缝 | [设计参数](references/config.md) |
+| 核对槽口和原始模型 | [型材截面库](references/profiles.md) |
+| 换算密度、米重和每公斤长度 | [材料参数](references/materials.md) |
+| 复核梁挠度、柱压和梁端反力 | [手算方法](references/mechanics.md)与[竖向有限元](references/fem.md) |
+| 设置柱脚、接头转动刚度与推力方向 | [侧推模型](references/lateral.md) |
+| 选取推拉频率并估算衰减 | [摇晃模型](references/sway.md) |
 
-以上属于分项估算，无法据此认定额定承重。加工前需确认材料、配合公差、接头滑移、板件弯曲、抗倾覆、锚固、疲劳和实际振动表现。自由落地、带轮或地面接触问题需要单独的支承模型。
+---
 
-## 许可与致谢
+## 算例与验证
 
-原创代码采用 [MIT 许可](LICENSE)。由 FreeCAD 截面生成的数据按 [CC BY 3.0](assets/LICENSE-Assets) 分发，详见[作者、原始版本与修改说明](references/profiles.md)。内置查看器使用 [Three.js MIT 许可](assets/viewer/LICENSE-three.txt)。Sculta 为单独调用的 GPL-3.0-or-later 命令行程序，本仓库不分发其二进制文件。
+### 哪种截面满足挠度要求？
+
+```sh
+python3 scripts/frame.py compare examples/bench.json
+```
+
+工作台承受 40 kg 均布外载，两根主梁各分担一半。比较时固定骨架外廓，立柱越宽，主梁净跨越短。示例把挠度限值设为净跨的 1/300。
+
+| 截面 | 型材总质量 | 主梁挠度 | 挠度限值 |
+|---|---:|---:|---:|
+| 20 × 20 | 3.82 kg | 4.71 mm | 2.87 mm |
+| 30 × 30 | 7.33 kg | 1.07 mm | 2.80 mm |
+| 40 × 40 | 14.06 kg | 0.32 mm | 2.73 mm |
+
+在满足示例挠度要求的两种截面中，30 mm 型材更轻。材料强度与接头承载力仍需厂商数据复核。
+
+### 这样设计晃不晃？
+
+[打开中文回放](https://github.com/ooneko/Alumi/releases/download/v0.1.1/sway.html) · [下载仿真文件](https://github.com/ooneko/Alumi/releases/download/v0.1.1/simulation-demo.zip)
+
+<p align="center">
+  <img src="docs/demo/sway.png" alt="顶部左右最大偏移 0.73 mm，前后最大偏移 0.72 mm。曲线展示松手后的晃动。" width="100%">
+</p>
+
+[演示工况](examples/demo-sway.json)假设地脚固定，顶部载荷为 40 kg。左右、前后分别施加峰值 50 N 的正弦推力，每秒往复一次，连续五次后松手。顶部离原位最远约为**左右 0.73 mm、前后 0.72 mm**。松手后约两秒，晃动幅度降到刚松手时的十分之一。
+
+```sh
+python3 scripts/frame.py build examples/demo-sway.json -o build/sway
+```
+
+侧推用空间框架模型计算，往复晃动则按两个方向分别计算阻尼振动。回放会放大位移，关闭放大即可看原始比例。橙色标记代表你能接受的单侧位移，可自行调整。
+
+实际分析时，将 `simulation` 设为 `true`，核实支承、载荷位置、截面参数、接头刚度和阻尼。演示开启了 `allow_estimates`，缺少的参数会用假设值补齐。只有接受这些假设时才启用该选项。
+
+计算结果不能用来认定额定承重。脚底滑动、脚轮和接头松动都可能改变实物表现。加工前还需复核板件挠曲、锚固、抗倾覆和接头强度。
+
+---
+
+## 参与项目
+
+在仓库根目录运行测试。
+
+```sh
+python3 -B -m unittest discover -s tests
+```
+
+[反馈问题](https://github.com/ooneko/Alumi/issues)时，请附上能复现问题的最小设计 JSON、运行命令和相关件号，先移除私有厂商信息。
+
+## 许可
+
+Alumi 原创代码采用 [MIT 许可](LICENSE)。截面衍生数据按 [CC BY 3.0](assets/LICENSE-Assets) 分发，详见[作者、来源与改动](references/profiles.md)。查看器内置的 [Three.js 采用 MIT 许可](assets/viewer/LICENSE-three.txt)。Alumi 通过命令行单独调用采用 GPL-3.0-or-later 许可的 Sculta。
