@@ -1,0 +1,27 @@
+# 40 型 T 型螺栓 · M8×16 配法兰螺母 · mm · 头下承压面中心为原点，杆沿 −Z，螺母分开放置。
+# 依据用户提供的商品尺寸图 IMG_9302.JPG。镀镍铁。头 18 × 8 × 5，杆长 16 含颈高 3，颈宽 8。法兰 Ø16.2，对边 13。螺母厚估为 8，齿槽与牙形近似。
+units("mm")
+
+# 锤头平面轮廓。两处对角以孔心为圆心，给旋转入槽留出空间。
+def planHammer40M8(a,b) = [(-a,-b)] + [(a*cos(i*asin(b/a)/18),a*sin(i*asin(b/a)/18)) for i in range(-18,1)] + [(a,b)] + [(-a*cos(i*asin(b/a)/18),-a*sin(i*asin(b/a)/18)) for i in range(-18,1)]
+def wedgeHammer40M8(a,w,h) = extrude2d([(-0.73*a,0),(0.73*a,0),(a,0.57*h),(a,h),(-a,h),(-a,0.57*h)],-w,w) | rot(90,0,0)
+def hammerHammer40M8(L,w,base,h,n) = extrude2d(planHammer40M8(L/2,w/2),-1,base+1)
+    | intersect(wedgeHammer40M8(L/2,w,base))
+    | cut(cyl(0.18,L/2,segs=16,axis=x),at=[(L/4+w/2,w*((i+0.5)/n-0.5),base+0.02) for i in range(n)])
+    | cut(cyl(0.18,L/2,segs=16,axis=x),at=[(-L/4-w/2,w*((i+0.5)/n-0.5),base+0.02) for i in range(n)])
+    | add(extrude2d(planHammer40M8(w/2,w/2),base-0.3,h))
+
+# L 为含颈长度。底端一字槽标示锤头方向。
+def makeHammer40M8(L,neck=3,p=1.25) = hammerHammer40M8(18,8,5,5+neck,11) | rot(180,0,0) | move(0,0,5)
+    | add(thread(3.24,4,p,(L-neck)//p+3) | move(0,0,-L-0.37*p) | intersect(revolve([(0,-L),(3.16,-L),(4.1,-L+0.94),(4.1,0.2-neck),(0,0.2-neck)],segs=80)))
+    | cut(box(10,1.18,1.9,at=(0,0,-L)))
+def flangeHammer40M8(h=8,s=13,D=16.2,p=1.25) = cyl(s/sqrt(3),h-0.6,segs=6,at=(0,0,h/2+0.3))
+    | intersect(cone(h+s/2-0.25,s/2-0.25,h,segs=96,at=(0,0,h/2)))
+    | add(revolve([(0,0),(D/2-0.13,0),(D/2,0.13),(D/2,1.15),(D/2-0.15,1.37),(s/2-0.3,2.42),(0,2.42)],segs=96))
+    | cut(thread(3.32,4,p,h//p+3) | move(0,0,-0.39))
+    | cut(cone(4.53,3,1.53,segs=72,at=(0,0,0.61)))
+    | cut(cone(3,4.53,1.53,segs=72,at=(0,0,h-0.61)))
+
+# 放置示例
+Hammer40M8 = makeHammer40M8(16) | mat("nickel",color=(0.75, 0.74, 0.71),metallic=0.48,roughness=0.32)
+NutHammer40M8 = flangeHammer40M8() | move(19,0,-6) | mat("nickel",color=(0.75, 0.74, 0.71),metallic=0.48,roughness=0.32)

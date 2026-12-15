@@ -1,0 +1,478 @@
+# AR-710-F1 · 九层齐平储物架
+units("mm")
+
+width = 710
+depth = 280
+height = 2400
+pitch = 262
+first = 32
+def level(i) = first + (i-1)*pitch
+
+# 2020 截面，槽口 6.2 mm，槽唇 1.8 mm，槽深 5.6 mm。
+outline = [
+    (-9.45,-10), (-3.1,-10), (-3.1,-8.2), (-5.6,-8.2), (-5.6,-6.9), (-3.1,-4.4),
+    (3.1,-4.4), (5.6,-6.9), (5.6,-8.2), (3.1,-8.2), (3.1,-10), (9.45,-10),
+    (10,-9.45), (10,-3.1), (8.2,-3.1), (8.2,-5.6), (6.9,-5.6), (4.4,-3.1),
+    (4.4,3.1), (6.9,5.6), (8.2,5.6), (8.2,3.1), (10,3.1), (10,9.45),
+    (9.45,10), (3.1,10), (3.1,8.2), (5.6,8.2), (5.6,6.9), (3.1,4.4),
+    (-3.1,4.4), (-5.6,6.9), (-5.6,8.2), (-3.1,8.2), (-3.1,10), (-9.45,10),
+    (-10,9.45), (-10,3.1), (-8.2,3.1), (-8.2,5.6), (-6.9,5.6), (-4.4,3.1),
+    (-4.4,-3.1), (-6.9,-5.6), (-8.2,-5.6), (-8.2,-3.1), (-10,-3.1), (-10,-9.45)
+]
+bore = [
+    (2.45,-0), (2.2635,-0.93757), (1.73241,-1.73241), (0.93757,-2.2635), (0,-2.45), (-0.93757,-2.2635),
+    (-1.73241,-1.73241), (-2.2635,-0.93757), (-2.45,-0), (-2.2635,0.93757), (-1.73241,1.73241), (-0.93757,2.2635),
+    (-0,2.45), (0.93757,2.2635), (1.73241,1.73241), (2.2635,0.93757)
+]
+def rail(length) = extrude2d(outline,0,length,holes=[bore]) | mat("Aluminium",color=(0.72,0.765,0.79),metallic=0.55,roughness=0.47)
+
+# 托件截面。横坐标自前梁内表面向架内，纵坐标向上。
+seatOutline = [
+    (0,-0.3), (0,-9), (2,-9), (4,-6), (23,-6), (24,-5),
+    (24,-3), (23,-2), (1.2,-2), (1.2,1.85), (-2.15,1.85), (-2.15,4.35),
+    (-3.35,4.35), (-4,3.3), (-4,-0.3)
+]
+_seat = extrude2d(seatOutline,-12,12) | rot(90,0,0) | rot(0,0,90) | mat("SlotSeat",color=(0.9,0.36,0.1),metallic=0.04,roughness=0.47)
+
+# 母件与定位基准
+left = 10
+right = width - 10
+front = 10
+back = depth - 10
+_pad = box(20,20,5,z0=0) | mat("Pad",color=(0.16,0.2,0.22),metallic=0.04,roughness=0.47)
+_post = rail(height-5)
+_side = rail(depth-40) | rot(-90,0,0)
+_beam = rail(width-40) | rot(0,90,0)
+_deck = box(width-42,depth-44,12) | mat("Birch",color=(0.83,0.685,0.495),metallic=0.04,roughness=0.47)
+_rearSeat = _seat | rot(0,0,180)
+
+# 四角立柱与脚垫
+Pad_LF = _pad | move(left,front,0)
+Post_LF = _post | move(left,front,5)
+Pad_LB = _pad | move(left,back,0)
+Post_LB = _post | move(left,back,5)
+Pad_RF = _pad | move(right,front,0)
+Post_RF = _post | move(right,front,5)
+Pad_RB = _pad | move(right,back,0)
+Post_RB = _post | move(right,back,5)
+
+z01 = level(1)
+Side_01_L = _side | move(left,20,z01)
+Side_01_R = _side | move(right,20,z01)
+Beam_01_F = _beam | move(20,front,z01)
+Beam_01_B = _beam | move(20,back,z01)
+Seat_01_FL = _seat | move(100,20,z01)
+Seat_01_FC = _seat | move(width/2,20,z01)
+Seat_01_FR = _seat | move(width-100,20,z01)
+Seat_01_BL = _rearSeat | move(100,depth-20,z01)
+Seat_01_BC = _rearSeat | move(width/2,depth-20,z01)
+Seat_01_BR = _rearSeat | move(width-100,depth-20,z01)
+Deck_01 = _deck | move(width/2,depth/2,z01+4)
+
+z02 = level(2)
+Side_02_L = _side | move(left,20,z02)
+Side_02_R = _side | move(right,20,z02)
+Beam_02_F = _beam | move(20,front,z02)
+Beam_02_B = _beam | move(20,back,z02)
+Seat_02_FL = _seat | move(100,20,z02)
+Seat_02_FC = _seat | move(width/2,20,z02)
+Seat_02_FR = _seat | move(width-100,20,z02)
+Seat_02_BL = _rearSeat | move(100,depth-20,z02)
+Seat_02_BC = _rearSeat | move(width/2,depth-20,z02)
+Seat_02_BR = _rearSeat | move(width-100,depth-20,z02)
+Deck_02 = _deck | move(width/2,depth/2,z02+4)
+
+z03 = level(3)
+Side_03_L = _side | move(left,20,z03)
+Side_03_R = _side | move(right,20,z03)
+Beam_03_F = _beam | move(20,front,z03)
+Beam_03_B = _beam | move(20,back,z03)
+Seat_03_FL = _seat | move(100,20,z03)
+Seat_03_FC = _seat | move(width/2,20,z03)
+Seat_03_FR = _seat | move(width-100,20,z03)
+Seat_03_BL = _rearSeat | move(100,depth-20,z03)
+Seat_03_BC = _rearSeat | move(width/2,depth-20,z03)
+Seat_03_BR = _rearSeat | move(width-100,depth-20,z03)
+Deck_03 = _deck | move(width/2,depth/2,z03+4)
+
+z04 = level(4)
+Side_04_L = _side | move(left,20,z04)
+Side_04_R = _side | move(right,20,z04)
+Beam_04_F = _beam | move(20,front,z04)
+Beam_04_B = _beam | move(20,back,z04)
+Seat_04_FL = _seat | move(100,20,z04)
+Seat_04_FC = _seat | move(width/2,20,z04)
+Seat_04_FR = _seat | move(width-100,20,z04)
+Seat_04_BL = _rearSeat | move(100,depth-20,z04)
+Seat_04_BC = _rearSeat | move(width/2,depth-20,z04)
+Seat_04_BR = _rearSeat | move(width-100,depth-20,z04)
+Deck_04 = _deck | move(width/2,depth/2,z04+4)
+
+z05 = level(5)
+Side_05_L = _side | move(left,20,z05)
+Side_05_R = _side | move(right,20,z05)
+Beam_05_F = _beam | move(20,front,z05)
+Beam_05_B = _beam | move(20,back,z05)
+Seat_05_FL = _seat | move(100,20,z05)
+Seat_05_FC = _seat | move(width/2,20,z05)
+Seat_05_FR = _seat | move(width-100,20,z05)
+Seat_05_BL = _rearSeat | move(100,depth-20,z05)
+Seat_05_BC = _rearSeat | move(width/2,depth-20,z05)
+Seat_05_BR = _rearSeat | move(width-100,depth-20,z05)
+Deck_05 = _deck | move(width/2,depth/2,z05+4)
+
+z06 = level(6)
+Side_06_L = _side | move(left,20,z06)
+Side_06_R = _side | move(right,20,z06)
+Beam_06_F = _beam | move(20,front,z06)
+Beam_06_B = _beam | move(20,back,z06)
+Seat_06_FL = _seat | move(100,20,z06)
+Seat_06_FC = _seat | move(width/2,20,z06)
+Seat_06_FR = _seat | move(width-100,20,z06)
+Seat_06_BL = _rearSeat | move(100,depth-20,z06)
+Seat_06_BC = _rearSeat | move(width/2,depth-20,z06)
+Seat_06_BR = _rearSeat | move(width-100,depth-20,z06)
+Deck_06 = _deck | move(width/2,depth/2,z06+4)
+
+z07 = level(7)
+Side_07_L = _side | move(left,20,z07)
+Side_07_R = _side | move(right,20,z07)
+Beam_07_F = _beam | move(20,front,z07)
+Beam_07_B = _beam | move(20,back,z07)
+Seat_07_FL = _seat | move(100,20,z07)
+Seat_07_FC = _seat | move(width/2,20,z07)
+Seat_07_FR = _seat | move(width-100,20,z07)
+Seat_07_BL = _rearSeat | move(100,depth-20,z07)
+Seat_07_BC = _rearSeat | move(width/2,depth-20,z07)
+Seat_07_BR = _rearSeat | move(width-100,depth-20,z07)
+Deck_07 = _deck | move(width/2,depth/2,z07+4)
+
+z08 = level(8)
+Side_08_L = _side | move(left,20,z08)
+Side_08_R = _side | move(right,20,z08)
+Beam_08_F = _beam | move(20,front,z08)
+Beam_08_B = _beam | move(20,back,z08)
+Seat_08_FL = _seat | move(100,20,z08)
+Seat_08_FC = _seat | move(width/2,20,z08)
+Seat_08_FR = _seat | move(width-100,20,z08)
+Seat_08_BL = _rearSeat | move(100,depth-20,z08)
+Seat_08_BC = _rearSeat | move(width/2,depth-20,z08)
+Seat_08_BR = _rearSeat | move(width-100,depth-20,z08)
+Deck_08 = _deck | move(width/2,depth/2,z08+4)
+
+z09 = level(9)
+Side_09_L = _side | move(left,20,z09)
+Side_09_R = _side | move(right,20,z09)
+Beam_09_F = _beam | move(20,front,z09)
+Beam_09_B = _beam | move(20,back,z09)
+Seat_09_FL = _seat | move(100,20,z09)
+Seat_09_FC = _seat | move(width/2,20,z09)
+Seat_09_FR = _seat | move(width-100,20,z09)
+Seat_09_BL = _rearSeat | move(100,depth-20,z09)
+Seat_09_BC = _rearSeat | move(width/2,depth-20,z09)
+Seat_09_BR = _rearSeat | move(width-100,depth-20,z09)
+Deck_09 = _deck | move(width/2,depth/2,z09+4)
+
+z10 = level(10)
+Side_10_L = _side | move(left,20,z10)
+Side_10_R = _side | move(right,20,z10)
+Beam_10_F = _beam | move(20,front,z10)
+Beam_10_B = _beam | move(20,back,z10)
+
+# 展示附件按 710 × 280 × 2400 定位，调整基础架时同步复核。
+# 双 X 背撑与安装件
+Br_Strap_Low_Inner = extrude2d([
+    (708.84772,1337.33975), (709.31387,1338.35968), (709.66289,1339.4254), (709.89039,1340.52349),
+    (709.99352,1341.64014), (709.97098,1342.76132), (709.82304,1343.87293), (709.55157,1344.96099),
+    (709.15999,1346.01181), (708.65321,1347.01217), (708.03762,1347.94951), (707.32095,1348.81203),
+    (706.51221,1349.58888), (705.62158,1350.2703), (704.66025,1350.84772), (703.64032,1351.31387),
+    (702.5746,1351.66289), (701.47651,1351.89039), (700.35986,1351.99352), (699.23868,1351.97098),
+    (698.12707,1351.82304), (697.03901,1351.55157), (695.98819,1351.15999), (694.98783,1350.65321),
+    (694.05049,1350.03762), (693.18797,1349.32095), (692.41112,1348.51221), (691.7297,1347.62158),
+    (691.15228,1346.66025), (1.15228,36.66025), (0.68613,35.64032), (0.33711,34.5746),
+    (0.10961,33.47651), (0.00648,32.35986), (0.02902,31.23868), (0.17696,30.12707),
+    (0.44843,29.03901), (0.84001,27.98819), (1.34679,26.98783), (1.96238,26.05049),
+    (2.67905,25.18797), (3.48779,24.41112), (4.37842,23.7297), (5.33975,23.15228),
+    (6.35968,22.68613), (7.4254,22.33711), (8.52349,22.10961), (9.64014,22.00648),
+    (10.76132,22.02902), (11.87293,22.17696), (12.96099,22.44843), (14.01181,22.84001),
+    (15.01217,23.34679), (15.94951,23.96238), (16.81203,24.67905), (17.58888,25.48779),
+    (18.2703,26.37842), (18.84772,27.33975)
+],0,1.5) | rot(90,0,0) | move(0,283.5,0) | mat("BraceInner",color=(0.67, 0.33, 0.16),metallic=0.55,roughness=0.47)
+Br_Strap_Low_Outer = extrude2d([
+    (691.15228,27.33975), (691.7297,26.37842), (692.41112,25.48779), (693.18797,24.67905),
+    (694.05049,23.96238), (694.98783,23.34679), (695.98819,22.84001), (697.03901,22.44843),
+    (698.12707,22.17696), (699.23868,22.02902), (700.35986,22.00648), (701.47651,22.10961),
+    (702.5746,22.33711), (703.64032,22.68613), (704.66025,23.15228), (705.62158,23.7297),
+    (706.51221,24.41112), (707.32095,25.18797), (708.03762,26.05049), (708.65321,26.98783),
+    (709.15999,27.98819), (709.55157,29.03901), (709.82304,30.12707), (709.97098,31.23868),
+    (709.99352,32.35986), (709.89039,33.47651), (709.66289,34.5746), (709.31387,35.64032),
+    (708.84772,36.66025), (18.84772,1346.66025), (18.2703,1347.62158), (17.58888,1348.51221),
+    (16.81203,1349.32095), (15.94951,1350.03762), (15.01217,1350.65321), (14.01181,1351.15999),
+    (12.96099,1351.55157), (11.87293,1351.82304), (10.76132,1351.97098), (9.64014,1351.99352),
+    (8.52349,1351.89039), (7.4254,1351.66289), (6.35968,1351.31387), (5.33975,1350.84772),
+    (4.37842,1350.2703), (3.48779,1349.58888), (2.67905,1348.81203), (1.96238,1347.94951),
+    (1.34679,1347.01217), (0.84001,1346.01181), (0.44843,1344.96099), (0.17696,1343.87293),
+    (0.02902,1342.76132), (0.00648,1341.64014), (0.10961,1340.52349), (0.33711,1339.4254),
+    (0.68613,1338.35968), (1.15228,1337.33975)
+],0,1.5) | rot(90,0,0) | move(0,286.5,0) | mat("BraceOuter",color=(0.9, 0.5, 0.22),metallic=0.55,roughness=0.47)
+Br_Strap_High_Inner = extrude2d([
+    (708.35224,2384.50091), (708.91543,2385.47064), (709.3665,2386.49733), (709.69978,2387.56807),
+    (709.91108,2388.66939), (709.99774,2389.78745), (709.95868,2390.90818), (709.79437,2392.01748),
+    (709.5069,2393.10142), (709.09988,2394.14635), (708.57841,2395.13915), (707.94907,2396.06731),
+    (707.21977,2396.91917), (706.39967,2397.68402), (705.49909,2398.35224), (704.52936,2398.91543),
+    (703.50267,2399.3665), (702.43193,2399.69978), (701.33061,2399.91108), (700.21255,2399.99774),
+    (699.09182,2399.95868), (697.98252,2399.79437), (696.89858,2399.5069), (695.85365,2399.09988),
+    (694.86085,2398.57841), (693.93269,2397.94907), (693.08083,2397.21977), (692.31598,2396.39967),
+    (691.64776,2395.49909), (1.64776,1347.49909), (1.08457,1346.52936), (0.6335,1345.50267),
+    (0.30022,1344.43193), (0.08892,1343.33061), (0.00226,1342.21255), (0.04132,1341.09182),
+    (0.20563,1339.98252), (0.4931,1338.89858), (0.90012,1337.85365), (1.42159,1336.86085),
+    (2.05093,1335.93269), (2.78023,1335.08083), (3.60033,1334.31598), (4.50091,1333.64776),
+    (5.47064,1333.08457), (6.49733,1332.6335), (7.56807,1332.30022), (8.66939,1332.08892),
+    (9.78745,1332.00226), (10.90818,1332.04132), (12.01748,1332.20563), (13.10142,1332.4931),
+    (14.14635,1332.90012), (15.13915,1333.42159), (16.06731,1334.05093), (16.91917,1334.78023),
+    (17.68402,1335.60033), (18.35224,1336.50091)
+],0,1.5) | rot(90,0,0) | move(0,283.5,0) | mat("BraceInner",color=(0.67, 0.33, 0.16),metallic=0.55,roughness=0.47)
+Br_Strap_High_Outer = extrude2d([
+    (691.64776,1336.50091), (692.31598,1335.60033), (693.08083,1334.78023), (693.93269,1334.05093),
+    (694.86085,1333.42159), (695.85365,1332.90012), (696.89858,1332.4931), (697.98252,1332.20563),
+    (699.09182,1332.04132), (700.21255,1332.00226), (701.33061,1332.08892), (702.43193,1332.30022),
+    (703.50267,1332.6335), (704.52936,1333.08457), (705.49909,1333.64776), (706.39967,1334.31598),
+    (707.21977,1335.08083), (707.94907,1335.93269), (708.57841,1336.86085), (709.09988,1337.85365),
+    (709.5069,1338.89858), (709.79437,1339.98252), (709.95868,1341.09182), (709.99774,1342.21255),
+    (709.91108,1343.33061), (709.69978,1344.43193), (709.3665,1345.50267), (708.91543,1346.52936),
+    (708.35224,1347.49909), (18.35224,2395.49909), (17.68402,2396.39967), (16.91917,2397.21977),
+    (16.06731,2397.94907), (15.13915,2398.57841), (14.14635,2399.09988), (13.10142,2399.5069),
+    (12.01748,2399.79437), (10.90818,2399.95868), (9.78745,2399.99774), (8.66939,2399.91108),
+    (7.56807,2399.69978), (6.49733,2399.3665), (5.47064,2398.91543), (4.50091,2398.35224),
+    (3.60033,2397.68402), (2.78023,2396.91917), (2.05093,2396.06731), (1.42159,2395.13915),
+    (0.90012,2394.14635), (0.4931,2393.10142), (0.20563,2392.01748), (0.04132,2390.90818),
+    (0.00226,2389.78745), (0.08892,2388.66939), (0.30022,2387.56807), (0.6335,2386.49733),
+    (1.08457,2385.47064), (1.64776,2384.50091)
+],0,1.5) | rot(90,0,0) | move(0,286.5,0) | mat("BraceOuter",color=(0.9, 0.5, 0.22),metallic=0.55,roughness=0.47)
+Br_Base_L_32 = cyl(9.3,2,axis=y,segs=32,at=(10,281.0,32)) | mat("BracePad",color=(0.094, 0.289, 0.27),metallic=0.04,roughness=0.47)
+Br_Washer_L_32 = cyl(8.5,1.5,axis=y,segs=32,at=(10,284.25,32)) | mat("BracePad",color=(0.094, 0.289, 0.27),metallic=0.04,roughness=0.47)
+Br_Cap_L_32 = cyl(5.7,4.0,axis=y,segs=6,at=(10,287.0,32)) | mat("BraceCap",color=(0.74, 0.79, 0.8),metallic=0.55,roughness=0.47)
+Br_Base_L_1342 = cyl(9.3,2,axis=y,segs=32,at=(10,281.0,1342)) | mat("BracePad",color=(0.094, 0.289, 0.27),metallic=0.04,roughness=0.47)
+Br_Shim_L_1342 = cyl(8.7,1.5,axis=y,segs=32,at=(10,284.25,1342)) | mat("BracePad",color=(0.094, 0.289, 0.27),metallic=0.04,roughness=0.47)
+Br_Washer_L_1342 = cyl(8.5,1.5,axis=y,segs=32,at=(10,287.25,1342)) | mat("BracePad",color=(0.094, 0.289, 0.27),metallic=0.04,roughness=0.47)
+Br_Cap_L_1342 = cyl(5.7,4.0,axis=y,segs=6,at=(10,290.0,1342)) | mat("BraceCap",color=(0.74, 0.79, 0.8),metallic=0.55,roughness=0.47)
+Br_Base_L_2390 = cyl(9.3,5,axis=y,segs=32,at=(10,282.5,2390)) | mat("BracePad",color=(0.094, 0.289, 0.27),metallic=0.04,roughness=0.47)
+Br_Washer_L_2390 = cyl(8.5,1.5,axis=y,segs=32,at=(10,287.25,2390)) | mat("BracePad",color=(0.094, 0.289, 0.27),metallic=0.04,roughness=0.47)
+Br_Cap_L_2390 = cyl(5.7,4.0,axis=y,segs=6,at=(10,290.0,2390)) | mat("BraceCap",color=(0.74, 0.79, 0.8),metallic=0.55,roughness=0.47)
+Br_Base_R_32 = cyl(9.3,5,axis=y,segs=32,at=(700,282.5,32)) | mat("BracePad",color=(0.094, 0.289, 0.27),metallic=0.04,roughness=0.47)
+Br_Washer_R_32 = cyl(8.5,1.5,axis=y,segs=32,at=(700,287.25,32)) | mat("BracePad",color=(0.094, 0.289, 0.27),metallic=0.04,roughness=0.47)
+Br_Cap_R_32 = cyl(5.7,4.0,axis=y,segs=6,at=(700,290.0,32)) | mat("BraceCap",color=(0.74, 0.79, 0.8),metallic=0.55,roughness=0.47)
+Br_Base_R_1342 = cyl(9.3,2,axis=y,segs=32,at=(700,281.0,1342)) | mat("BracePad",color=(0.094, 0.289, 0.27),metallic=0.04,roughness=0.47)
+Br_Shim_R_1342 = cyl(8.7,1.5,axis=y,segs=32,at=(700,284.25,1342)) | mat("BracePad",color=(0.094, 0.289, 0.27),metallic=0.04,roughness=0.47)
+Br_Washer_R_1342 = cyl(8.5,1.5,axis=y,segs=32,at=(700,287.25,1342)) | mat("BracePad",color=(0.094, 0.289, 0.27),metallic=0.04,roughness=0.47)
+Br_Cap_R_1342 = cyl(5.7,4.0,axis=y,segs=6,at=(700,290.0,1342)) | mat("BraceCap",color=(0.74, 0.79, 0.8),metallic=0.55,roughness=0.47)
+Br_Base_R_2390 = cyl(9.3,2,axis=y,segs=32,at=(700,281.0,2390)) | mat("BracePad",color=(0.094, 0.289, 0.27),metallic=0.04,roughness=0.47)
+Br_Washer_R_2390 = cyl(8.5,1.5,axis=y,segs=32,at=(700,284.25,2390)) | mat("BracePad",color=(0.094, 0.289, 0.27),metallic=0.04,roughness=0.47)
+Br_Cap_R_2390 = cyl(5.7,4.0,axis=y,segs=6,at=(700,287.0,2390)) | mat("BraceCap",color=(0.74, 0.79, 0.8),metallic=0.55,roughness=0.47)
+
+# 每只纸箱的局部坐标从左前下角起算。箱、封条和标签保留独立编号。
+_carton = box(320, 219.6, 199.8) | move(160,140.2,99.9) | mat("Kraft",color=(0.76, 0.55, 0.335),metallic=0.04,roughness=0.47)
+_cartonTapeLid = box(46, 219.8, 0.2) | move(160,140.1,199.9) | mat("PaperTape",color=(0.865, 0.69, 0.445),metallic=0.04,roughness=0.47)
+_cartonTapeFront = box(46, 0.2, 48.8) | move(160,30.3,175.4) | mat("PaperTape",color=(0.865, 0.69, 0.445),metallic=0.04,roughness=0.47)
+_cartonLabel = box(88, 0.2, 49) | move(68,30.3,115.5) | mat("Label",color=(0.985, 0.974, 0.93),metallic=0.04,roughness=0.47)
+_cartonInk0 = box(48, 0.2, 5) | move(57,30.1,127.5) | mat("Print",color=(0.185, 0.285, 0.29),metallic=0.04,roughness=0.47)
+_cartonInk1 = box(68, 0.2, 2) | move(67,30.1,115) | mat("Print",color=(0.185, 0.285, 0.29),metallic=0.04,roughness=0.47)
+_cartonInk2 = box(58, 0.2, 2) | move(62,30.1,108) | mat("Print",color=(0.185, 0.285, 0.29),metallic=0.04,roughness=0.47)
+_cartonInk3 = box(28, 0.2, 2) | move(47,30.1,101) | mat("Print",color=(0.185, 0.285, 0.29),metallic=0.04,roughness=0.47)
+
+Carton_01_L = _carton | move(30,0,z01+10)
+CartonTapeLid_01_L = _cartonTapeLid | move(30,0,z01+10)
+CartonTapeFront_01_L = _cartonTapeFront | move(30,0,z01+10)
+CartonLabel_01_L = _cartonLabel | move(30,0,z01+10)
+CartonInk0_01_L = _cartonInk0 | move(30,0,z01+10)
+CartonInk1_01_L = _cartonInk1 | move(30,0,z01+10)
+CartonInk2_01_L = _cartonInk2 | move(30,0,z01+10)
+CartonInk3_01_L = _cartonInk3 | move(30,0,z01+10)
+Carton_01_R = _carton | move(360,0,z01+10)
+CartonTapeLid_01_R = _cartonTapeLid | move(360,0,z01+10)
+CartonTapeFront_01_R = _cartonTapeFront | move(360,0,z01+10)
+CartonLabel_01_R = _cartonLabel | move(360,0,z01+10)
+CartonInk0_01_R = _cartonInk0 | move(360,0,z01+10)
+CartonInk1_01_R = _cartonInk1 | move(360,0,z01+10)
+CartonInk2_01_R = _cartonInk2 | move(360,0,z01+10)
+CartonInk3_01_R = _cartonInk3 | move(360,0,z01+10)
+
+Carton_02_L = _carton | move(30,0,z02+10)
+CartonTapeLid_02_L = _cartonTapeLid | move(30,0,z02+10)
+CartonTapeFront_02_L = _cartonTapeFront | move(30,0,z02+10)
+CartonLabel_02_L = _cartonLabel | move(30,0,z02+10)
+CartonInk0_02_L = _cartonInk0 | move(30,0,z02+10)
+CartonInk1_02_L = _cartonInk1 | move(30,0,z02+10)
+CartonInk2_02_L = _cartonInk2 | move(30,0,z02+10)
+CartonInk3_02_L = _cartonInk3 | move(30,0,z02+10)
+Carton_02_R = _carton | move(360,0,z02+10)
+CartonTapeLid_02_R = _cartonTapeLid | move(360,0,z02+10)
+CartonTapeFront_02_R = _cartonTapeFront | move(360,0,z02+10)
+CartonLabel_02_R = _cartonLabel | move(360,0,z02+10)
+CartonInk0_02_R = _cartonInk0 | move(360,0,z02+10)
+CartonInk1_02_R = _cartonInk1 | move(360,0,z02+10)
+CartonInk2_02_R = _cartonInk2 | move(360,0,z02+10)
+CartonInk3_02_R = _cartonInk3 | move(360,0,z02+10)
+
+Carton_03_L = _carton | move(30,0,z03+10)
+CartonTapeLid_03_L = _cartonTapeLid | move(30,0,z03+10)
+CartonTapeFront_03_L = _cartonTapeFront | move(30,0,z03+10)
+CartonLabel_03_L = _cartonLabel | move(30,0,z03+10)
+CartonInk0_03_L = _cartonInk0 | move(30,0,z03+10)
+CartonInk1_03_L = _cartonInk1 | move(30,0,z03+10)
+CartonInk2_03_L = _cartonInk2 | move(30,0,z03+10)
+CartonInk3_03_L = _cartonInk3 | move(30,0,z03+10)
+Carton_03_R = _carton | move(360,0,z03+10)
+CartonTapeLid_03_R = _cartonTapeLid | move(360,0,z03+10)
+CartonTapeFront_03_R = _cartonTapeFront | move(360,0,z03+10)
+CartonLabel_03_R = _cartonLabel | move(360,0,z03+10)
+CartonInk0_03_R = _cartonInk0 | move(360,0,z03+10)
+CartonInk1_03_R = _cartonInk1 | move(360,0,z03+10)
+CartonInk2_03_R = _cartonInk2 | move(360,0,z03+10)
+CartonInk3_03_R = _cartonInk3 | move(360,0,z03+10)
+
+Carton_04_L = _carton | move(30,0,z04+10)
+CartonTapeLid_04_L = _cartonTapeLid | move(30,0,z04+10)
+CartonTapeFront_04_L = _cartonTapeFront | move(30,0,z04+10)
+CartonLabel_04_L = _cartonLabel | move(30,0,z04+10)
+CartonInk0_04_L = _cartonInk0 | move(30,0,z04+10)
+CartonInk1_04_L = _cartonInk1 | move(30,0,z04+10)
+CartonInk2_04_L = _cartonInk2 | move(30,0,z04+10)
+CartonInk3_04_L = _cartonInk3 | move(30,0,z04+10)
+Carton_04_R = _carton | move(360,0,z04+10)
+CartonTapeLid_04_R = _cartonTapeLid | move(360,0,z04+10)
+CartonTapeFront_04_R = _cartonTapeFront | move(360,0,z04+10)
+CartonLabel_04_R = _cartonLabel | move(360,0,z04+10)
+CartonInk0_04_R = _cartonInk0 | move(360,0,z04+10)
+CartonInk1_04_R = _cartonInk1 | move(360,0,z04+10)
+CartonInk2_04_R = _cartonInk2 | move(360,0,z04+10)
+CartonInk3_04_R = _cartonInk3 | move(360,0,z04+10)
+
+Carton_05_L = _carton | move(30,0,z05+10)
+CartonTapeLid_05_L = _cartonTapeLid | move(30,0,z05+10)
+CartonTapeFront_05_L = _cartonTapeFront | move(30,0,z05+10)
+CartonLabel_05_L = _cartonLabel | move(30,0,z05+10)
+CartonInk0_05_L = _cartonInk0 | move(30,0,z05+10)
+CartonInk1_05_L = _cartonInk1 | move(30,0,z05+10)
+CartonInk2_05_L = _cartonInk2 | move(30,0,z05+10)
+CartonInk3_05_L = _cartonInk3 | move(30,0,z05+10)
+Carton_05_R = _carton | move(360,0,z05+10)
+CartonTapeLid_05_R = _cartonTapeLid | move(360,0,z05+10)
+CartonTapeFront_05_R = _cartonTapeFront | move(360,0,z05+10)
+CartonLabel_05_R = _cartonLabel | move(360,0,z05+10)
+CartonInk0_05_R = _cartonInk0 | move(360,0,z05+10)
+CartonInk1_05_R = _cartonInk1 | move(360,0,z05+10)
+CartonInk2_05_R = _cartonInk2 | move(360,0,z05+10)
+CartonInk3_05_R = _cartonInk3 | move(360,0,z05+10)
+
+Carton_06_L = _carton | move(30,0,z06+10)
+CartonTapeLid_06_L = _cartonTapeLid | move(30,0,z06+10)
+CartonTapeFront_06_L = _cartonTapeFront | move(30,0,z06+10)
+CartonLabel_06_L = _cartonLabel | move(30,0,z06+10)
+CartonInk0_06_L = _cartonInk0 | move(30,0,z06+10)
+CartonInk1_06_L = _cartonInk1 | move(30,0,z06+10)
+CartonInk2_06_L = _cartonInk2 | move(30,0,z06+10)
+CartonInk3_06_L = _cartonInk3 | move(30,0,z06+10)
+Carton_06_R = _carton | move(360,0,z06+10)
+CartonTapeLid_06_R = _cartonTapeLid | move(360,0,z06+10)
+CartonTapeFront_06_R = _cartonTapeFront | move(360,0,z06+10)
+CartonLabel_06_R = _cartonLabel | move(360,0,z06+10)
+CartonInk0_06_R = _cartonInk0 | move(360,0,z06+10)
+CartonInk1_06_R = _cartonInk1 | move(360,0,z06+10)
+CartonInk2_06_R = _cartonInk2 | move(360,0,z06+10)
+CartonInk3_06_R = _cartonInk3 | move(360,0,z06+10)
+
+Carton_07_L = _carton | move(30,0,z07+10)
+CartonTapeLid_07_L = _cartonTapeLid | move(30,0,z07+10)
+CartonTapeFront_07_L = _cartonTapeFront | move(30,0,z07+10)
+CartonLabel_07_L = _cartonLabel | move(30,0,z07+10)
+CartonInk0_07_L = _cartonInk0 | move(30,0,z07+10)
+CartonInk1_07_L = _cartonInk1 | move(30,0,z07+10)
+CartonInk2_07_L = _cartonInk2 | move(30,0,z07+10)
+CartonInk3_07_L = _cartonInk3 | move(30,0,z07+10)
+Carton_07_R = _carton | move(360,0,z07+10)
+CartonTapeLid_07_R = _cartonTapeLid | move(360,0,z07+10)
+CartonTapeFront_07_R = _cartonTapeFront | move(360,0,z07+10)
+CartonLabel_07_R = _cartonLabel | move(360,0,z07+10)
+CartonInk0_07_R = _cartonInk0 | move(360,0,z07+10)
+CartonInk1_07_R = _cartonInk1 | move(360,0,z07+10)
+CartonInk2_07_R = _cartonInk2 | move(360,0,z07+10)
+CartonInk3_07_R = _cartonInk3 | move(360,0,z07+10)
+
+Carton_08_L = _carton | move(30,0,z08+10)
+CartonTapeLid_08_L = _cartonTapeLid | move(30,0,z08+10)
+CartonTapeFront_08_L = _cartonTapeFront | move(30,0,z08+10)
+CartonLabel_08_L = _cartonLabel | move(30,0,z08+10)
+CartonInk0_08_L = _cartonInk0 | move(30,0,z08+10)
+CartonInk1_08_L = _cartonInk1 | move(30,0,z08+10)
+CartonInk2_08_L = _cartonInk2 | move(30,0,z08+10)
+CartonInk3_08_L = _cartonInk3 | move(30,0,z08+10)
+Carton_08_R = _carton | move(360,0,z08+10)
+CartonTapeLid_08_R = _cartonTapeLid | move(360,0,z08+10)
+CartonTapeFront_08_R = _cartonTapeFront | move(360,0,z08+10)
+CartonLabel_08_R = _cartonLabel | move(360,0,z08+10)
+CartonInk0_08_R = _cartonInk0 | move(360,0,z08+10)
+CartonInk1_08_R = _cartonInk1 | move(360,0,z08+10)
+CartonInk2_08_R = _cartonInk2 | move(360,0,z08+10)
+CartonInk3_08_R = _cartonInk3 | move(360,0,z08+10)
+
+Carton_09_L = _carton | move(30,0,z09+10)
+CartonTapeLid_09_L = _cartonTapeLid | move(30,0,z09+10)
+CartonTapeFront_09_L = _cartonTapeFront | move(30,0,z09+10)
+CartonLabel_09_L = _cartonLabel | move(30,0,z09+10)
+CartonInk0_09_L = _cartonInk0 | move(30,0,z09+10)
+CartonInk1_09_L = _cartonInk1 | move(30,0,z09+10)
+CartonInk2_09_L = _cartonInk2 | move(30,0,z09+10)
+CartonInk3_09_L = _cartonInk3 | move(30,0,z09+10)
+Carton_09_R = _carton | move(360,0,z09+10)
+CartonTapeLid_09_R = _cartonTapeLid | move(360,0,z09+10)
+CartonTapeFront_09_R = _cartonTapeFront | move(360,0,z09+10)
+CartonLabel_09_R = _cartonLabel | move(360,0,z09+10)
+CartonInk0_09_R = _cartonInk0 | move(360,0,z09+10)
+CartonInk1_09_R = _cartonInk1 | move(360,0,z09+10)
+CartonInk2_09_R = _cartonInk2 | move(360,0,z09+10)
+CartonInk3_09_R = _cartonInk3 | move(360,0,z09+10)
+
+# 右侧洞洞板与挂钩
+_panel = extrude2d([
+    (-113,-123), (113,-123), (119,-117), (119,117), (113,123), (-113,123),
+    (-119,117), (-119,-117)
+],0,5)
+    | cut(extrude2d([
+    (2.5,5), (2.43732,5.5563), (2.25242,6.08471), (1.95458,6.55872), (1.55872,6.95458), (1.08471,7.25242),
+    (0.5563,7.43732), (0,7.5), (-0.5563,7.43732), (-1.08471,7.25242), (-1.55872,6.95458), (-1.95458,6.55872),
+    (-2.25242,6.08471), (-2.43732,5.5563), (-2.5,5), (-2.5,-5), (-2.43732,-5.5563), (-2.25242,-6.08471),
+    (-1.95458,-6.55872), (-1.55872,-6.95458), (-1.08471,-7.25242), (-0.5563,-7.43732), (-0,-7.5), (0.5563,-7.43732),
+    (1.08471,-7.25242), (1.55872,-6.95458), (1.95458,-6.55872), (2.25242,-6.08471), (2.43732,-5.5563), (2.5,-5)
+],-1,6),at=[
+    (-100,-100,0), (-100,-60,0), (-100,-20,0), (-100,20,0), (-100,60,0), (-100,100,0),
+    (-80,-80,0), (-80,-40,0), (-80,0,0), (-80,40,0), (-80,80,0), (-60,-100,0),
+    (-60,-60,0), (-60,-20,0), (-60,20,0), (-60,60,0), (-60,100,0), (-40,-80,0),
+    (-40,-40,0), (-40,0,0), (-40,40,0), (-40,80,0), (-20,-100,0), (-20,-60,0),
+    (-20,-20,0), (-20,20,0), (-20,60,0), (-20,100,0), (0,-80,0), (0,-40,0),
+    (0,0,0), (0,40,0), (0,80,0), (20,-100,0), (20,-60,0), (20,-20,0),
+    (20,20,0), (20,60,0), (20,100,0), (40,-80,0), (40,-40,0), (40,0,0),
+    (40,40,0), (40,80,0), (60,-100,0), (60,-60,0), (60,-20,0), (60,20,0),
+    (60,60,0), (60,100,0), (80,-80,0), (80,-40,0), (80,0,0), (80,40,0),
+    (80,80,0), (100,-100,0), (100,-60,0), (100,-20,0), (100,20,0), (100,60,0),
+    (100,100,0)
+])
+    | add(box(16,5,3.2,at=[(-80,-118.5,6.4), (80,-118.5,6.4)]))
+    | rot(90,0,0)
+    | rot(0,0,-90)
+    | mat("Ivory",color=(0.91,0.9,0.86),metallic=0.04,roughness=0.47)
+Panel_01 = _panel | move(702.5,140,z01+131)
+Panel_02 = _panel | move(702.5,140,z02+131)
+Panel_03 = _panel | move(702.5,140,z03+131)
+Panel_04 = _panel | move(702.5,140,z04+131)
+Panel_05 = _panel | move(702.5,140,z05+131)
+Panel_06 = _panel | move(702.5,140,z06+131)
+Panel_07 = _panel | move(702.5,140,z07+131)
+Panel_08 = _panel | move(702.5,140,z08+131)
+Panel_09 = _panel | move(702.5,140,z09+131)
+_hook = extrude2d([(0, 2), (0, -2), (-9, -2), (-9, -12), (-6, -12), (-6, -6.5), (0, -6.5), (0, -42), (-9, -42), (-9, -52), (-6, -52), (-6, -46.5), (0, -46.5), (0, -52), (7, -52), (32, -48), (32, -35), (27, -35), (27, -42), (6, -42), (5, 2)],0,3.6) | rot(90,0,0) | mat("Amber",color=(0.98,0.45,0.1),metallic=0.04,roughness=0.47)
+Hook_05_0 = _hook | move(702.5,81.8,1271)
+Hook_05_1 = _hook | move(702.5,161.8,1271)
+Hook_05_2 = _hook | move(702.5,201.8,1191)
+Hook_06_3 = _hook | move(702.5,101.8,1473)
+Hook_04_4 = _hook | move(702.5,181.8,1029)

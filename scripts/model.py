@@ -1,11 +1,12 @@
 """从同一装配定义生成几何、下料、加工特征及静力输入。所有长度均为 mm。"""
 
 import math
-import json
 from pathlib import Path
-import mechanics
-import materials
+
 import conditions
+import materials
+import mechanics
+from import_profiles import load_profile
 
 ROOT = Path(__file__).resolve().parents[1]
 MATERIALS = {
@@ -107,9 +108,7 @@ class Design:
         self.profile = k = c["profile"]
         if not isinstance(k, str) or k not in KITS:
             raise ValueError("profile 可选 E2020、E3030、E4040")
-        self.section = json.loads(
-            (ROOT / "assets" / "profiles" / (k + ".json")).read_text(encoding="utf8")
-        )
+        self.section = load_profile(k)
         self.s = s = int(self.section["size"])
         self.kit, self.tap = KITS[k], TAPS[k]
         self.joints = j = c["joints"]

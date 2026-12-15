@@ -10,7 +10,7 @@ import { sound } from "./rack-sound.mjs";
 const base = dirname(fileURLToPath(import.meta.url));
 const compare = process.argv[2] === "--compare";
 const source = compare
-  ? resolve(base, "../../examples/storage_rack/comparison.json")
+  ? resolve(base, "../../examples/furniture/storage_rack/comparison.json")
   : resolve(process.argv[2] || "build/storage-rack/show.glb");
 const out = resolve(process.argv[3] || "build/movie");
 const times = process.argv.slice(4).map(Number);

@@ -13,7 +13,7 @@ from model import Design  # noqa: E402
 
 
 def _input(n=2, base="fixed", joint=500):
-    config = json.loads((ROOT / "examples" / "bench.json").read_text(encoding="utf8"))
+    config = json.loads((ROOT / "configs" / "bench.json").read_text(encoding="utf8"))
     config["frame"]["levels"] = n
     model = Design(config)
     return dict(

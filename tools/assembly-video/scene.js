@@ -282,7 +282,7 @@ window.setup = async ({ model, width, height }) => {
     !parts.J03 ||
     Math.abs(parts.P02.center.x - 885) > 0.01
   )
-    throw Error("Use the unmodified examples/bench.json assembly.");
+    throw Error("Use the unmodified configs/bench.json assembly.");
   const key6 = allen(6),
     key5 = allen(5);
   scene.add(key6, key5);

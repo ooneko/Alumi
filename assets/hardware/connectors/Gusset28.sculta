@@ -1,0 +1,26 @@
+# 加强角码 · 28 × 28 · mm · 两安装面交线中点为原点，双臂沿 +X、+Y。
+# FreeCAD-library · @hasecilu · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/
+# https://github.com/FreeCAD/FreeCAD-library/blob/abe9eaf5243196137c68b25dda740b30dae6a423/Mechanical%20Parts/Mountings/Corner/Corner_bracket.FCStd
+# Sculta 重建。保留两侧加强肋、长圆孔和四个定位凸台。
+units("mm")
+
+# 支撑肋截面、内腔和腰形槽。width 是沿 Z 的总宽，diameter 是槽宽。
+rimGusset28 = [
+    (0,0), (28,0), (28,8), (26,8), (8,26),
+    (8,28), (0,28)
+]
+# 用两端的圆柱和中间的矩形构造长圆孔，a、b 是两端圆心。
+def ovalGusset28(a,b,r,zMin,zMax) = box(b-a,2*r,zMax-zMin,at=((a+b)/2,0,(zMin+zMax)/2))
+    | add(cyl(r,zMax-zMin,segs=80),at=[(a,0,(zMin+zMax)/2),(b,0,(zMin+zMax)/2)])
+def slotGusset28(a,b,r) = ovalGusset28(a,b,r,-1,5)
+def lugGusset28() = ovalGusset28(-1.4,1.4,1.4,-1,0.2) | rot(0,0,90)
+
+def makeGusset28(width,diameter) = extrude2d(rimGusset28,-width/2,width/2)
+    | cut(box(28,28,width-6,at=(18.0,18.0,0)))
+    | cut(slotGusset28(13,18,diameter/2) | rot(90,0,0) | move(0,4,0))
+    | cut(slotGusset28(13,18,diameter/2) | rot(90,0,90))
+    | add(lugGusset28() | rot(-90,0,0),at=[(4.875,0,0),(24.625,0,0)])
+    | add(lugGusset28() | rot(90,0,90),at=[(0,4.875,0),(0,24.625,0)])
+
+# 放置示例
+Gusset28 = makeGusset28(20,6.5) | mat("satin",color=(0.64,0.71,0.76),metallic=0.53,roughness=0.38)

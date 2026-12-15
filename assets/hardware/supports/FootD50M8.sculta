@@ -1,0 +1,19 @@
+# 无孔调节地脚 · D50 M8×50 · mm · 底盘接地面中心为原点，螺杆沿 +Z。
+# 依据用户提供的商品尺寸图 IMG_9309.JPG。底盘 Ø50，高 27，无安装孔。M8 牙长 50。底盘斜度、垫片、下六角座和锁母尺寸按照片估算。
+units("mm")
+
+# 无孔橡胶底盘。外径 D，总高 H。
+def makeFootD50M8(D,H) = revolve([(0,0),(0.47*D,0),(0.494*D,0.035*H),(0.5*D,0.085*H),(0.5*D,0.27*H),(0.493*D,0.31*H),(0.493*D,0.34*H),(0.485*D,0.39*H),(0.26*D,0.95*H),(0.235*D,0.99*H),(0.215*D,H),(0,H)],segs=112)
+def hexFootD50M8(h) = cyl(13/sqrt(3),h,segs=6,at=(0,0,h/2))
+    | intersect(revolve([(0,0),(6.27,0),(7.65,0.72),(7.65,h-0.72),(6.27,h),(0,h)],segs=72))
+# 垫片及下六角座合计 6，L 从六角座上表面起算
+def stemFootD50M8(L,p=1.25) = cyl(10,0.8,at=(0,0,0.4)) | bevel(all,0.16,segs=3)
+    | add(hexFootD50M8(5.2) | move(0,0,0.8))
+    | add(thread(3.24,4,p,L//p+2) | move(0,0,5.75) | intersect(revolve([(0,5),(4.1,5),(4.1,L+5.1),(3.2,L+6),(0,L+6)],segs=72)))
+def lockFootD50M8(h=6.5) = hexFootD50M8(h) | cut(cyl(4.03,h+2,segs=72,at=(0,0,h/2)))
+
+# 放置示例
+lengthFootD50M8 = 50
+FootD50M8 = makeFootD50M8(50,27) | mat("rubber",color=(0.105, 0.115, 0.14),metallic=0.06,roughness=0.52)
+StemFootD50M8 = stemFootD50M8(lengthFootD50M8) | move(0,0,27) | mat("stainless",color=(0.72, 0.76, 0.81),metallic=0.54,roughness=0.27)
+LockFootD50M8 = lockFootD50M8() | move(0,0,33+lengthFootD50M8-11) | mat("stainless",color=(0.72, 0.76, 0.81),metallic=0.54,roughness=0.27)

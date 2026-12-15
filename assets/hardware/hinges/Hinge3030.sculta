@@ -1,0 +1,25 @@
+# 3030 金属合页 · mm · 轴心为原点，销轴沿 Y，右叶可绕轴转动。
+# 依据 IMG_9311.JPG。银色烤漆锌合金。展开 52.5 × 40，叶厚 7，孔 Ø6.5。孔列距轴 15.5 / 15.5，纵距 23。轴径、倒角和孔口按图估算。
+units("mm")
+
+# 展平时左叶朝 −X。旋转右叶与轴套用同一根 Y 轴，背面 Z=−R。
+def sleeveHinge3030(R,w) = cyl(R,w/4-0.14,axis=y,segs=80) | bevel(all,0.085,segs=3)
+    | add(box(R+0.6,w/4-0.14,R,at=((R+0.6)/2,0,-R/2)))
+def leafHinge3030(a,w,t,R) = extrude2d([(R+0.18,-R),(a,-R),(a,t-R-t*0.42),(a-0.59*t,t-R),(R+0.18,t-R)],-w/2,w/2)
+    | rot(90,0,0) | bevel(all,0.12,segs=3)
+    | add(sleeveHinge3030(R,w),at=[(0,-3*w/8,0),(0,w/8,0)])
+    | cut(cyl(R*0.57,w+2,axis=y,segs=64))
+def axleHinge3030(R,w) = cyl(0.557*R,w-0.26,segs=64,axis=y) | bevel(all,0.13,segs=3)
+
+def sinkHinge3030(r,t) = revolve([(0,-1),(r,-1),(r,0.38*t),(r+0.49*t,0.87*t),(r+0.49*t,t+1),(0,t+1)],segs=64)
+# a 为轴心到外缘的距离，x 和 p 分别为孔心到轴线的距离和同一叶片的孔距。
+def makeHinge3030(a,w,t,R,x,p,d) = leafHinge3030(a,w,t,R)
+    | cut(sinkHinge3030(d/2,t),at=[(x,p/2,-R),(x,-p/2,-R)])
+
+# 放置示例
+angleHinge3030 = 0
+widthHinge3030 = 40
+radiusHinge3030 = 6.1
+Hinge3030 = makeHinge3030(26.25,widthHinge3030,7,radiusHinge3030,15.5,23,6.5) | rot(0,0,180) | mat("zinc",color=(0.71, 0.75, 0.79),metallic=0.52,roughness=0.34)
+RightHinge3030 = makeHinge3030(26.25,widthHinge3030,7,radiusHinge3030,15.5,23,6.5) | rot(0,-angleHinge3030,0) | mat("zinc",color=(0.71, 0.75, 0.79),metallic=0.52,roughness=0.34)
+PinHinge3030 = axleHinge3030(radiusHinge3030,widthHinge3030) | mat("pin",color=(0.43, 0.48, 0.53),metallic=0.65,roughness=0.29)

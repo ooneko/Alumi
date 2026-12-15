@@ -1,0 +1,15 @@
+# T 型方螺母 · 30S M5 · mm · 底面中心为原点，槽颈朝 +Z，沿 Y 入槽。
+# FreeCAD-library · @hasecilu · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/
+# https://github.com/FreeCAD/FreeCAD-library/blob/abe9eaf5243196137c68b25dda740b30dae6a423/Mechanical%20Parts/Mountings/Slot_T_nuts/T_type_square_nut.FCStd
+# Sculta 重建。取源表 30S-M5，槽颈宽 8。螺纹按公称直径与螺距近似，牙底与收尾简化。
+units("mm")
+
+# w 方边，h 总高，s 槽颈宽，d 小径，major 公称直径，pitch 螺距。截面倒角为高度的 40%。
+def makeSquare30M5(w,h,s,d,major,pitch) = extrude2d([
+    (-w/2+0.4*h,0),(w/2-0.4*h,0),(w/2,0.4*h),(w/2,0.75*h),
+    (s/2,0.75*h),(s/2,h),(-s/2,h),(-s/2,0.75*h),(-w/2,0.75*h),(-w/2,0.4*h)
+],-w/2,w/2) | rot(90,0,0)
+    | cut(thread(d/2,major/2,pitch,h//pitch+3) | move(0,0,-1.13*pitch))
+
+# 放置示例
+Square30M5 = makeSquare30M5(16,6,8,4.224,5,0.8) | mat("satin",color=(0.64,0.71,0.76),metallic=0.53,roughness=0.38)

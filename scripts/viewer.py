@@ -6,6 +6,8 @@ import base64
 import json
 from pathlib import Path
 
+from import_profiles import metadata
+
 _ASSETS = Path(__file__).resolve().parent.parent / "assets" / "viewer"
 
 
@@ -16,10 +18,7 @@ def write_html(path, glb_path, config, parts, *, title=None, summary=None):
         return (_ASSETS / name).read_text(encoding="utf-8")
 
     key = config.get("profile")
-    source = {}
-    if key in ("E2020", "E3030", "E4040"):
-        profile = _ASSETS.parent / "profiles" / f"{key}.json"
-        source = json.loads(profile.read_text(encoding="utf-8"))["source"]
+    source = metadata().get(key, {}).get("source", {})
     data = json.dumps(
         {
             "title": title or config.get("name") or "铝型材装配",

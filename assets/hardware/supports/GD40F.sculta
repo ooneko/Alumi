@@ -1,0 +1,59 @@
+# 平板式调平脚轮 · GD-40F · mm · 回转轴在轮底平面上的投影为原点，轮轴沿 Y。
+# 依据用户提供的商品尺寸图 IMG_9303.JPG。轮 Ø40 × 20，安装高 71，可调 +10。方板 55 × 55，孔距 42 × 42，孔径估为 6.5。壳体、偏心距及内部机构为装配近似。
+units("mm")
+
+# D 轮径，W 轮宽，H 从轮底到安装面的高度。叉臂侧视轮廓绕轮轴收圆。
+def forkGD40F(D,H) = [(D*(-0.76+0.295*cos(i*pi/48)),D*(0.5+0.295*sin(i*pi/48))) for i in range(50,91)] + [(0.025*D,0.36*D),(0.025*D,0.654*D),(-0.09*D,0.73*D),(-0.09*D,H-0.41*D),(-0.17*D,H-0.23*D),(-0.28*D,H-0.195*D),(-0.79*D,H-0.372*D),(-0.874*D,H-0.43*D),(-0.925*D,H-0.49*D)]
+def cheeksGD40F(D,W,H) = extrude2d(forkGD40F(D,H),W/2+0.021*D,W/2+0.186*D)
+    | bevel(all,0.026*D,segs=3) | rot(90,0,0) | mirror(y)
+# 上壳、跨轮拱顶、叉臂及调平脚导套
+def makeGD40F(D,W,H) = revolve([(0,H-0.554*D),(0.547*D,H-0.554*D),(0.572*D,H-0.53*D),(0.572*D,H-0.35*D),(0.558*D,H-0.294*D),(0.492*D,H-0.164*D),(0.464*D,H-0.13*D),(0.411*D,H-0.1*D),(0,H-0.1*D)],segs=96)
+    | add(extrude2d([(-0.91*D,H-0.553*D),(-0.19*D,H-0.553*D),(-0.19*D,H-0.18*D),(-0.84*D,H-0.4*D),(-0.91*D,H-0.46*D)],-W/2-0.121*D,W/2+0.121*D) | bevel(all,0.039*D,segs=4) | rot(90,0,0))
+    | add(cheeksGD40F(D,W,H))
+    | add(revolve([(0.38*D,0.265*D),(0.472*D,0.265*D),(0.506*D,0.28*D),(0.517*D,0.311*D),(0.517*D,0.622*D),(0.504*D,0.668*D),(0.465*D,0.697*D),(0.38*D,0.697*D),(0.38*D,0.265*D)],segs=96) | move(0.265*D,0,0))
+    | add(box(0.35*D,0.166*D,H-0.78*D,at=(0.225*D,0.403*D,(H+0.19*D)/2)) | bevel(all,0.068*D,segs=4))
+    | cut(cyl(0.38*D,D,segs=96,at=(0.265*D,0,0.54*D)))
+    | cut(cyl(0.089*D,H-0.15*D,segs=48,at=(0.265*D,0,(H-0.15*D)/2)))
+    | cut(cyl(0.061*D,2*D,segs=48,axis=y,at=(-0.76*D,0,0.5*D)))
+# 轮面中槽、轮毂凹台、带十字槽的贯穿轴
+def tireGD40F(D,W) = revolve([(0.062*D,-W/2),(0.16*D,-W/2),(0.19*D,-0.41*W),(0.34*D,-0.41*W),(0.385*D,-W/2),(0.457*D,-W/2),(0.485*D,-0.464*W),(0.5*D,-0.386*W),(0.5*D,-0.028*W),(0.492*D,0),(0.5*D,0.028*W),(0.5*D,0.386*W),(0.485*D,0.464*W),(0.457*D,W/2),(0.385*D,W/2),(0.34*D,0.41*W),(0.19*D,0.41*W),(0.16*D,W/2),(0.062*D,W/2),(0.062*D,-W/2)],segs=96)
+    | rot(90,0,0) | move(-0.76*D,0,0.5*D)
+def axleGD40F(D,W) = cyl(0.06*D,W+0.41*D,segs=48,axis=y)
+    | add(cyl(0.083*D,0.046*D,segs=48,axis=y,at=(0,W/2+0.209*D,0)) | bevel(all,D*0.016,segs=4) | mirror(y))
+    | cut(box(0.098*D,0.04*D,0.021*D),at=[(0,W/2+0.231*D,0),(0,-W/2-0.231*D,0)])
+    | cut(box(0.021*D,0.04*D,0.098*D),at=[(0,W/2+0.231*D,0),(0,-W/2-0.231*D,0)])
+    | move(-0.76*D,0,0.5*D)
+# 红色八瓣调节轮。支脚与丝杆同步移动，丝杆穿过调节轮。
+def lobeGD40F(i) = 0.337+0.027*cos(i*pi/8)
+def dialGD40F(D) = extrude2d([(D*lobeGD40F(i)*cos(i*pi/64),D*lobeGD40F(i)*sin(i*pi/64)) for i in range(128)],0.842*D,0.982*D)
+    | bevel(all,0.009*D,segs=3)
+    | add(cyl(0.149*D,0.20*D,segs=48,at=(0,0,0.922*D)))
+    | cut(cyl(0.089*D,D,segs=48,at=(0,0,0.94*D)))
+    | move(0.265*D,0,0)
+def padGD40F(D,lift) = revolve([(0,0),(0.332*D,0),(0.351*D,0.013*D),(0.36*D,0.04*D),(0.36*D,0.44*D),(0.357*D,0.48*D),(0.345*D,0.506*D),(0.31*D,0.518*D),(0,0.518*D)],segs=80)
+    | move(0.265*D,0,-lift)
+def shaftGD40F(D,lift) = cyl(0.312*D,0.089*D,segs=72,at=(0,0,0.5625*D)) | bevel(all,0.02*D,segs=4)
+    | add(cone(0.205*D,0.165*D,0.078*D,segs=48,at=(0,0,0.638*D)))
+    | add(thread(0.067*D,0.085*D,0.036*D,19) | move(0,0,0.658*D))
+    | move(0.265*D,0,-lift)
+
+# 方板边长 A，孔距 B，孔径 d。板中心为回转轴，安装面 Z=H。
+def plateGD40F(D,H,A,B,d) = box(A,A,D*0.064,at=(0,0,H-0.032*D)) | bevel(vertical,0.08*A,segs=6)
+    | cut(cyl(d/2,D,segs=48),at=[(-B/2,-B/2,H),(-B/2,B/2,H),(B/2,-B/2,H),(B/2,B/2,H)])
+    | cut(cyl(0.42*D,D,segs=96,at=(0,0,H)))
+    | add(revolve([(0,H-0.1*D),(0.443*D,H-0.1*D),(0.443*D,H-0.038*D),(0.42*D,H),(0.397*D,H-0.005*D),(0.358*D,H-0.048*D),(0.335*D,H-0.051*D),(0.302*D,H-0.021*D),(0.267*D,H-0.012*D),(0.236*D,H-0.013*D),(0.202*D,H-0.035*D),(0.155*D,H-0.057*D),(0.133*D,H-0.057*D),(0.12*D,H-0.014*D),(0,H-0.014*D)],segs=96))
+    | cut(cyl(0.075*D,0.13*D,segs=6,at=(0,0,H)))
+
+# 放置示例
+# 支脚下伸 0 至 10，轮底 Z=0，接地面 Z=−liftGD40F。
+liftGD40F = 0
+wheelDGD40F = 40
+wheelWGD40F = 20
+mountHGD40F = 71
+GD40F = makeGD40F(wheelDGD40F,wheelWGD40F,mountHGD40F) | mat("enamel",color=(0.86, 0.82, 0.74),metallic=0.11,roughness=0.51)
+WheelGD40F = tireGD40F(wheelDGD40F,wheelWGD40F) | mat("wheel",color=(0.065, 0.071, 0.09),metallic=0.14,roughness=0.31)
+AxleGD40F = axleGD40F(wheelDGD40F,wheelWGD40F) | mat("stainless",color=(0.72, 0.76, 0.81),metallic=0.54,roughness=0.27)
+FootGD40F = padGD40F(wheelDGD40F,liftGD40F) | mat("rubber",color=(0.105, 0.115, 0.14),metallic=0.06,roughness=0.52)
+ShaftGD40F = shaftGD40F(wheelDGD40F,liftGD40F) | mat("black-steel",color=(0.18, 0.19, 0.21),metallic=0.38,roughness=0.38)
+DialGD40F = dialGD40F(wheelDGD40F) | mat("dial",color=(0.76, 0.044, 0.087),metallic=0.21,roughness=0.35)
+PlateGD40F = plateGD40F(wheelDGD40F,mountHGD40F,55,42,6.5) | mat("black-steel",color=(0.18, 0.19, 0.21),metallic=0.38,roughness=0.38)

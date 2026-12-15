@@ -1,0 +1,28 @@
+# 欧标 2020 角槽连接件 · M4 · mm · 两外侧面相交线的中点，双臂沿 +X、+Z。
+# 依据用户提供的商品尺寸图 IMG_9298.JPG。镀镍锌合金，25 × 9.5 × 26，颈宽 6，厚 4.8。孔距端面估为 7.5，配两颗估长 6 的 M4 紧定螺钉。
+units("mm")
+
+def tapSlotAngle2020(h) = thread(1.64,2,0.7,h//0.7+3) | move(0,0,-0.42)
+    | add(cone(2.52,1.42,1.1,segs=64,at=(0,0,0.38)))
+    | add(cone(1.42,2.52,1.1,segs=64,at=(0,0,h-0.38)))
+
+# 每个臂的宽肩在转角前收窄。臂长 L，翼宽 w，颈宽 n，厚 t，孔心距端 e。
+def bladeSlotAngle2020(L,w,n,t,e) = box(L,n,t,at=(L/2,0,t/2))
+    | add(extrude2d([(t+1,-n/2),(t+3,-w/2),(L-1.6,-w/2),(L,-n/2),(L,n/2),(L-1.6,w/2),(t+3,w/2),(t+1,n/2)],0,t)
+        | intersect(extrude2d([(-w/2,0),(w/2,0),(w/2,t*0.62),(n/2,t-0.52),(-n/2,t-0.52),(-w/2,t*0.62)],0,L+1) | rot(90,0,90)))
+    | cut(tapSlotAngle2020(t) | move(L-e,0,0))
+def makeSlotAngle2020(L,H,w,n,t,e) = bladeSlotAngle2020(L,w,n,t,e)
+    | add(bladeSlotAngle2020(H,w,n,t,e) | rot(0,-90,0) | rot(0,0,180))
+    | add(extrude2d([(t-1,t-1),(t+1.4,t-1),(t+1.4,t),(t+0.64,t+0.2),(t+0.2,t+0.64),(t,t+1.4),(t-1,t+1.4)],0.1-n/2,n/2-0.1) | rot(90,0,0))
+def grubSlotAngle2020(L=6) = thread(1.57,2,0.7,L//0.7+3) | move(0,0,-0.31)
+    | intersect(revolve([(0,0),(1.19,0),(2.08,0.89),(2.08,L-0.56),(1.52,L),(0,L)],segs=72))
+    | cut(cyl(2/sqrt(3),3,segs=6,at=(0,0,L-0.6)))
+    | cut(cone(1.1,0.06,0.62,segs=48,at=(0,0,0.24)))
+
+# 放置示例
+legXSlotAngle2020 = 25
+legZSlotAngle2020 = 26
+edgeSlotAngle2020 = 7.5
+SlotAngle2020 = makeSlotAngle2020(legXSlotAngle2020,legZSlotAngle2020,9.5,6,4.8,edgeSlotAngle2020) | mat("nickel",color=(0.75, 0.74, 0.71),metallic=0.48,roughness=0.32)
+GrubZSlotAngle2020 = grubSlotAngle2020() | move(legXSlotAngle2020-edgeSlotAngle2020,0,8) | mat("nickel",color=(0.75, 0.74, 0.71),metallic=0.48,roughness=0.32)
+GrubXSlotAngle2020 = grubSlotAngle2020() | rot(0,90,0) | move(8,0,legZSlotAngle2020-edgeSlotAngle2020) | mat("nickel",color=(0.75, 0.74, 0.71),metallic=0.48,roughness=0.32)

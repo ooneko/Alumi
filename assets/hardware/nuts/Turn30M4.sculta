@@ -1,0 +1,21 @@
+# 旋入式 T 型螺母 · 30 型 M4 · mm · 底面孔心为原点，长边沿 X，槽颈朝 +Z。
+# 依据用户提供的商品尺寸图 IMG_9295.JPG。镀镍 Q235，15.5 × 8 × 6.3，肩高 4.8，槽宽 8.2。下斜面、齿距及牙形近似。
+units("mm")
+
+# 锤头平面轮廓。两处对角以孔心为圆心，给旋转入槽留出空间。
+def planTurn30M4(a,b) = [(-a,-b)] + [(a*cos(i*asin(b/a)/18),a*sin(i*asin(b/a)/18)) for i in range(-18,1)] + [(a,b)] + [(-a*cos(i*asin(b/a)/18),-a*sin(i*asin(b/a)/18)) for i in range(-18,1)]
+def wedgeTurn30M4(a,w,h) = extrude2d([(-0.73*a,0),(0.73*a,0),(a,0.57*h),(a,h),(-a,h),(-a,0.57*h)],-w,w) | rot(90,0,0)
+def hammerTurn30M4(L,w,base,h,n) = extrude2d(planTurn30M4(L/2,w/2),-1,base+1)
+    | intersect(wedgeTurn30M4(L/2,w,base))
+    | cut(cyl(0.18,L/2,segs=16,axis=x),at=[(L/4+w/2,w*((i+0.5)/n-0.5),base+0.02) for i in range(n)])
+    | cut(cyl(0.18,L/2,segs=16,axis=x),at=[(-L/4-w/2,w*((i+0.5)/n-0.5),base+0.02) for i in range(n)])
+    | add(extrude2d(planTurn30M4(w/2,w/2),base-0.3,h))
+def tapTurn30M4(h) = thread(1.64,2,0.7,h//0.7+3) | move(0,0,-0.42)
+    | add(cone(2.52,1.42,1.1,segs=64,at=(0,0,0.38)))
+    | add(cone(1.42,2.52,1.1,segs=64,at=(0,0,h-0.38)))
+
+# L 总长，w 宽度及颈宽，h 总高，base 肩高，n 每侧齿槽数
+def makeTurn30M4(L,w,h,base,n) = hammerTurn30M4(L,w,base,h,n) | cut(tapTurn30M4(h))
+
+# 放置示例
+Turn30M4 = makeTurn30M4(15.5,8,6.3,4.8,11) | mat("nickel",color=(0.75, 0.74, 0.71),metallic=0.48,roughness=0.32)

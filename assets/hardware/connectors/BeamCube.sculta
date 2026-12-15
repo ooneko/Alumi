@@ -1,0 +1,17 @@
+# MakerBeam · 三向连接块 · mm · 中心为原点，沉孔入口沿 +X、−Y、+Z。
+# FreeCAD-library · Benjamin Aigner · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/
+# https://github.com/FreeCAD/FreeCAD-library/blob/abe9eaf5243196137c68b25dda740b30dae6a423/Mechanical%20Parts/Profiles%20EN/Makerbeam/makerbeam_cornercube.FCStd
+# Sculta 重建。外棱 R0.3 用分段倒圆近似。
+units("mm")
+
+# 三个阶梯通孔，d 为小孔径，D 为沉孔直径，余壁 1 mm。
+def makeBeamCube(d,D) = box(10,10,10) | bevel(all,0.3,segs=5)
+    | cut(cyl(D/2,10,segs=72,axis=x,at=(1,0,0)))
+    | cut(cyl(D/2,10,segs=72,axis=y,at=(0,-1,0)))
+    | cut(cyl(D/2,10,segs=72,at=(0,0,1)))
+    | cut(cyl(d/2,12,segs=72,axis=x))
+    | cut(cyl(d/2,12,segs=72,axis=y))
+    | cut(cyl(d/2,12,segs=72))
+
+# 放置示例
+BeamCube = makeBeamCube(3,6) | mat("satin",color=(0.64,0.71,0.76),metallic=0.53,roughness=0.38)

@@ -1,0 +1,101 @@
+{
+  "E2020": {
+    "name": "OpenBuilds V-Slot 20×20",
+    "size": 20,
+    "slot_mm": 6.25,
+    "lip_mm": 1.8,
+    "slot_depth_mm": 6.1,
+    "bore_mm": 4.2,
+    "hole_count": 1,
+    "area_mm2": 171.799678,
+    "ix_mm4": 7010.641939,
+    "iy_mm4": 7010.641973,
+    "centroid_ix_mm4": 7010.641939,
+    "centroid_iy_mm4": 7010.641973,
+    "centroid_mm": [
+      0.0,
+      0.0
+    ],
+    "mass_kg_m": 0.46385913,
+    "source": {
+      "repo": "FreeCAD/FreeCAD-library",
+      "path": "Mechanical Parts/Profiles EN/OpenBuilds/V-Slot-20x20-100mm.stl",
+      "commit": "abe9eaf5243196137c68b25dda740b30dae6a423",
+      "url": "https://github.com/FreeCAD/FreeCAD-library/blob/abe9eaf5243196137c68b25dda740b30dae6a423/Mechanical%20Parts/Profiles%20EN/OpenBuilds/V-Slot-20x20-100mm.stl",
+      "sha256": "80cc00867d40189a38379b65ac98964e86bcf3147fc5c5cbba6ebccb06989bfb",
+      "author": "Charles Fox (@charles-fox)",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "raw_area_mm2": 171.799678,
+      "raw_ix_mm4": 7010.641939,
+      "simplification_mm": 0,
+      "changes": "提取 STL 端面、统一环方向、坐标取 5 位小数并计算截面特性，E4040 简化外轮廓"
+    }
+  },
+  "E3030": {
+    "name": "Misumi HFS 6 30×30",
+    "size": 30,
+    "slot_mm": 8,
+    "lip_mm": 2,
+    "slot_depth_mm": 9,
+    "bore_mm": 6.8,
+    "hole_count": 5,
+    "area_mm2": 336.039771,
+    "ix_mm4": 29045.353204,
+    "iy_mm4": 29045.354024,
+    "centroid_ix_mm4": 29045.35434,
+    "centroid_iy_mm4": 29045.354024,
+    "centroid_mm": [
+      -0.0,
+      -0.0
+    ],
+    "mass_kg_m": 0.90730738,
+    "source": {
+      "repo": "FreeCAD/FreeCAD-library",
+      "path": "Mechanical Parts/Profiles EN/Misumi_profiles/misumi_profile_hfs_serie6_w8_30x30.stl",
+      "commit": "abe9eaf5243196137c68b25dda740b30dae6a423",
+      "url": "https://github.com/FreeCAD/FreeCAD-library/blob/abe9eaf5243196137c68b25dda740b30dae6a423/Mechanical%20Parts/Profiles%20EN/Misumi_profiles/misumi_profile_hfs_serie6_w8_30x30.stl",
+      "sha256": "774456dd069c117d6669bb7048056b628211f5011909e0b6b935527f2bb4f0f8",
+      "author": "Felipe Machado (@felipe-m)",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "raw_area_mm2": 336.039771,
+      "raw_ix_mm4": 29045.353204,
+      "simplification_mm": 0,
+      "changes": "提取 STL 端面、统一环方向、坐标取 5 位小数并计算截面特性，E4040 简化外轮廓"
+    }
+  },
+  "E4040": {
+    "name": "Generic 40×40L I-Type",
+    "size": 40,
+    "slot_mm": 8,
+    "lip_mm": 4.5,
+    "slot_depth_mm": 12.25,
+    "bore_mm": 6.8,
+    "hole_count": 5,
+    "area_mm2": 657.287996,
+    "ix_mm4": 92579.773378,
+    "iy_mm4": 92579.773609,
+    "centroid_ix_mm4": 92579.773378,
+    "centroid_iy_mm4": 92579.773609,
+    "centroid_mm": [
+      0.0,
+      0.0
+    ],
+    "mass_kg_m": 1.77467759,
+    "source": {
+      "repo": "FreeCAD/FreeCAD-library",
+      "path": "Mechanical Parts/Profiles EN/Generic/Profile-40x40L-I-Type_Slot8.stl",
+      "commit": "abe9eaf5243196137c68b25dda740b30dae6a423",
+      "url": "https://github.com/FreeCAD/FreeCAD-library/blob/abe9eaf5243196137c68b25dda740b30dae6a423/Mechanical%20Parts/Profiles%20EN/Generic/Profile-40x40L-I-Type_Slot8.stl",
+      "sha256": "0fd3585bbcb4bd3f2ccc8adaadc02358a58c4cd7048d0b82cdcd6b565d6b033e",
+      "author": "mathis (@Int-Circuit)",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "raw_area_mm2": 657.144806,
+      "raw_ix_mm4": 92586.152091,
+      "simplification_mm": 0.01,
+      "changes": "提取 STL 端面、统一环方向、坐标取 5 位小数并计算截面特性，E4040 简化外轮廓"
+    }
+  }
+}

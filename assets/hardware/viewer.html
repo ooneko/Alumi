@@ -1,0 +1,97 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Alumi · 铝型材配件库</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#173643;background:#f7f8f5;font:15px/1.6 "Helvetica Neue","PingFang SC",sans-serif}
+header,main,.row,.filters{display:flex;align-items:center}header,.row{justify-content:space-between}header{height:72px;border-bottom:1px solid #ccd7d6;padding:0 4vw}strong{font-size:21px;letter-spacing:2px;margin-right:20px}header span,small,#hint,#origin{color:#56707a;font-size:14px}
+main{align-items:stretch;max-width:1500px;margin:auto;padding:28px 4vw;gap:36px}aside{width:306px;flex-shrink:0}article{flex:1;min-width:0}
+button,input,.link{border-radius:7px;color:inherit;font:inherit;cursor:pointer;background:white;border:1px solid #d8e1df;padding:7px 13px}input{cursor:text;width:100%;height:42px}button:hover,.link:hover{border-color:#198277}.filters{flex-wrap:wrap;gap:4px;margin:12px 0}.filters button{flex:1 0 22%;padding:6px 0;font-size:14px}
+.active,#save{background:#096f68;color:white;border-color:#096f68}nav{max-height:calc(100vh - 253px);overflow:auto;padding:0 7px 2px 0}nav button{display:block;width:100%;text-align:left;margin-bottom:5px;font-size:14px}nav small{display:block;font-size:11px;letter-spacing:.6px}nav .active small{color:#ddf3ee}
+h1{font-size:clamp(21px,2.1vw,34px);line-height:1.3;margin:7px 0 15px}article small{letter-spacing:1px}section{position:relative;background:radial-gradient(ellipse at center,#fff,#e4ecea);border-radius:12px;overflow:hidden}canvas{display:block;width:100%;height:clamp(300px,50vh,650px);touch-action:none}#reset,#hint{position:absolute;bottom:12px;left:16px}#reset{left:auto;right:14px;font-size:13px}
+.info{padding:17px 0 10px;border-bottom:1px solid #ccd7d6;display:flex;gap:22px;flex-wrap:wrap}code{color:#066e68;font-size:14px}a{color:#076e68;text-decoration:none}p{margin:10px 0}#source{font-size:13px}#count{display:block;padding:0 0 8px}#save{white-space:nowrap}
+@media(max-width:790px){header{height:56px}header span{display:none}main{display:block;padding-top:18px}aside{width:auto}nav{display:flex;gap:6px;max-height:none}nav button{flex-shrink:0;width:auto}article{margin-top:14px}canvas{height:37vh}.row{gap:8px}.info{gap:6px}#save{padding:6px;font-size:14px}#hint{font-size:12px}}
+</style>
+<header><div><strong>ALUMI</strong>铝型材配件库</div><span>SCULTA　/　{COUNT} 款　·　mm</span></header>
+<main><aside><input type="search" aria-label="搜索型号或配件" placeholder="搜索角码、M5、脚轮…"><div class="filters"><button data-tab="">全部</button><button data-tab="connectors">连接件</button><button data-tab="nuts">螺母</button><button data-tab="screws">紧固件</button><button data-tab="supports">脚轮地脚</button><button data-tab="hinges">合页</button><button data-tab="tools">工具</button></div><small id="count"></small><nav></nav></aside>
+<article><div class="row"><div><small id="model"></small><h1></h1></div><button id="save">下载 .sculta</button></div>
+<section><canvas></canvas><div id="hint">拖动旋转　·　滚轮缩放</div><button id="reset">复位</button></section>
+<div id="controls" hidden style="padding-top:14px"><label style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">支脚下伸 <input id="lift" type="range" min="0" max="15" step="0.5" value="0" style="accent-color:#096f68;flex:1;min-width:105px;height:22px;padding:0"><output id="travel"></output></label></div><div class="info"><b id="size"></b><code></code></div>
+<p id="origin"></p><p id="note"></p><div id="source"></div></article></main>
+<script>/*THREE*/</script>
+<script>
+const data=/*DATA*/, $=s=>document.querySelector(s);
+let key='',scene,renderer,camera,control,current,seq=0,tab='';
+function draw(){if(renderer)renderer.render(scene,camera)}
+function frame(){
+ if(!current)return;
+ const w=$('canvas').clientWidth,h=$('canvas').clientHeight;
+ renderer.setSize(w,h,false);
+ const s=new T.Box3().setFromObject(current);
+ current.position.sub(s.getCenter(new T.Vector3()));
+ const a=s.getSize(new T.Vector3()).length()*(data[key].travel ? .463:.53);
+ camera.left=-a*Math.max(w/h,1);camera.right=-camera.left;
+ camera.top=a*Math.max(1,h/w);camera.bottom=-camera.top;
+ camera.near=a*.01;camera.far=a*20;camera.zoom=1;
+ let v=data[key].view;
+ camera.position.set(...v).normalize().multiplyScalar(a*5);
+ control.target.set(0,0,0);control.update();camera.updateProjectionMatrix();draw()
+}
+try{
+ renderer=new T.WebGLRenderer({canvas:$('canvas'),alpha:true,antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));scene=new T.Scene();
+ camera=new T.OrthographicCamera();control=new T.OrbitControls(camera,$('canvas'));control.enablePan=false;control.addEventListener('change',draw);
+ scene.add(new T.HemisphereLight(0xffffff,0x91aab9,1.8));
+ for(const [x,y,z,p] of [[3,6,2,2.2],[-3,1,-4,1.5],[-1,0,4,.8]]){const l=new T.DirectionalLight(0xffffff,p);l.position.set(x,y,z);scene.add(l)}
+}catch(e){renderer=null;$('#hint').textContent='三维预览需要 WebGL 2';$('#reset').hidden=true}
+
+function liftSource(){
+ const d=data[key];
+ return d.travel ? d.source.replace('lift'+key+' = 0','lift'+key+' = '+$('#lift').value) : d.source
+}
+function updateLift(){
+ const d=data[key],x=Number($('#lift').value);
+ if(!d.travel)return;
+ $('#travel').textContent=x+' mm　·　安装高 '+(x+d.height)+' mm';
+ const size=d.size.split(' × ');size[2]=Number(size[2])+x;
+ $('#size').textContent='外形 '+size.join(' × ')+' mm';
+ $('code').textContent='lift'+key+' = '+x;
+ if(!current)return;
+ for(const part of ['Foot','Shaft']){
+   const mesh=current.getObjectByName(part+key);
+   if(mesh)mesh.position.y=-x/1000;
+ }
+ draw()
+}
+$('#lift').oninput=updateLift;
+async function choose(k){
+ key=k;const d=data[k],id=++seq;
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.value===k));
+ $('h1').textContent=d.name;$('#model').textContent=k+'.sculta';
+ $('#size').textContent='外形 '+d.size+' mm';$('code').textContent=d.call;
+ $('#origin').textContent=d.origin;$('#note').textContent=d.note;
+ $('#source').textContent=d.photo||d.author;
+ if(d.src){
+   const link=document.createElement('a');link.href=d.src;link.textContent='　FreeCAD 原件 ↗';
+   link.target='_blank';link.rel='noopener';$('#source').append(link);
+ }
+ if(current){scene.remove(current);current.traverse(n=>{if(n.isMesh){n.geometry.dispose();n.material.dispose()}});current=null}
+
+ $('#controls').hidden=!d.travel;
+ $('#lift').max=d.travel||0;$('#lift').value=0;
+ updateLift();
+ if(!renderer)return;
+ const gltf=await new T.GLTFLoader().parseAsync(Uint8Array.from(atob(d.glb),c=>c.charCodeAt(0)).buffer,'');
+ if(id!==seq)return;
+ current=gltf.scene;scene.add(current);updateLift();frame();document.body.dataset.ready=key
+}
+function filter(){
+ let q=$('input[type=search]').value.trim().toLowerCase().split(/\s+/);
+ let results=Object.keys(data).filter(k=>(!tab||data[k].cat===tab)&&q.every(w=>(k+data[k].name+(data[k].photo||'')).toLowerCase().includes(w)));
+ $('nav').replaceChildren();$('#count').textContent=results.length?results.length+' 款配件':'没有匹配的配件，试试其他关键词';
+ for(const k of results){const b=document.createElement('button');b.value=k;b.textContent=data[k].name;const label=document.createElement('small');label.textContent=k;b.append(label);b.onclick=()=>choose(k);$('nav').append(b)}
+ document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ if(results.length)choose(results.includes(key)?key:results[0]);
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;filter()});
+$('input[type=search]').oninput=filter;$('#reset').onclick=frame;window.onresize=frame;
+$('#save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([liftSource()],{type:'text/plain;charset=utf-8'}));a.download=key+'.sculta';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+key=location.hash.slice(1);filter();
+</script></html>

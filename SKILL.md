@@ -3,9 +3,21 @@ name: alumi
 description: 铝型材设计、三维装配、力学仿真、分厂加工清单和安装图。
 ---
 
+## 型材零件
+
+从 [Sculta 零件库](assets/profiles/README.md) 选取 2020、2040、3030、3060、3090、4040 或 4080。复制对应文件中的轮廓和函数定义，替换末行示例杆。例如 `rail3060(840)` 生成长 840 mm 的杆件。矩形截面长边沿 X，杆长沿 Z，单位是 mm。按实际槽型和芯孔选择连接件。
+
+从 [Sculta 配件库](assets/hardware/README.md) 选角码、连接板、弹性扣件、槽内螺母或内六角螺钉。核对槽颈、槽深、孔距和螺纹，按文件首行的装配基准放置。复制 `units("mm")` 后到 `# 放置示例` 前的定义，再调用构造函数。例如 `makeAngle2020(17,6)` 生成宽 17 mm、腰形孔宽 6 mm 的角码。弹珠螺母的钢珠需与本体一起移动和旋转。弹片螺母的标注高度为本体高度。螺钉以头下承压面定位，杆长沿 −Z。
+
+[杯头螺钉](assets/hardware/screws/SocketM6x20.sculta) 按规格调用，同一文件可生成多种直径和长度。按图用 `capM6Knurled(30)` 生成头径 10.2 的 M6×30，光面用 `capM6(30)` 生成头径 10 的 M6×30。默认全螺纹，`capM8(40,28)` 表示杆长 40、螺纹长 28。选型详见[参数化杯头螺钉](assets/hardware/README.md#参数化杯头螺钉)。
+
+[三通和调平脚轮](assets/hardware/README.md#连接件紧固件和调平支撑) 按安装面定位。方形三通只含连接块本体。脚轮要一起放置示例中的全部实体，改 `liftGD60F` 可调整 GD-60F 支脚下伸量。丝杆式脚轮的标注高度量到回转座顶面，另计锁母与外露丝杆。
+
+同一系列多规格可复用 [参数化配件](assets/hardware/families.sculta) 的定义。搭建 [暗铰链柜门](examples/furniture/hinges/README.md) 时按覆盖关系选 Full、Half 或 Inset，联动门板、杯孔、弯臂与转接板。用 `angle` 调整开合，不要绕固定点单独旋转门板。实物未标的尺寸均按演示值处理。
+
 ## 工具
 
-- `$sculta` 用于参数化建模、三维预览与调整、干涉检查和出图。
+- `$sculta` 用于参数化建模、三维预览与调整、干涉检查和出图。可直接编辑 [工作台](examples/basics/bench/model.sculta)、[书桌](examples/furniture/desk/tap.sculta)或[储物架](examples/furniture/storage_rack/rack.sculta)，用 `sculta eval --strict --scene --out model.glb examples/basics/bench/model.sculta` 导出完整装配。
 - 力学仿真用 PyNite 或 [Alumi 梁柱求解器](scripts/fem.py)、[空间框架求解器](scripts/lateral.py)和[摇晃响应求解器](scripts/sway.py)。
 
 ## 产物

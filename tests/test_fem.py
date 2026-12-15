@@ -114,7 +114,7 @@ class FrameFEM(unittest.TestCase):
         self.assertLess(r["balance_error_N"], 1e-8)
 
     def test_mesh_refinement(self):
-        for cfg in (ROOT / "examples").glob("*.json"):
+        for cfg in (ROOT / "configs").glob("*.json"):
             m = Design(json.loads(cfg.read_text(encoding="utf8")))
             data = dict(m.mechanical, members=m.members, zs=m.zs)
             original = json.dumps(data)

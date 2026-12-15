@@ -1,0 +1,315 @@
+# Alumi 参数化配件 · mm · 复制到放置示例前即可在同一场景中重复调用
+# 商品图 IMG_9283–9309 与原模型的尺寸说明见 README.md。非原图组合仅为装配估值。
+# 角码、方螺母、滑入螺母和连接板改编自 FreeCAD-library（@hasecilu、Charles Fox）
+# CC BY 3.0 https://creativecommons.org/licenses/by/3.0/ · 来源和改动见 ../LICENSE-Assets
+# https://github.com/FreeCAD/FreeCAD-library/tree/abe9eaf5243196137c68b25dda740b30dae6a423/Mechanical%20Parts
+units("mm")
+
+# 参数表使用离散键。空匹配或输入超界时让求值失败，避免生成错误型号。
+def matchKey(k,i) = 1//(1+abs(k-i))
+def lookup(k,rows) = sum([v*matchKey(k,i) for (i,v) in rows])/sum([matchKey(k,i) for (i,v) in rows])
+def bounded(x,a,b) = x/matchKey(x,min(max(x,a),b))
+def countHoles(n,lo) = bounded(n,lo,128)/matchKey(n,n//1)
+def metricPitch(d) = lookup(d,[(2,0.4),(3,0.5),(4,0.7),(5,0.8),(6,1),(8,1.25),(10,1.5),(12,1.75)])
+
+# 杯头螺钉，头下承压面为 Z=0，杆沿 −Z。光面头尺寸参考 https://www.fasteners.eu/standards/ISO/4762/
+
+# 外形尺寸由头径 D 和头高 H 决定，圆角与倒角按比例近似。
+def capHead(D,H) = revolve([
+    (0,0),(D/2-0.03*H,0),(D/2,0.03*H),
+    (D/2,H*5.66/6),(D/2-0.005*H,H*5.79/6),(D/2-0.11*H/6,H*5.91/6),
+    (D/2-0.22*H/6,H*5.98/6),(D/2-0.34*H/6,H),(0,H)
+],segs=192)
+
+# d 公称直径，L 头下杆长，p 螺距，b 从杆端起算的螺纹长度（0 < b ≤ L）。
+def capThread(d,L,p,b) = thread(d/2-0.61*p,d/2,p,b//p+3)
+    | move(0,0,-L-0.37*p)
+    | intersect(revolve([(0,-L),(d/2-0.68*p,-L),(d/2+0.12*p,-L+0.8*p),
+        (d/2+0.12*p,b-L+0.31*p),(0,b-L+0.31*p)],segs=80))
+    | add(cyl(d/2,L-b+0.48*p,segs=96,z0=b-L))
+
+# s 是内六角对边，t 是直壁深度，孔底保留钻尖。
+def capSocket(s,t,H) = cyl(s/sqrt(3),t+1,segs=6,at=(0,0,H+(1-t)/2))
+    | add(cone(0.008*s,0.48*s,0.136*s,segs=64,at=(0,0,H-t-0.06*s)))
+
+# 自定义光头。默认全螺纹，部分螺纹请在末尾指定 b。
+def socketCap(d,L,p,D,H,s,t,b=L) = capHead(D,H)
+    | add(capThread(d,L,p,min(b,L)))
+    | cut(capSocket(s,t,H))
+
+# 光头粗牙预设，按公称直径选函数，只需填写杆长。例如 capM5(16)、capM8(40,28)。
+def capM3(L,b=L)  = socketCap(3,L,0.5,5.5,3,2.5,1.3,b)
+def capM4(L,b=L)  = socketCap(4,L,0.7,7,4,3,2,b)
+def capM5(L,b=L)  = socketCap(5,L,0.8,8.5,5,4,2.5,b)
+def capM6(L,b=L)  = socketCap(6,L,1,10,6,5,3,b)
+def capM8(L,b=L)  = socketCap(8,L,1.25,13,8,6,4,b)
+def capM10(L,b=L) = socketCap(10,L,1.5,16,10,8,5,b)
+def capM12(L,b=L) = socketCap(12,L,1.75,18,12,10,6,b)
+
+# 原图滚花头，保留旧调用 makeSocketM6x20(length,pitch,s,depth)。
+def makeSocketM6x20(length,pitch,s,depth,b=length) = socketCap(6,length,pitch,10.2,6,s,depth,b)
+    | cut(cyl(0.115,4.65,segs=12),at=[(5.144*cos(i*pi/32),5.144*sin(i*pi/32),2.92) for i in range(64)])
+def capM6Knurled(L,b=L) = makeSocketM6x20(L,1,5,3,b)
+
+# 圆头内六角。M4、M6 沿用图示模型，各直径独立指定头径、头高、内六角对边和孔深。
+def button(d,L,D=lookup(d,[(3,5.7),(4,7.6),(5,9.5),(6,10),(8,14)]),
+    H=lookup(d,[(3,1.65),(4,2.2),(5,2.75),(6,3),(8,4.4)]),
+    s=lookup(d,[(3,2),(4,2.5),(5,3),(6,4),(8,5)]),
+    t=lookup(d,[(3,1),(4,1.3),(5,1.55),(6,1.8),(8,2.6)]),p=metricPitch(d)) = buttonShape(d,bounded(L,d/2,250),D,H,s,t,p,matchKey(d,6))
+def buttonShape(d,L,D,H,s,t,p,m) = revolve([(0,0),(D/2-0.03*d,0)] + [(D/2,0.18) for j in range(m)] +
+    [(D/2-(D/4-0.05*m)*(1-cos(i*pi/(48+8*m))),H-(H-0.24-0.17*m)*(1-sin(i*pi/(48+8*m)))) for i in range(25+4*m)] + [(0,H)],segs=96)
+    | cut(cyl(s/sqrt(3),t+1,segs=6,at=(0,0,H+(1-t)/2)))
+    | cut(cone(0.04,s*0.48,0.45+0.23*m,segs=64,at=(0,0,H-t-0.2-0.10*m)))
+    | add(thread(d/2-0.61*p-0.003*matchKey(d,4),d/2,p,L//p+3) | move(0,0,-L-p*0.37)
+        | intersect(revolve([(0,-L),(d/2-0.46-0.22*m,-L),(d/2+0.12,-L+0.58+0.22*m),(d/2+0.12,0.24+0.07*m),(0,0.24+0.07*m)],segs=72+8*m)))
+
+# 锤头共用轮廓。旋入式螺母和螺栓的长度表不同。
+# 锤头平面轮廓。两处对角以孔心为圆心，给旋转入槽留出空间。
+def planProfile(a,b) = [(-a,-b)] + [(a*cos(i*asin(b/a)/18),a*sin(i*asin(b/a)/18)) for i in range(-18,1)] + [(a,b)] + [(-a*cos(i*asin(b/a)/18),-a*sin(i*asin(b/a)/18)) for i in range(-18,1)]
+def wedgeProfile(a,w,h) = extrude2d([(-0.73*a,0),(0.73*a,0),(a,0.57*h),(a,h),(-a,h),(-a,0.57*h)],-w,w) | rot(90,0,0)
+def hammerProfile(L,w,base,h,n) = extrude2d(planProfile(L/2,w/2),-1,base+1)
+    | intersect(wedgeProfile(L/2,w,base))
+    | cut(cyl(0.18,L/2,segs=16,axis=x),at=[(L/4+w/2,w*((i+0.5)/n-0.5),base+0.02) for i in range(n)])
+    | cut(cyl(0.18,L/2,segs=16,axis=x),at=[(-L/4-w/2,w*((i+0.5)/n-0.5),base+0.02) for i in range(n)])
+    | add(extrude2d(planProfile(w/2,w/2),base-0.3,h))
+
+def slotWidth(a) = lookup(a,[(20,6),(30,8),(40,8)])
+def tapped(d,h,p) = thread(d/2-0.36*p/0.7,d/2,p,h//p+3) | move(0,0,-0.42)
+    | add(cone(d/2+0.52,d/2-0.58,1.1,segs=64,at=(0,0,0.38)))
+    | add(cone(d/2-0.58,d/2+0.52,1.1,segs=64,at=(0,0,h-0.38)))
+def tNut(a,d,L=lookup(a,[(20,10),(30,15.5),(40,19.5)]),w=slotWidth(a),
+    h=lookup(a,[(20,4.5),(30,6.3),(40,7.6)]),base=lookup(a,[(20,3.3),(30,4.8),(40,5.1)])) = hammerProfile(L,w,base,h,lookup(a,[(20,8),(30,11),(40,11)]))
+    | cut(tapped(bounded(d,3,w-1),h,metricPitch(d)))
+
+# 螺栓的 L 包括颈高 n。40 型 M8 为原图，其他头部尺寸按同系列旋入式螺母估算。
+def tBolt(a,d,L,n=lookup(a,[(20,1.2),(30,1.5),(40,3)]),w=slotWidth(a),
+    span=lookup(a,[(20,10),(30,15.5),(40,18)]),h=lookup(a,[(20,3.3),(30,4.8),(40,5)]),p=metricPitch(d)) = boltBody(bounded(d,3,w),bounded(L,n+2*p,250),p,n,w,span,h)
+def boltBody(d,L,p,n,w,span,h) = hammerProfile(span,w,h,h+n,8+3*matchKey(w,8)) | rot(180,0,0) | move(0,0,h)
+    | add(thread(d/2-0.608*p,d/2,p,(L-n)//p+3) | move(0,0,-L-0.37*p)
+        | intersect(revolve([(0,-L),(d/2-0.672*p,-L),(d/2+0.1,-L+0.672*p+0.1),(d/2+0.1,0.2-n),(0,0.2-n)],segs=80)))
+    | cut(box(d+2,0.1475*d,0.2375*d,at=(0,0,-L)))
+def hexSize(d) = lookup(d,[(3,5.5),(4,7),(5,8),(6,10),(8,13),(10,17),(12,19)])
+
+def flangeNut(d,h=d,s=hexSize(d),D=s+0.4*d,p=metricPitch(d)) = cyl(s/sqrt(3),h-0.6,segs=6,at=(0,0,h/2+0.3))
+    | intersect(cone(h+s/2-0.25,s/2-0.25,h,segs=96,at=(0,0,h/2)))
+    | add(revolve([(0,0),(D/2-0.13,0),(D/2,0.13),(D/2,1.15),(D/2-0.15,1.37),(s/2-0.3,2.42),(0,2.42)],segs=96))
+    | cut(thread(d/2-0.544*p,d/2,p,h//p+3) | move(0,0,-0.39))
+    | cut(cone(d/2+0.53,d/2-1,1.53,segs=72,at=(0,0,0.61)))
+    | cut(cone(d/2-1,d/2+0.53,1.53,segs=72,at=(0,0,h-0.61)))
+
+# 横截面在 XZ 面。w 为本体宽，h 为本体高，neck 为台阶宽，lip 为台阶高。
+# 圆背按半椭圆近似，槽口侧的平面为 Z = 0。
+def backSpring(w,h,neck,lip) = [(-w/2,lip),(-neck/2,lip),(-neck/2,0),(neck/2,0),(neck/2,lip)] + [(w/2*cos(i*pi/80),lip+(h-lip)*sin(i*pi/80)) for i in range(80)]
+
+# 自由态弹片。板厚、伸出量、斜度及螺钉避让缺口按侧视图估算。
+def stripSpring(dx,dz,length,t) = box(sqrt(dx*dx+dz*dz),length-0.4,t)
+    | bevel(vertical,0.52,segs=6)
+    | rot(0,-atan2(dz,dx)*180/pi,0)
+def springSpring(w,length,h,lip,t,major) = stripSpring(0.4*w,h-lip+0.22*w,length,t)
+    | move(-0.25*w,0,(lip+h+0.52*w)/2)
+    | cut(cyl(major/2+0.65,h+2*w,segs=72,at=(0,0,h/2)))
+
+# 镀镍碳钢，本体与弹片根部合并。内孔两侧倒角，螺纹按公称尺寸近似。
+def springBody(w,length,h,neck,lip,t,d,p) = extrude2d(backSpring(w,h,neck,lip),-length/2,length/2)
+    | rot(90,0,0)
+    | cut(thread(d/2-0.36-0.13*matchKey(d,6),d/2,p,h//p+3) | move(0,0,-0.45))
+    | cut(cone(d/2+0.65,d/2-0.65,1.3,segs=80,at=(0,0,0.55)))
+    | cut(cone(d/2-0.65,d/2+0.85,1.5,segs=80,at=(0,0,h-0.28)))
+    | add(springSpring(w,length,h,lip,t,d))
+
+# 30、40 的 M6 对应同一张通用规格图，不按 M4 外形缩放。
+def springNut(a,d,k=a*10+bounded(d,4,6)) = springBody(
+    lookup(k,[(204,8.5),(304,12.5),(404,13.9),(306,12.5),(406,12.5)]),
+    lookup(a,[(20,14),(30,20),(40,20)]),
+    lookup(k,[(204,4.3),(304,6.7),(404,7.8),(306,6.8),(406,6.8)]),
+    lookup(k,[(204,5.6),(304,8.2),(404,7.8),(306,8),(406,8)]),
+    lookup(k,[(204,0.55),(304,0.85),(404,1),(306,1.05),(406,1.05)]),
+    lookup(k,[(204,0.16),(304,0.22),(404,0.24),(306,0.22),(406,0.22)]),d,metricPitch(d))
+
+# w 方边，h 总高，s 槽颈宽，d 小径，major 公称直径，pitch 螺距。截面倒角为高度的 40%。
+def squareBody(w,h,s,d,major,pitch) = extrude2d([
+    (-w/2+0.4*h,0),(w/2-0.4*h,0),(w/2,0.4*h),(w/2,0.75*h),
+    (s/2,0.75*h),(s/2,h),(-s/2,h),(-s/2,0.75*h),(-w/2,0.75*h),(-w/2,0.4*h)
+],-w/2,w/2) | rot(90,0,0)
+    | cut(thread(d/2,major/2,pitch,h//pitch+3) | move(0,0,-1.13*pitch))
+
+def squareNut(a,d) = squareBody(lookup(a,[(20,10.5),(30,16),(40,20)]),lookup(a,[(20,5),(30,6),(40,10)]),
+    slotWidth(a),lookup(d,[(3,2.5),(4,3.3),(5,4.224),(6,5.026),(8,6.8)]),bounded(d,4-matchKey(a,20),slotWidth(a)),metricPitch(d))
+
+# length 沿槽长度，d 小径，major 公称直径，pitch 螺距
+def slideBody(length,d,major,pitch,s,w,h) = extrude2d([
+    (-w/2+1.2,0),(w/2-1.2,0),(w/2,1.2),(w/2,h-1.5),(s/2,h-1.5),(s/2,h),
+    (-s/2,h),(-s/2,h-1.5),(-w/2,h-1.5),(-w/2,1.2)
+],-length/2,length/2) | rot(90,0,0)
+    | cut(thread(d/2,major/2,pitch,h//pitch+3) | move(0,0,-1.13*pitch))
+    | cut(cone(major/2+0.5,major/2-0.6,1.1,segs=80,at=(0,0,0.45)))
+    | cut(cone(major/2-0.6,major/2+0.5,1.1,segs=80,at=(0,0,h-0.45)))
+
+# 槽 6 对应原件，槽 8 的外形为估值，可覆盖 w、h。
+def slideNut(slot,d,L=10,w=lookup(slot,[(6,9),(8,13)]),h=lookup(slot,[(6,4.5),(8,6)])) = slideBody(
+    bounded(L,d+2,300),lookup(d,[(2,1.56699),(3,2.45874),(4,3.24223),(5,4.13397),(6,5.026)]),
+    bounded(d,2,slot-1),metricPitch(d),slot,w,h)
+
+# a 边长，d 通孔径，D 沉孔径，wall 安装面余壁
+def boreBlock(a,d,D,wall) = revolve([(0,-a),(d/2,-a),(d/2,wall-a/2),(D/2,wall-a/2),(D/2,a/2-0.05*D),(D/2+0.05*D,a/2),(D/2+0.05*D,a),(0,a)],segs=72)
+def pinsBlock(a) = cyl(0.038*a,0.082*a,segs=24) | bevel(all,0.008*a,segs=3)
+def cube(a,d=lookup(a,[(20,4.5),(30,9.5),(40,9.5)]),D=lookup(a,[(20,13),(30,17.5),(40,17.5)]),wall=lookup(a,[(20,2.8),(30,4.4),(40,5)])) = box(a,a,a) | bevel(all,a*0.052,segs=5)
+    | cut(boreBlock(a,d,D,wall) | rot(0,90,0))
+    | cut(boreBlock(a,d,D,wall) | rot(90,0,0))
+    | cut(boreBlock(a,d,D,wall))
+    | add(pinsBlock(a),at=[(-a*0.32,-a*0.21,-0.522*a),(-a*0.32,a*0.21,-0.522*a),(a*0.32,-a*0.21,-0.522*a),(a*0.32,a*0.21,-0.522*a)])
+    | add(pinsBlock(a) | rot(0,90,0),at=[(-0.522*a,-a*0.32,-a*0.21),(-0.522*a,-a*0.32,a*0.21),(-0.522*a,a*0.32,-a*0.21),(-0.522*a,a*0.32,a*0.21)])
+    | add(pinsBlock(a) | rot(90,0,0),at=[(-a*0.21,0.522*a,-a*0.32),(a*0.21,0.522*a,-a*0.32),(-a*0.21,0.522*a,a*0.32),(a*0.21,0.522*a,a*0.32)])
+
+# 加强角码。臂长 a，沿 Z 宽度 w，腰孔直径 d。肋厚、孔位与定位凸台按臂长选取。
+def lugOval(a,b,r,zMin,zMax) = box(b-a,2*r,zMax-zMin,at=((a+b)/2,0,(zMin+zMax)/2))
+    | add(cyl(r,zMax-zMin,segs=80),at=[(a,0,(zMin+zMax)/2),(b,0,(zMin+zMax)/2)])
+def bracketLug(r) = lugOval(-r,r,r,-1,0.2) | rot(0,0,90)
+def gusset(a,w=lookup(a,[(20,17),(28,20),(35,28),(40,35),(58,28)]),
+    d=lookup(a,[(20,6),(28,6.5),(35,7.1),(40,9),(58,11)])) = ribBracket(a,w,d,
+    lookup(a,[(20,3.1),(28,8),(35,9),(40,9),(58,9)]),lookup(a,[(20,0.1),(28,2),(35,2.25),(40,2.25),(58,2.25)]),
+    lookup(a,[(20,3),(28,4),(35,4.5),(40,4.5),(58,4.5)]),lookup(a,[(20,4.2),(28,6),(35,7),(40,7),(58,6)]),
+    lookup(a,[(20,8.5),(28,13),(35,13),(40,16),(58,18)]),lookup(a,[(20,13.5),(28,18),(35,24),(40,30),(58,36)]),
+    lookup(a,[(20,1.25),(28,1.4),(35,1.95),(40,1.95),(58,2.45)]),
+    lookup(a,[(20,2.75),(28,4.875),(35,4.725),(40,5.75),(58,6.25)]),lookup(a,[(20,18.25),(28,24.625),(35,31.275),(40,37.25),(58,49.75)]))
+def ribBracket(a,w,d,f,c,t,r,u,v,h,j,k) = extrude2d([(0,0),(a,0),(a,f),(a-c,f),(f,a-c),(f,a),(0,a)],-w/2,w/2)
+    | cut(box(a,a,w-r,at=(a/2+t,a/2+t,0)))
+    | cut(lugOval(u,v,d/2,-1,t+1) | rot(90,0,0) | move(0,t,0))
+    | cut(lugOval(u,v,d/2,-1,t+1) | rot(90,0,90))
+    | add(bracketLug(h) | rot(-90,0,0),at=[(j,0,0),(k,0,0)])
+    | add(bracketLug(h) | rot(90,0,90),at=[(0,j,0),(0,k,0)])
+
+# 通用连接板。P 孔距，t 厚度，d 孔径，w 臂宽，style 为内角补强档 1/2/3。
+# L、T 的两臂孔数均计入公共孔。X 的四臂孔数不含中心孔。交点先放原点，再按包围框居中。
+def plateHole(P,t,d,w) = cyl(bounded(d,0.1,min(P,w)-0.1)/2,t+2,segs=80)
+def straightPlate(n,P,t,d=5.5,w=P) = box((countHoles(n,1)-1)*P+w,w,t,z0=0)
+    | cut(plateHole(P,t,d,w),at=[((i-(n-1)/2)*P,0,t/2) for i in range(n)])
+def brace(span,P,style) = min(span-0.1,lookup(style,[(1,0.1),(2,P),(3,span-0.1)]))
+def lPlate(nx,ny,P,t,d=5.5,w=P,style=1) = elbowPlate(countHoles(nx,2)-1,countHoles(ny,2)-1,P,t,d,w/2,style)
+def elbowPlate(m,n,P,t,d,r,s) = extrude2d([(-r,-n*P-r),(r,-n*P-r),(r,-r-brace(n*P,P,s)),
+    (r+brace(m*P,P,s),-r),(m*P+r,-r),(m*P+r,r),(-r,r)],0,t)
+    | cut(plateHole(P,t,d,2*r),at=[(i*P,0,t/2) for i in range(m+1)]+[(0,-i*P,t/2) for i in range(1,n+1)])
+    | move(-m*P/2,n*P/2,0)
+def tPlate(nx,ny,P,t,d=5.5,w=P,style=1) = teePlate(countHoles((nx-1)/2,1),countHoles(ny,2)-1,P,t,d,w/2,style)
+def teePlate(m,n,P,t,d,r,s) = extrude2d([(-m*P-r,-r),(-r-brace(m*P,P,s),-r),(-r,-r-brace(n*P,P,s)),
+    (-r,-n*P-r),(r,-n*P-r),(r,-r-brace(n*P,P,s)),(r+brace(m*P,P,s),-r),(m*P+r,-r),(m*P+r,r),(-m*P-r,r)],0,t)
+    | cut(plateHole(P,t,d,2*r),at=[(i*P,0,t/2) for i in range(-m,m+1)]+[(0,-i*P,t/2) for i in range(1,n+1)])
+    | move(0,n*P/2,0)
+def xPlate(left,right,up,down,P,t,d=5.5,w=P,style=1) = crossBody(countHoles(left,1),countHoles(right,1),countHoles(up,1),countHoles(down,1),P,t,d,w/2,style)
+def crossBody(l,b,u,v,P,t,d,r,s) = extrude2d([
+    (-r,r+brace(u*P,P,s)),(-r-brace(l*P,P,s),r),(-l*P-r,r),(-l*P-r,-r),(-r-brace(l*P,P,s),-r),(-r,-r-brace(v*P,P,s)),
+    (-r,-v*P-r),(r,-v*P-r),(r,-r-brace(v*P,P,s)),(r+brace(b*P,P,s),-r),(b*P+r,-r),(b*P+r,r),
+    (r+brace(b*P,P,s),r),(r,r+brace(u*P,P,s)),(r,u*P+r),(-r,u*P+r)],0,t)
+    | cut(plateHole(P,t,d,2*r),at=[(i*P,0,t/2) for i in range(-l,b+1)]+[(0,i*P,t/2) for i in range(1,u+1)]+[(0,-i*P,t/2) for i in range(1,v+1)])
+    | move((l-b)*P/2,(v-u)*P/2,0)
+
+# XY 轮廓与孔心，t 板厚，d 孔径
+edgeChamferL = [
+    (-30,10), (10,-30), (30,-30), (30,30), (-30,30)
+]
+centersChamferL = [
+    (-20,20), (0,20), (20,20), (20,0), (20,-20)
+]
+
+# 两面孔口 C0.5
+def boreChamferL(t,d) = revolve([(0,-1),(d/2+0.5,-1),(d/2+0.5,0),(d/2,0.5),(d/2,t-0.5),(d/2+0.5,t),(d/2+0.5,t+1),(0,t+1)],segs=80)
+# 上表面外棱倒角 C0.5
+topChamferL = [(-29.5,10.207107),(10.207107,-29.5),(29.5,-29.5),(29.5,29.5),(-29.5,29.5)]
+def chamferL5(t,d) = loft([(0,edgeChamferL),(t-0.5,edgeChamferL),(t,topChamferL)])
+    | cut(boreChamferL(t,d),at=[(x,y,0) for (x,y) in centersChamferL])
+
+# XY 轮廓与孔心，t 板厚，d 孔径
+edgeChamferT = [
+    (-27.5,10), (-10,-30), (10,-30), (27.5,10), (27.5,30),
+    (-27.5,30)
+]
+centersChamferT = [
+    (-20,20), (0,20), (20,20), (0,0), (0,-20)
+]
+
+# 两面孔口 C0.5
+def boreChamferT(t,d) = revolve([(0,-1),(d/2+0.5,-1),(d/2+0.5,0),(d/2,0.5),(d/2,t-0.5),(d/2+0.5,t),(d/2+0.5,t+1),(0,t+1)],segs=80)
+def chamferT5(t,d) = extrude2d(edgeChamferT,0,t)
+    | cut(boreChamferT(t,d),at=[(x,y,0) for (x,y) in centersChamferT])
+
+# 无孔橡胶底盘。外径 D，总高 H。
+def footBase(D,H) = revolve([(0,0),(0.47*D,0),(0.494*D,0.035*H),(0.5*D,0.085*H),(0.5*D,0.27*H),(0.493*D,0.31*H),(0.493*D,0.34*H),(0.485*D,0.39*H),(0.26*D,0.95*H),(0.235*D,0.99*H),(0.215*D,H),(0,H)],segs=112)
+
+# 地脚 D 为底盘直径，d 为公称直径，L 为下六角座以上的螺纹长。装配用光孔锁母。
+def footHex(h,s) = cyl(s/sqrt(3),h,segs=6,at=(0,0,h/2))
+    | intersect(revolve([(0,0),(s/2-0.23,0),(s/2+1.15,0.72),(s/2+1.15,h-0.72),(s/2-0.23,h),(0,h)],segs=72))
+def footStem(d,L,p,s) = cyl(1.25*d,0.8,at=(0,0,0.4)) | bevel(all,0.16,segs=3)
+    | add(footHex(5.2,s) | move(0,0,0.8))
+    | add(thread(d/2-0.608*p,d/2,p,L//p+2) | move(0,0,5.75)
+        | intersect(revolve([(0,5),(d/2+0.1,5),(d/2+0.1,L+5.1),(d/2-0.8,L+6),(0,L+6)],segs=72)))
+def footLock(d,h,s) = footHex(h,s) | cut(cyl(d/2+0.03,h+2,segs=72,at=(0,0,h/2)))
+def foot(D,d,L,H=27,offset=11) = [footBase(D,H),footStem(bounded(d,6,12),bounded(L,offset,250),metricPitch(d),hexSize(d)) | move(0,0,H),
+    footLock(d,6.5,hexSize(d)) | move(0,0,H+6+L-bounded(offset,6.5,L))] | move(0,0,0)
+
+# D 轮径，W 轮宽，H 从轮底到安装面的高度。叉臂侧视轮廓绕轮轴收圆。
+def forkCaster(D,H) = [(D*(-0.76+0.295*cos(i*pi/48)),D*(0.5+0.295*sin(i*pi/48))) for i in range(50,91)] + [(0.025*D,0.36*D),(0.025*D,0.654*D),(-0.09*D,0.73*D),(-0.09*D,H-0.41*D),(-0.17*D,H-0.23*D),(-0.28*D,H-0.195*D),(-0.79*D,H-0.372*D),(-0.874*D,H-0.43*D),(-0.925*D,H-0.49*D)]
+def cheeksCaster(D,W,H) = extrude2d(forkCaster(D,H),W/2+0.021*D,W/2+0.186*D)
+    | bevel(all,0.026*D,segs=3) | rot(90,0,0) | mirror(y)
+# 上壳、跨轮拱顶、叉臂及调平脚导套
+def makeCaster(D,W,H) = revolve([(0,H-0.554*D),(0.547*D,H-0.554*D),(0.572*D,H-0.53*D),(0.572*D,H-0.35*D),(0.558*D,H-0.294*D),(0.492*D,H-0.164*D),(0.464*D,H-0.13*D),(0.411*D,H-0.1*D),(0,H-0.1*D)],segs=96)
+    | add(extrude2d([(-0.91*D,H-0.553*D),(-0.19*D,H-0.553*D),(-0.19*D,H-0.18*D),(-0.84*D,H-0.4*D),(-0.91*D,H-0.46*D)],-W/2-0.121*D,W/2+0.121*D) | bevel(all,0.039*D,segs=4) | rot(90,0,0))
+    | add(cheeksCaster(D,W,H))
+    | add(revolve([(0.38*D,0.265*D),(0.472*D,0.265*D),(0.506*D,0.28*D),(0.517*D,0.311*D),(0.517*D,0.622*D),(0.504*D,0.668*D),(0.465*D,0.697*D),(0.38*D,0.697*D),(0.38*D,0.265*D)],segs=96) | move(0.265*D,0,0))
+    | add(box(0.35*D,0.166*D,H-0.78*D,at=(0.225*D,0.403*D,(H+0.19*D)/2)) | bevel(all,0.068*D,segs=4))
+    | cut(cyl(0.38*D,D,segs=96,at=(0.265*D,0,0.54*D)))
+    | cut(cyl(0.089*D,H-0.15*D,segs=48,at=(0.265*D,0,(H-0.15*D)/2)))
+    | cut(cyl(0.061*D,2*D,segs=48,axis=y,at=(-0.76*D,0,0.5*D)))
+# 轮面中槽、轮毂凹台、带十字槽的贯穿轴
+def tireCaster(D,W) = revolve([(0.062*D,-W/2),(0.16*D,-W/2),(0.19*D,-0.41*W),(0.34*D,-0.41*W),(0.385*D,-W/2),(0.457*D,-W/2),(0.485*D,-0.464*W),(0.5*D,-0.386*W),(0.5*D,-0.028*W),(0.492*D,0),(0.5*D,0.028*W),(0.5*D,0.386*W),(0.485*D,0.464*W),(0.457*D,W/2),(0.385*D,W/2),(0.34*D,0.41*W),(0.19*D,0.41*W),(0.16*D,W/2),(0.062*D,W/2),(0.062*D,-W/2)],segs=96)
+    | rot(90,0,0) | move(-0.76*D,0,0.5*D)
+def axleCaster(D,W) = cyl(0.06*D,W+0.41*D,segs=48,axis=y)
+    | add(cyl(0.083*D,0.046*D,segs=48,axis=y,at=(0,W/2+0.209*D,0)) | bevel(all,D*0.016,segs=4) | mirror(y))
+    | cut(box(0.098*D,0.04*D,0.021*D),at=[(0,W/2+0.231*D,0),(0,-W/2-0.231*D,0)])
+    | cut(box(0.021*D,0.04*D,0.098*D),at=[(0,W/2+0.231*D,0),(0,-W/2-0.231*D,0)])
+    | move(-0.76*D,0,0.5*D)
+# 红色八瓣调节轮。支脚与丝杆同步移动，丝杆穿过调节轮。
+def lobeCaster(i) = 0.337+0.027*cos(i*pi/8)
+def dialCaster(D) = extrude2d([(D*lobeCaster(i)*cos(i*pi/64),D*lobeCaster(i)*sin(i*pi/64)) for i in range(128)],0.842*D,0.982*D)
+    | bevel(all,0.009*D,segs=3)
+    | add(cyl(0.149*D,0.20*D,segs=48,at=(0,0,0.922*D)))
+    | cut(cyl(0.089*D,D,segs=48,at=(0,0,0.94*D)))
+    | move(0.265*D,0,0)
+def padCaster(D,lift) = revolve([(0,0),(0.332*D,0),(0.351*D,0.013*D),(0.36*D,0.04*D),(0.36*D,0.44*D),(0.357*D,0.48*D),(0.345*D,0.506*D),(0.31*D,0.518*D),(0,0.518*D)],segs=80)
+    | move(0.265*D,0,-lift)
+def shaftCaster(D,lift) = cyl(0.312*D,0.089*D,segs=72,at=(0,0,0.5625*D)) | bevel(all,0.02*D,segs=4)
+    | add(cone(0.205*D,0.165*D,0.078*D,segs=48,at=(0,0,0.638*D)))
+    | add(thread(0.067*D,0.085*D,0.036*D,19) | move(0,0,0.658*D))
+    | move(0.265*D,0,-lift)
+
+# 方板边长 A，孔距 B，孔径 d。板中心为回转轴，安装面 Z=H。
+def plateCaster(D,H,A,B,d) = box(A,A,D*0.064,at=(0,0,H-0.032*D)) | bevel(vertical,0.08*A,segs=6)
+    | cut(cyl(d/2,D,segs=48),at=[(-B/2,-B/2,H),(-B/2,B/2,H),(B/2,-B/2,H),(B/2,B/2,H)])
+    | cut(cyl(0.42*D,D,segs=96,at=(0,0,H)))
+    | add(revolve([(0,H-0.1*D),(0.443*D,H-0.1*D),(0.443*D,H-0.038*D),(0.42*D,H),(0.397*D,H-0.005*D),(0.358*D,H-0.048*D),(0.335*D,H-0.051*D),(0.302*D,H-0.021*D),(0.267*D,H-0.012*D),(0.236*D,H-0.013*D),(0.202*D,H-0.035*D),(0.155*D,H-0.057*D),(0.133*D,H-0.057*D),(0.12*D,H-0.014*D),(0,H-0.014*D)],segs=96))
+    | cut(cyl(0.075*D,0.13*D,segs=6,at=(0,0,H)))
+# 丝杆型上座
+def swivelCaster(D,H) = cyl(0.468*D,0.10*D,segs=8,at=(0,0,H-0.05*D))
+    | intersect(revolve([(0,H-0.11*D),(0.399*D,H-0.11*D),(0.48*D,H-0.071*D),(0.48*D,H-0.029*D),(0.421*D,H),(0,H)],segs=80))
+def lockCaster(H,s,n) = cyl(s/sqrt(3),n,segs=6,at=(0,0,H+n/2))
+    | intersect(revolve([(0,H),(s*0.48,H),(s*0.59,H+n*0.17),(s*0.59,H+n*0.83),(s*0.48,H+n),(0,H+n)],segs=72))
+def studCaster(H,d,L,p,n) = thread(d/2-0.61*p,d/2,p,L//p+3) | move(0,0,-0.41*p)
+    | intersect(revolve([(0,0),(d/2+0.2,0),(d/2+0.2,L-p*0.8),(d/2-p*0.6,L),(0,L)],segs=72))
+    | move(0,0,H+n)
+
+# 平板与丝杆式共用轮组。lift 从轮底向下量，安装面高度保持不变。
+def gdDiameter(a) = lookup(a,[(40,40),(60,50),(80,63)])
+def gdWidth(a) = lookup(a,[(40,20),(60,25),(80,30)])
+def gdHeight(a) = lookup(a,[(40,71),(60,82),(80,102)])
+def gdLift(a,lift) = bounded(lift,0,lookup(a,[(40,10),(60,10),(80,15)]))
+def runningGear(D,W,H,lift) = [makeCaster(D,W,H),tireCaster(D,W),axleCaster(D,W),padCaster(D,lift),shaftCaster(D,lift),dialCaster(D)]
+def casterF(a,lift=0,A=lookup(a,[(40,55),(60,73),(80,92)]),B=lookup(a,[(40,42),(60,58),(80,70)]),
+    d=lookup(a,[(40,6.5),(60,8.5),(80,10.5)]),D=gdDiameter(a),W=gdWidth(a),H=gdHeight(a)) = (runningGear(D,W,H,gdLift(a,lift)) + [plateCaster(D,H,A,B,d)]) | move(0,0,0)
+def casterS(a,lift=0,d=lookup(a,[(40,8),(60,12),(80,12)]),L=lookup(a,[(40,10),(60,15),(80,15)]),
+    n=lookup(a,[(40,5),(60,7),(80,7)]),D=gdDiameter(a),W=gdWidth(a),H=gdHeight(a)) = (runningGear(D,W,H,gdLift(a,lift)) +
+    [swivelCaster(D,H),lockCaster(H,hexSize(d),n),studCaster(H,d,L,metricPitch(d),n)]) | move(0,0,0)
+
+# 放置示例
+Bolt = capM8(40,28) | move(-50,0,15)
+Plate = tPlate(5,3,20,4) | move(50,0,0)
+Nut = springNut(30,6) | move(-25,0,0)
+Wheel = casterF(60,5) | move(0,105,0)

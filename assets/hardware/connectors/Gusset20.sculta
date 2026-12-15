@@ -1,0 +1,26 @@
+# 加强角码 · 20 × 20 · mm · 两安装面交线中点为原点，双臂沿 +X、+Y。
+# FreeCAD-library · @hasecilu · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/
+# https://github.com/FreeCAD/FreeCAD-library/blob/abe9eaf5243196137c68b25dda740b30dae6a423/Mechanical%20Parts/Mountings/Corner/Corner_bracket.FCStd
+# Sculta 重建。保留两侧加强肋、长圆孔和四个定位凸台。
+units("mm")
+
+# 支撑肋截面、内腔和腰形槽。width 是沿 Z 的总宽，diameter 是槽宽。
+rimGusset20 = [
+    (0,0), (20,0), (20,3.1), (19.9,3.1), (3.1,19.9),
+    (3.1,20), (0,20)
+]
+# 用两端的圆柱和中间的矩形构造长圆孔，a、b 是两端圆心。
+def ovalGusset20(a,b,r,zMin,zMax) = box(b-a,2*r,zMax-zMin,at=((a+b)/2,0,(zMin+zMax)/2))
+    | add(cyl(r,zMax-zMin,segs=80),at=[(a,0,(zMin+zMax)/2),(b,0,(zMin+zMax)/2)])
+def slotGusset20(a,b,r) = ovalGusset20(a,b,r,-1,4)
+def lugGusset20() = ovalGusset20(-1.25,1.25,1.25,-1,0.2) | rot(0,0,90)
+
+def makeGusset20(width,diameter) = extrude2d(rimGusset20,-width/2,width/2)
+    | cut(box(20,20,width-4.2,at=(13.0,13.0,0)))
+    | cut(slotGusset20(8.5,13.5,diameter/2) | rot(90,0,0) | move(0,3,0))
+    | cut(slotGusset20(8.5,13.5,diameter/2) | rot(90,0,90))
+    | add(lugGusset20() | rot(-90,0,0),at=[(2.75,0,0),(18.25,0,0)])
+    | add(lugGusset20() | rot(90,0,90),at=[(0,2.75,0),(0,18.25,0)])
+
+# 放置示例
+Gusset20 = makeGusset20(17,6) | mat("satin",color=(0.64,0.71,0.76),metallic=0.53,roughness=0.38)

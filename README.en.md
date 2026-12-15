@@ -24,7 +24,7 @@ Both racks use 20 × 20 mm extrusions, the same frame dimensions and the same pa
 
 [![The right-hand rack adds two X braces to the same 2020 frame. The illustration magnifies lateral movement 100 times.](docs/demo/rack-support-en.gif)](https://github.com/ooneko/Alumi/releases/download/v0.2.0/alumi-2020-vs-x-en.mp4)
 
-[Watch the 21-second comparison](https://github.com/ooneko/Alumi/releases/download/v0.2.0/alumi-2020-vs-x-en.mp4) · [View at true scale](https://github.com/ooneko/Alumi/releases/download/v0.2.0/rack-support-en.html) · [See the calculation data](examples/storage_rack/comparison.json)
+[Watch the 21-second comparison](https://github.com/ooneko/Alumi/releases/download/v0.2.0/alumi-2020-vs-x-en.mp4) · [View at true scale](https://github.com/ooneko/Alumi/releases/download/v0.2.0/rack-support-en.html) · [See the calculation data](examples/furniture/storage_rack/comparison.json)
 
 This static model uses the original overlapping shelves, 18 boxes at 8 kg each and a push 2390 mm above the floor. The video interpolates 41 load steps. Less motion does not establish a higher load rating. The new flush shelves and supports need a separate check.
 
@@ -68,7 +68,7 @@ Both desks measure **1200 × 600 × 750 mm**. Each uses eight pieces of European
 | [All brackets](https://github.com/ooneko/Alumi/releases/download/v0.2.1/desk-angle.zip) | Two angles under the rails meet adjacent post faces. The extrusions need only square cuts. | Eight L brackets attach the top. |
 | [Drilled and tapped](https://github.com/ooneko/Alumi/releases/download/v0.2.1/desk-tap.zip) | An M6 × 10 button head screw holds a spring clip on the side rail end. A perpendicular M6 × 30 socket head screw passes through the post into the cross rail. | Screws pass up through the rails. No brackets. |
 
-[Open the desk comparison](https://github.com/ooneko/Alumi/releases/download/v0.2.1/desk-en.html) · [Check the assembly sequence](examples/desk/README.md#two-ways-to-build-the-same-desk)
+[Open the desk comparison](https://github.com/ooneko/Alumi/releases/download/v0.2.1/desk-en.html) · [Check the assembly sequence](examples/furniture/desk/README.md#two-ways-to-build-the-same-desk)
 
 Use a 4 mm hex key through the post to tighten the button head screw inside the slot. Withdraw the key before installing the perpendicular screw. Reversing the order blocks the tool path.
 
@@ -78,20 +78,34 @@ Specify stock that accepts an M6 thread. The 10 mm screw head overlaps the 8.2 m
 
 ## Quickstart
 
-Use Python 3.10 or later with the [Sculta CLI](https://github.com/wrong-nebula/sculta) or Node.js 18 or later with npx. Install Chrome for automatic PDF export.
+The [Sculta profile library](assets/profiles/README.md) includes seven standalone profiles with adjustable lengths (2020, 2040, 3030, 3060, 3090, 4040 and 4080).
+
+The [Sculta hardware library](assets/hardware/README.md) includes 49 brackets and connectors, 26 T-slot nuts, 4 screws and bolts, 7 leveling casters and feet, 8 hinges and a boring jig kit. Use the [parametric families](assets/hardware/families.sculta) to change sizes or explore [full-overlay, half-overlay and inset doors](examples/furniture/hinges/README.md).
+
+Each [Sculta example](examples/) runs independently. Use the [Sculta CLI](https://github.com/wrong-nebula/sculta) or Node.js 18+ with npx. Keep `--scene` to include every named part.
 
 ```sh
 git clone https://github.com/ooneko/Alumi.git
 cd Alumi
-python3 examples/storage_rack/build.py -o build/storage-rack
+npx --yes sculta-3d@0.4.7 eval --strict --scene --out model.step --out model.glb examples/furniture/storage_rack/rack.sculta
 ```
 
-Open `build/storage-rack/rack-en.html` to inspect the rack and the clip installation. The same directory holds the three ZIP packages, STEP, GLB and Sculta files. See the [rack example](examples/storage_rack/README.md#nine-tier-storage-rack).
+Replace the last path with [the bracket desk](examples/furniture/desk/angle.sculta), [the tapped desk](examples/furniture/desk/tap.sculta) or [the workbench](examples/basics/bench/model.sculta). With a local CLI, replace `npx --yes sculta-3d@0.4.7` with `sculta`.
+
+### Build the rack viewer and shop packages
+
+The optional packaging scripts require Python 3.10+. Install Chrome for automatic PDF export. The shop drawings use the published dimensions. Check them separately after changing geometry.
+
+```sh
+python3 scripts/build_example.py storage-rack
+```
+
+Open `build/storage-rack/rack-en.html` to inspect the rack and the clip installation. The same directory holds the three ZIP packages, STEP, GLB and Sculta files. See the [rack example](examples/furniture/storage_rack/README.md#nine-tier-storage-rack).
 
 ### Build both desk versions
 
 ```sh
-python3 examples/desk/build.py -o build/desk
+python3 scripts/build_example.py desk
 ```
 
 Open `build/desk/desk-en.html` to compare both joints. Order only the files for the selected version.
@@ -103,7 +117,7 @@ The nine-tier rack is a fixed-size example. The general editor below handles fou
 ### Option 1. Edit the workbench in a browser
 
 ```sh
-python3 scripts/frame.py serve examples/bench.json -o build/bench --open
+python3 scripts/frame.py serve configs/bench.json -o build/bench --open
 ```
 
 Change the width, then regenerate. Check the new beam length and panel hole positions before downloading the drawings. The server listens on the local machine. Press Ctrl+C to stop it. To resume, use `build/bench/design.json` as the input.
@@ -111,7 +125,7 @@ Change the width, then regenerate. Check the new beam length and panel hole posi
 ### Option 2. Generate the files without starting a server
 
 ```sh
-python3 scripts/frame.py build examples/bench.json -o build/bench
+python3 scripts/frame.py build configs/bench.json -o build/bench
 ```
 
 Open `build/bench/index.html` to inspect the assembly offline. [Sculta](https://github.com/wrong-nebula/sculta) builds and checks the solids. The 3D model simplifies the threads. See the drawings for pitch and depth. The output folder contains `model.step`, `model.glb` and the editable `design.json`.
@@ -142,10 +156,12 @@ Choose a 20, 30 or 40 mm square section from [FreeCAD-library](https://github.co
 
 | Example | Section | Bare frame in mm | Finished assembly in mm | Pieces including hardware |
 |---|---|---:|---:|---:|
-| [Workbench](examples/bench.json) | 30 × 30 | 900 × 520 × 720 | 920 × 531.5 × 745.5 | 134 |
-| [Display shelf](examples/shelf.json) | 20 × 20 | 540 × 320 × 630 | 547 × 320 × 641 | 216 |
-| [Equipment rack](examples/rack.json) | 40 × 40 | 1100 × 660 × 800 | 1117.5 × 680 × 800 | 103 |
-| [Instrument enclosure](examples/enclosure.json) | 30 × 30 | 737 × 408.5 × 547.5 | 760 × 420 × 560 | 260 |
+| [Workbench](examples/basics/bench/model.sculta) · [JSON](configs/bench.json) | 30 × 30 | 900 × 520 × 720 | 920 × 531.5 × 745.5 | 134 |
+| [Display shelf](examples/basics/shelf/model.sculta) · [JSON](configs/shelf.json) | 20 × 20 | 540 × 320 × 630 | 547 × 320 × 641 | 216 |
+| [Equipment rack](examples/basics/rack/model.sculta) · [JSON](configs/rack.json) | 40 × 40 | 1100 × 660 × 800 | 1117.5 × 680 × 800 | 103 |
+| [Instrument enclosure](examples/basics/enclosure/model.sculta) · [JSON](configs/enclosure.json) | 30 × 30 | 737 × 408.5 × 547.5 | 760 × 420 × 560 | 260 |
+
+Use `.sculta` for standalone geometry. The editor and analysis tools read the separate JSON configuration. Editing one file does not update the other. The sway demo uses the workbench geometry.
 
 Dimensions are width × depth × height. The enclosure example sets `frame.reference` to `overall` so the finished assembly fits the specified space.
 
@@ -178,7 +194,7 @@ The rack viewer and installation video are available in English and Simplified C
 ### Which section meets the deflection target?
 
 ```sh
-python3 scripts/frame.py compare examples/bench.json
+python3 scripts/frame.py compare configs/bench.json
 ```
 
 The workbench carries a 40 kg distributed load. The two main beams share it equally. The comparison keeps the bare frame dimensions fixed, so a wider post shortens the clear span. The target is the span divided by 300.
@@ -195,7 +211,7 @@ The 30 mm section is the lightest of these three that meets the example's deflec
 
 ```sh
 python3 tools/compare-sway.py
-python3 scripts/frame.py build examples/demo-sway.json -o build/sway
+python3 scripts/frame.py build configs/demo-sway.json -o build/sway
 ```
 
 Both frames measure 900 × 520 × 720 mm. The model assumes a joint stiffness of 500 N·m/rad and a damping ratio of 3% for both. Changing the section changes the mass that moves with the frame. Alumi calculates lateral stiffness with a spatial frame model and uses a damped oscillator for each axis. The orange line in the replay is a preference, never a safety limit.
@@ -208,7 +224,7 @@ These calculations cannot establish a load rating. Sliding feet, casters and loo
 
 ## Contributing
 
-Run the tests from the repository root.
+Run the tests from the repository root. Optional checks use a local `sculta` executable or `SCULTA_BIN` for solid comparisons and Shapely for clip insertion.
 
 ```sh
 python3 -B -m unittest discover -s tests
@@ -218,4 +234,4 @@ When [reporting a problem](https://github.com/ooneko/Alumi/issues), include a mi
 
 ## License
 
-Alumi's original code uses the [MIT License](LICENSE). The derived section data follows [CC BY 3.0](assets/LICENSE-Assets). See the [authors, sources and changes](references/profiles.md). The viewer bundles [Three.js under MIT](assets/viewer/LICENSE-three.txt). Alumi calls Sculta as a separate GPL-3.0-or-later program.
+Alumi's original code uses the [MIT License](LICENSE). The section data and [hardware models](assets/hardware/README.md) derived from FreeCAD-library follow [CC BY 3.0](assets/LICENSE-Assets). See the [authors, sources and changes](references/profiles.md). The viewer bundles [Three.js under MIT](assets/viewer/LICENSE-three.txt). Alumi calls Sculta as a separate GPL-3.0-or-later program.

@@ -26,13 +26,15 @@
 
 ## 重建及校验
 
-常规设计直接读取 `assets/profiles/E*.json`，无需联网、FreeCAD 或第三方 Python 包。每个文件的 `source` 字段保存原件链接、SHA-256、作者和简化记录。在技能根目录执行以下命令可联网重建并逐字节核对输出，无需下载整个库。
+通用编辑器从 `assets/profiles/` 下的 `2020.sculta`、`3030.sculta`、`4040.sculta` 读取截面。各文件的 `outline型号` 和 `holes型号` 是装配、DXF 和力学计算共用的点列。编辑时保留多行常量格式，外层右方括号顶格书写。运行时从点列计算面积、惯性矩和理论米重，再应用用户提供的材料参数。
+
+[方形型材元数据](../assets/profile_metadata.json) 按 E2020、E3030、E4040 保存尺寸、截面参考值和来源。各项的 `source` 字段记录原件链接、SHA-256、作者和简化方式。常规使用无需联网。以下命令从固定版本的 STL 重建并比对三款方形型材的轮廓与计算值，保留 Sculta 函数、材质和示例长度。
 
 ```sh
 python3 scripts/import_profiles.py --check
 ```
 
-本机已有该版本的仓库或三个原名 STL 时，使用本地源。省略 `--check` 会重写三个截面文件，若需单独输出可指定 `--out`。
+本机已有该版本的仓库或三个原名 STL 时，可以使用本地源。省略 `--check` 会更新三款方形型材的点列和元数据，覆盖手工调整的轮廓。可用 `--out` 指定独立的资源目录，输出 `profiles/*.sculta` 和 `profile_metadata.json`。
 
 ```sh
 python3 scripts/import_profiles.py --from-dir /path/to/FreeCAD-library --check

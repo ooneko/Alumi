@@ -1,0 +1,16 @@
+# 弹珠螺母 · 2020 M5 · mm · 原点在安装孔平底侧，沿 X 入槽，弹珠向 +Z。
+# FreeCAD-library · @WladIMirG · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/
+# https://github.com/FreeCAD/FreeCAD-library/blob/abe9eaf5243196137c68b25dda740b30dae6a423/Mechanical%20Parts/Fasteners/Nuts/Metric/T-slot_2020_round_roll-in_nut_M5.FCStd
+# Sculta 重建。保留珠座与独立钢珠，安装孔按原直径建模。
+units("mm")
+
+# 圆背 R4，轴线沿 X。以安装孔为基准定位弹珠。
+backRoll20M5 = [(-4,0.5),(-3,0.5),(-3,0),(3,0),(3,0.5)] + [(4*cos(i*pi/80),0.5+4*sin(i*pi/80)) for i in range(80)]
+def makeRoll20M5(d) = extrude2d(backRoll20M5,-9.5,4) | rot(90,0,90)
+    | cut(cyl(d/2,7,segs=80,at=(0,0,2.25)))
+    | cut(cyl(1.62,5,segs=80,at=(-6.38,0,3.5)))
+def ballRoll20M5() = sphere(1.62,segs=80,rings=40,at=(-6.38,0,4))
+
+# 放置示例
+Roll20M5 = makeRoll20M5(4) | mat("satin",color=(0.64,0.71,0.76),metallic=0.53,roughness=0.38)
+BallRoll20M5 = ballRoll20M5() | mat("steel",color=(0.4,0.5,0.55),metallic=0.78,roughness=0.2)

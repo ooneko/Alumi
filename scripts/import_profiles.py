@@ -1,75 +1,67 @@
 #!/usr/bin/env python3
-"""从固定版本的 FreeCAD-library 二进制 STL 重建本地截面，仅需 Python 标准库。"""
+"""离线读取 Sculta 截面及配套参数，也可从固定版本的 FreeCAD-library STL 重建。"""
 
 import argparse
+import ast
 import hashlib
 import json
 import math
+import re
 import struct
 from collections import defaultdict
 from pathlib import Path
 from urllib.parse import quote
 from urllib.request import urlopen
 
-
-ROOT = Path(__file__).resolve().parents[1]
-COMMIT = "abe9eaf5243196137c68b25dda740b30dae6a423"
-REPO = "FreeCAD/FreeCAD-library"
-SOURCE = "Mechanical Parts/Profiles EN/"
-CATALOG = [
-    dict(
-        id="E2020",
-        size=20,
-        name="OpenBuilds V-Slot 20×20",
-        path="OpenBuilds/V-Slot-20x20-100mm.stl",
-        sha256="80cc00867d40189a38379b65ac98964e86bcf3147fc5c5cbba6ebccb06989bfb",
-        author="Charles Fox (@charles-fox)",
-        slot_mm=6.25,
-        bore_mm=4.2,
-        lip_mm=1.8,
-        slot_depth_mm=6.1,
-        holes=1,
-    ),
-    dict(
-        id="E3030",
-        size=30,
-        name="Misumi HFS 6 30×30",
-        path="Misumi_profiles/misumi_profile_hfs_serie6_w8_30x30.stl",
-        sha256="774456dd069c117d6669bb7048056b628211f5011909e0b6b935527f2bb4f0f8",
-        author="Felipe Machado (@felipe-m)",
-        slot_mm=8,
-        bore_mm=6.8,
-        lip_mm=2,
-        slot_depth_mm=9,
-        holes=5,
-    ),
-    dict(
-        id="E4040",
-        size=40,
-        name="Generic 40×40L I-Type",
-        path="Generic/Profile-40x40L-I-Type_Slot8.stl",
-        sha256="0fd3585bbcb4bd3f2ccc8adaadc02358a58c4cd7048d0b82cdcd6b565d6b033e",
-        author="mathis (@Int-Circuit)",
-        slot_mm=8,
-        bore_mm=6.8,
-        lip_mm=4.5,
-        slot_depth_mm=12.25,
-        holes=5,
-    ),
-]
+ASSETS = Path(__file__).resolve().parents[1] / "assets"
+METADATA = "profile_metadata.json"
 
 
-def read_source(item, local):
-    path = SOURCE + item["path"]
-    link = f"https://raw.githubusercontent.com/{REPO}/{COMMIT}/{quote(path)}"
+def metadata(assets=ASSETS):
+    return json.loads((assets / METADATA).read_text(encoding="utf8"))
+
+
+def contour_pattern(name):
+    # 外层右括号顶格书写，以便区分内孔的嵌套点列。
+    return re.compile(rf"^{re.escape(name)}\s*=\s*(\[.*?^\])", re.MULTILINE | re.DOTALL)
+
+
+def contour(source, name):
+    """仅读取独立声明的多行点列常量，不执行模型中的表达式。"""
+    match = contour_pattern(name).search(source.read_text(encoding="utf8"))
+    if not match:
+        raise ValueError(f"{source} 缺少轮廓常量 {name}")
+    try:
+        return ast.literal_eval(match[1])
+    except (SyntaxError, ValueError) as error:
+        raise ValueError(f"{source} 的 {name} 必须是点列常量") from error
+
+
+def load_profile(key, assets=ASSETS):
+    """方形型材的装配、图纸和力学计算使用同一组 Sculta 轮廓。"""
+    item = metadata(assets)[key]
+    code = key.removeprefix("E")
+    path = assets / "profiles" / f"{code}.sculta"
+    outer = contour(path, "outline" + code)
+    holes = contour(path, "holes" + code)
+    if len(holes) != item.pop("hole_count"):
+        raise ValueError(f"{key} 的内孔数与截面资料不一致")
+    # 直接编辑轮廓后，计算采用当前点列的截面特性，不沿用历史值。
+    item.update(properties([outer, *holes]))
+    return dict(item, id=key, outer=outer, holes=holes)
+
+
+def read_source(source, local):
+    path = source["path"]
+    link = f"https://raw.githubusercontent.com/{source['repo']}/{source['commit']}/{quote(path)}"
     if local is None:
         with urlopen(link, timeout=30) as response:
             data = response.read(1_000_000)
     else:
         file = local / path
         data = (file if file.is_file() else local / file.name).read_bytes()
-    if hashlib.sha256(data).hexdigest() != item["sha256"]:
-        raise ValueError(f"{item['id']} 的 STL 校验失败，请核对源库版本")
+    if hashlib.sha256(data).hexdigest() != source["sha256"]:
+        raise ValueError(f"{path} 校验失败，请核对源库版本")
     return data
 
 
@@ -154,7 +146,12 @@ def moments(ring):
 
 
 def properties(rings):
-    area, qx, qy, ix, iy, ixy = map(math.fsum, zip(*map(moments, rings)))
+    values = [moments(ring) for ring in rings]
+    if values[0][0] <= 0 or any(row[0] >= 0 for row in values[1:]):
+        raise ValueError("截面外轮廓应逆时针，内孔应顺时针")
+    area, qx, qy, ix, iy, ixy = map(math.fsum, zip(*values))
+    if area <= 0:
+        raise ValueError("扣除内孔后的截面积必须为正")
     x, y = qx / area, qy / area
     ix -= area * y * y
     iy -= area * x * x
@@ -174,7 +171,7 @@ def properties(rings):
 def convert(item, data):
     rings = sorted(cap_paths(data), key=lambda r: -abs(moments(r)[0]))
     rings[1:] = sorted(rings[1:], key=lambda r: min(math.hypot(*p) for p in r))
-    if len(rings) != item["holes"] + 1:
+    if len(rings) != item["hole_count"] + 1:
         raise ValueError("孔数与资料不符")
     for i, ring in enumerate(rings):
         if (moments(ring)[0] > 0) != (i == 0):
@@ -185,7 +182,7 @@ def convert(item, data):
         raise ValueError("中心孔径与资料不符")
     raw = properties(rings)
     # 40 系列外轮廓稠密，降低圆角面片数。保留所有内孔原折线。
-    tolerance = 0.01 if item["id"] == "E4040" else 0
+    tolerance = item["source"]["simplification_mm"]
     if tolerance:
         # 在直边两端保留锚点，以免简化改变槽口、受力面和边缘的精确坐标。
         ring = rings[0]
@@ -203,48 +200,58 @@ def convert(item, data):
     result = properties(rings)
     if any(abs(result[k] / raw[k] - 1) > 0.005 for k in ("area_mm2", "ix_mm4")):
         raise ValueError("简化引起截面特性变化超过 0.5%")
-    path = SOURCE + item["path"]
-    result.update(
-        {k: item[k] for k in ("id", "name", "size", "slot_mm", "lip_mm", "slot_depth_mm", "bore_mm")}
-    )
-    result.update(
-        outer=rings[0],
-        holes=rings[1:],
-        source={
-            "repo": REPO,
-            "path": path,
-            "commit": COMMIT,
-            "url": f"https://github.com/{REPO}/blob/{COMMIT}/{quote(path)}",
-            "sha256": item["sha256"],
-            "author": item["author"],
-            "license": "CC-BY-3.0",
-            "license_url": "https://creativecommons.org/licenses/by/3.0/",
-            "raw_area_mm2": raw["area_mm2"],
-            "raw_ix_mm4": raw["ix_mm4"],
-            "simplification_mm": tolerance,
-            "changes": "提取 STL 端面、统一环方向、坐标取 5 位小数并计算截面特性，E4040 简化外轮廓",
-        },
-    )
-    return result
+    item.update(result)
+    item["source"].update(raw_area_mm2=raw["area_mm2"], raw_ix_mm4=raw["ix_mm4"])
+    return rings
+
+
+def format_ring(ring):
+    def fmt(v):
+        return f"{v:.5f}".rstrip("0").rstrip(".")
+
+    pairs = [f"({fmt(x)},{fmt(y)})" for x, y in ring]
+    lines = [", ".join(pairs[i : i + 5]) for i in range(0, len(pairs), 5)]
+    return "[\n    " + ",\n    ".join(lines) + "\n]"
+
+
+def rebuild(code, rings):
+    """保留现有的 Sculta 函数、材质、说明和示例长度，只替换两组截面坐标。"""
+    template = (ASSETS / "profiles" / f"{code}.sculta").read_text(encoding="utf8")
+    holes = [format_ring(ring).replace("\n", "\n    ") for ring in rings[1:]]
+    voids = "[\n    " + ",\n    ".join(holes) + "\n]"
+    for prefix, value in (("outline", format_ring(rings[0])), ("holes", voids)):
+        name = prefix + code
+        template, count = contour_pattern(name).subn(f"{name} = {value}", template)
+        if count != 1:
+            raise ValueError(f"需要唯一的轮廓常量 {name}")
+    return template
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--from-dir", type=Path, help="本地 FreeCAD-library 仓库或三个 STL 所在目录")
-    parser.add_argument("--out", type=Path, default=ROOT / "assets" / "profiles")
+    parser.add_argument(
+        "--from-dir", type=Path, help="本地 FreeCAD-library 仓库或三个 STL 所在目录"
+    )
+    parser.add_argument("--out", type=Path, default=ASSETS, help="输出资源目录，默认 assets")
     parser.add_argument("--check", action="store_true", help="重建并比对，不修改现有文件")
     opts = parser.parse_args()
-    records = [convert(i, read_source(i, opts.from_dir)) for i in CATALOG]
-    for record in records:
-        dst = opts.out / (record["id"] + ".json")
-        content = json.dumps(record, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n"
+    catalog = metadata()
+    outputs = {}
+    for key, item in catalog.items():
+        code = key.removeprefix("E")
+        rings = convert(item, read_source(item["source"], opts.from_dir))
+        outputs[opts.out / "profiles" / f"{code}.sculta"] = rebuild(code, rings)
+        print(f"{key}  A = {item['area_mm2']:.3f} mm²  Imin = {item['ix_mm4']:.3f} mm⁴")
+    outputs[opts.out / METADATA] = (
+        json.dumps(catalog, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+    )
+    for dst, content in outputs.items():
         if opts.check:
-            if dst.read_text(encoding="utf-8") != content:
+            if not dst.is_file() or dst.read_text(encoding="utf8") != content:
                 raise SystemExit(f"截面与重建结果不一致：{dst}")
         else:
             dst.parent.mkdir(parents=True, exist_ok=True)
-            dst.write_text(content, encoding="utf-8")
-        print(f"{record['id']}  A = {record['area_mm2']:.3f} mm²  Imin = {record['ix_mm4']:.3f} mm⁴")
+            dst.write_text(content, encoding="utf8")
 
 
 if __name__ == "__main__":

@@ -24,7 +24,7 @@
 
 [![两座全 2020 储物架对比，右侧增加背部双 X 撑。侧移放大 100 倍](docs/demo/rack-support-zh.gif)](https://github.com/ooneko/Alumi/releases/download/v0.2.0/alumi-2020-vs-x-zh.mp4)
 
-[看 21 秒对比视频](https://github.com/ooneko/Alumi/releases/download/v0.2.0/alumi-2020-vs-x-zh.mp4) · [切换到实际变形比例](https://github.com/ooneko/Alumi/releases/download/v0.2.0/rack-support-zh.html) · [查看计算条件](examples/storage_rack/README.md#原搭接版左右侧移对比)
+[看 21 秒对比视频](https://github.com/ooneko/Alumi/releases/download/v0.2.0/alumi-2020-vs-x-zh.mp4) · [切换到实际变形比例](https://github.com/ooneko/Alumi/releases/download/v0.2.0/rack-support-zh.html) · [查看计算条件](examples/furniture/storage_rack/README.md#原搭接版左右侧移对比)
 
 原搭接层板架的静力算例按 18 箱、每箱 8 kg、施力高度 2390 mm 计算。视频用 41 个加载点展示静态变形。侧移减小不能推算出额定承重提高了多少。新版齐平层板与托件仍需另行核验。
 
@@ -68,7 +68,7 @@
 | [全角码版](https://github.com/ooneko/Alumi/releases/download/v0.2.1/desk-angle.zip) | 每角两只角码，分别将前后梁和侧梁接到立柱相邻面。型材只直切 | 8 只 L 型角码从板底固定 |
 | [全攻丝打孔版](https://github.com/ooneko/Alumi/releases/download/v0.2.1/desk-tap.zip) | 侧梁端装弹性扣件和 M6 × 10 圆头螺钉。另一向用 M6 × 30 杯头螺钉穿柱锁入前后梁 | 从前后梁底向上锁入桌板，不用角码 |
 
-[打开两种接法的三维对比](https://github.com/ooneko/Alumi/releases/download/v0.2.1/desk-zh.html) · [查看尺寸与安装顺序](examples/desk/README.md)
+[打开两种接法的三维对比](https://github.com/ooneko/Alumi/releases/download/v0.2.1/desk-zh.html) · [查看尺寸与安装顺序](examples/furniture/desk/README.md)
 
 注意立柱上两个孔的用途。先用 4 mm 内六角扳手穿过立柱的通孔，锁紧槽内圆头螺钉。抽出扳手后，再装垂直方向的杯头螺钉。先装杯头就会堵住扳手通道。
 
@@ -78,20 +78,34 @@
 
 ## 快速上手
 
-准备 Python 3.10 及以上版本，再安装 [Sculta](https://github.com/wrong-nebula/sculta) 或带 npx 的 Node.js 18 及以上版本。安装 Chrome 后可自动导出 PDF。
+[Sculta 型材零件库](assets/profiles/README.md) 提供 2020、2040、3030、3060、3090、4040、4080 七种截面。每种都有可改长度的独立模型。
+
+[Sculta 配件库](assets/hardware/README.md) 收录 95 款配件，包括 49 款角码与连接件、26 款槽内螺母、4 款螺钉与螺栓、7 款脚轮与地脚、8 款合页和铰链、1 套开孔器。可使用[参数化函数](assets/hardware/families.sculta)调整规格，或查看[全盖、半盖、无盖柜门装配](examples/furniture/hinges/README.md)。
+
+[示例目录](examples/) 中每个 `.sculta` 文件都能独立运行。安装 [Sculta](https://github.com/wrong-nebula/sculta) 或使用带 npx 的 Node.js 18+ 即可。保留 `--scene` 才能导出全部零件。
 
 ```sh
 git clone https://github.com/ooneko/Alumi.git
 cd Alumi
-python3 examples/storage_rack/build.py -o build/storage-rack
+npx --yes sculta-3d@0.4.7 eval --strict --scene --out model.step --out model.glb examples/furniture/storage_rack/rack.sculta
 ```
 
-打开 `build/storage-rack/rack-zh.html` 看整架和托件装拆。两套厂商包、组装包、STEP、GLB 和 Sculta 脚本保存在同一目录。详见[九层储物架案例](examples/storage_rack/README.md)。
+最后一个路径可换成[角码书桌](examples/furniture/desk/angle.sculta)、[攻丝书桌](examples/furniture/desk/tap.sculta)或[工作台](examples/basics/bench/model.sculta)。已安装命令行工具时，直接把 `npx --yes sculta-3d@0.4.7` 换成 `sculta`。
+
+### 生成储物架交互预览和加工包
+
+打包需要 Python 3.10+，安装 Chrome 后可自动导出 PDF。配套加工图按案例原尺寸编制，修改几何后需单独复核。
+
+```sh
+python3 scripts/build_example.py storage-rack
+```
+
+打开 `build/storage-rack/rack-zh.html` 看整架和托件装拆。两套厂商包、组装包、STEP、GLB 和 Sculta 脚本保存在同一目录。详见[九层储物架案例](examples/furniture/storage_rack/README.md)。
 
 ### 重建两版书桌
 
 ```sh
-python3 examples/desk/build.py -o build/desk
+python3 scripts/build_example.py desk
 ```
 
 打开 `build/desk/desk-zh.html` 比较两套节点。下单时只取选定版本的加工包。
@@ -103,7 +117,7 @@ python3 examples/desk/build.py -o build/desk
 ### 方式一，在浏览器里编辑工作台
 
 ```sh
-python3 scripts/frame.py serve examples/bench.json -o build/bench --open
+python3 scripts/frame.py serve configs/bench.json -o build/bench --open
 ```
 
 试着修改宽度，点击“重新生成”，再核对横梁长度和板件孔位。服务只监听本机地址。按 Ctrl+C 停止，下次将输入文件换成 `build/bench/design.json` 即可继续编辑。macOS 也可双击 `启动设计.command`。
@@ -111,7 +125,7 @@ python3 scripts/frame.py serve examples/bench.json -o build/bench --open
 ### 方式二，直接生成文件
 
 ```sh
-python3 scripts/frame.py build examples/bench.json -o build/bench
+python3 scripts/frame.py build configs/bench.json -o build/bench
 ```
 
 打开 `build/bench/index.html` 即可离线检查装配。同一目录还包含 `model.step`、`model.glb` 和可编辑的 `design.json`。[Sculta](https://github.com/wrong-nebula/sculta) 生成并检查实体，模型中的螺纹按加工图标注简化。
@@ -142,10 +156,12 @@ fi
 
 | 示例 | 型材截面 | 骨架尺寸 mm | 含板材与五金的外廓 mm | 总件数，含五金 |
 |---|---|---:|---:|---:|
-| [装配工作台](examples/bench.json) | 30 × 30 | 900 × 520 × 720 | 920 × 531.5 × 745.5 | 134 |
-| [展示架](examples/shelf.json) | 20 × 20 | 540 × 320 × 630 | 547 × 320 × 641 | 216 |
-| [设备框架](examples/rack.json) | 40 × 40 | 1100 × 660 × 800 | 1117.5 × 680 × 800 | 103 |
-| [仪器罩](examples/enclosure.json) | 30 × 30 | 737 × 408.5 × 547.5 | 760 × 420 × 560 | 260 |
+| [装配工作台](examples/basics/bench/model.sculta) · [JSON](configs/bench.json) | 30 × 30 | 900 × 520 × 720 | 920 × 531.5 × 745.5 | 134 |
+| [展示架](examples/basics/shelf/model.sculta) · [JSON](configs/shelf.json) | 20 × 20 | 540 × 320 × 630 | 547 × 320 × 641 | 216 |
+| [设备框架](examples/basics/rack/model.sculta) · [JSON](configs/rack.json) | 40 × 40 | 1100 × 660 × 800 | 1117.5 × 680 × 800 | 103 |
+| [仪器罩](examples/basics/enclosure/model.sculta) · [JSON](configs/enclosure.json) | 30 × 30 | 737 × 408.5 × 547.5 | 760 × 420 × 560 | 260 |
+
+直接建模用 `.sculta`。参数编辑器、加工清单和力学分析读取独立的 JSON 配置，两份文件的修改不会自动同步。摇晃演示沿用工作台几何。
 
 尺寸按宽、深、高排列。仪器罩示例把 `frame.reference` 设为 `overall`，程序会先扣除板厚和外露五金占用的空间。
 
@@ -178,7 +194,7 @@ fi
 ### 哪种截面满足挠度要求？
 
 ```sh
-python3 scripts/frame.py compare examples/bench.json
+python3 scripts/frame.py compare configs/bench.json
 ```
 
 工作台承受 40 kg 均布外载，两根主梁各分担一半。比较时固定骨架外廓，立柱越宽，主梁净跨越短。示例把挠度限值设为净跨的 1/300。
@@ -195,7 +211,7 @@ python3 scripts/frame.py compare examples/bench.json
 
 ```sh
 python3 tools/compare-sway.py
-python3 scripts/frame.py build examples/demo-sway.json -o build/sway
+python3 scripts/frame.py build configs/demo-sway.json -o build/sway
 ```
 
 对比采用同一个 900 × 520 × 720 mm 骨架。这是另一组工作台示例。两套模型都把梁端转动刚度设为 500 N·m/rad，阻尼比设为 3%。换型后，程序按型材自重重新估算参与摇晃的质量。侧推用空间框架计算，两个方向的往复运动各用一个阻尼振动模型。回放里的橙线代表个人使用偏好，不能当作安全限值。
@@ -208,7 +224,7 @@ python3 scripts/frame.py build examples/demo-sway.json -o build/sway
 
 ## 参与项目
 
-在仓库根目录运行测试。
+在仓库根目录运行测试。安装本地 `sculta` 或设置 `SCULTA_BIN` 后会额外对比实体，安装 Shapely 后会检查托件插入路径。
 
 ```sh
 python3 -B -m unittest discover -s tests
@@ -218,4 +234,4 @@ python3 -B -m unittest discover -s tests
 
 ## 许可
 
-Alumi 原创代码采用 [MIT 许可](LICENSE)。截面衍生数据按 [CC BY 3.0](assets/LICENSE-Assets) 分发，详见[作者、来源与改动](references/profiles.md)。查看器内置的 [Three.js 采用 MIT 许可](assets/viewer/LICENSE-three.txt)。Alumi 通过命令行单独调用采用 GPL-3.0-or-later 许可的 Sculta。
+Alumi 原创代码采用 [MIT 许可](LICENSE)。FreeCAD-library 衍生的截面数据与[配件模型](assets/hardware/README.md) 按 [CC BY 3.0](assets/LICENSE-Assets) 分发，详见[作者、来源与改动](references/profiles.md)。查看器内置的 [Three.js 采用 MIT 许可](assets/viewer/LICENSE-three.txt)。Alumi 通过命令行单独调用采用 GPL-3.0-or-later 许可的 Sculta。

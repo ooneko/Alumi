@@ -1,0 +1,25 @@
+# 4040 金属合页 · mm · 轴心为原点，销轴沿 Y，右叶可绕轴转动。
+# 依据 IMG_9313.JPG。银色烤漆锌合金。展开 64 × 45，叶厚 7.2，孔 Ø6.6。孔列距轴 20.05 / 20.05，纵距 25。轴径、倒角和孔口按图估算。
+units("mm")
+
+# 展平时左叶朝 −X。旋转右叶与轴套用同一根 Y 轴，背面 Z=−R。
+def sleeveHinge4040(R,w) = cyl(R,w/4-0.14,axis=y,segs=80) | bevel(all,0.085,segs=3)
+    | add(box(R+0.6,w/4-0.14,R,at=((R+0.6)/2,0,-R/2)))
+def leafHinge4040(a,w,t,R) = extrude2d([(R+0.18,-R),(a,-R),(a,t-R-t*0.42),(a-0.59*t,t-R),(R+0.18,t-R)],-w/2,w/2)
+    | rot(90,0,0) | bevel(all,0.12,segs=3)
+    | add(sleeveHinge4040(R,w),at=[(0,-3*w/8,0),(0,w/8,0)])
+    | cut(cyl(R*0.57,w+2,axis=y,segs=64))
+def axleHinge4040(R,w) = cyl(0.557*R,w-0.26,segs=64,axis=y) | bevel(all,0.13,segs=3)
+
+def sinkHinge4040(r,t) = revolve([(0,-1),(r,-1),(r,0.38*t),(r+0.49*t,0.87*t),(r+0.49*t,t+1),(0,t+1)],segs=64)
+# a 为轴心到外缘的距离，x 和 p 分别为孔心到轴线的距离和同一叶片的孔距。
+def makeHinge4040(a,w,t,R,x,p,d) = leafHinge4040(a,w,t,R)
+    | cut(sinkHinge4040(d/2,t),at=[(x,p/2,-R),(x,-p/2,-R)])
+
+# 放置示例
+angleHinge4040 = 0
+widthHinge4040 = 45
+radiusHinge4040 = 6.2
+Hinge4040 = makeHinge4040(32,widthHinge4040,7.2,radiusHinge4040,20.05,25,6.6) | rot(0,0,180) | mat("zinc",color=(0.71, 0.75, 0.79),metallic=0.52,roughness=0.34)
+RightHinge4040 = makeHinge4040(32,widthHinge4040,7.2,radiusHinge4040,20.05,25,6.6) | rot(0,-angleHinge4040,0) | mat("zinc",color=(0.71, 0.75, 0.79),metallic=0.52,roughness=0.34)
+PinHinge4040 = axleHinge4040(radiusHinge4040,widthHinge4040) | mat("pin",color=(0.43, 0.48, 0.53),metallic=0.65,roughness=0.29)

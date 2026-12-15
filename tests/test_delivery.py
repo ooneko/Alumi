@@ -15,7 +15,7 @@ import frame
 
 
 def sample():
-    return json.loads((ROOT / "examples/bench.json").read_text(encoding="utf8"))
+    return json.loads((ROOT / "configs/bench.json").read_text(encoding="utf8"))
 
 
 class DeliveryTests(unittest.TestCase):

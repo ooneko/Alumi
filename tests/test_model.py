@@ -14,7 +14,7 @@ from model import Design, FACES, KITS
 
 
 def config(name="bench"):
-    return json.loads((ROOT / "examples" / (name + ".json")).read_text(encoding="utf-8"))
+    return json.loads((ROOT / "configs" / (name + ".json")).read_text(encoding="utf-8"))
 
 
 def commands(design):

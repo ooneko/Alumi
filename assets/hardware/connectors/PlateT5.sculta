@@ -1,0 +1,22 @@
+# T 形五孔板 · 孔口倒角 · mm · 底面包围框中心为原点，孔轴沿 Z。
+# FreeCAD-library · @hasecilu · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/
+# https://github.com/FreeCAD/FreeCAD-library/blob/abe9eaf5243196137c68b25dda740b30dae6a423/Mechanical%20Parts/Mountings/Joining_plate/T_shaped_5_holes-Plate.step
+# Sculta 重建。孔距 20，保留两面孔口倒角。
+units("mm")
+
+# XY 轮廓与孔心，t 板厚，d 孔径
+edgePlateT5 = [
+    (-27.5,10), (-10,-30), (10,-30), (27.5,10), (27.5,30),
+    (-27.5,30)
+]
+centersPlateT5 = [
+    (-20,20), (0,20), (20,20), (0,0), (0,-20)
+]
+
+# 两面孔口 C0.5
+def borePlateT5(t,d) = revolve([(0,-1),(d/2+0.5,-1),(d/2+0.5,0),(d/2,0.5),(d/2,t-0.5),(d/2+0.5,t),(d/2+0.5,t+1),(0,t+1)],segs=80)
+def makePlateT5(t,d) = extrude2d(edgePlateT5,0,t)
+    | cut(borePlateT5(t,d),at=[(x,y,0) for (x,y) in centersPlateT5])
+
+# 放置示例
+PlateT5 = makePlateT5(4,5.5) | mat("satin",color=(0.64,0.71,0.76),metallic=0.53,roughness=0.38)

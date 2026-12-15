@@ -1,7 +1,6 @@
 """供应商与实测型材数据的优先级、单位、追溯和兼容性测试。"""
 
 import copy
-import json
 import sys
 import unittest
 from pathlib import Path
@@ -10,13 +9,28 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import materials  # noqa: E402
 import mechanics  # noqa: E402
+from import_profiles import load_profile, metadata  # noqa: E402
 
 
 def profile(key="E3030"):
-    return json.loads((ROOT / "assets" / "profiles" / (key + ".json")).read_text(encoding="utf8"))
+    return load_profile(key)
 
 
 class MaterialTests(unittest.TestCase):
+    def test_sculta_sections_match_metadata(self):
+        for key, record in metadata().items():
+            with self.subTest(key=key):
+                self.assertNotIn("outer", record)
+                self.assertNotIn("holes", record)
+                section = load_profile(key)
+                self.assertEqual(len(section["holes"]), record["hole_count"])
+                for field in ("area_mm2", "ix_mm4", "iy_mm4", "mass_kg_m", "centroid_mm"):
+                    self.assertEqual(section[field], record[field])
+                for axis in zip(*section["outer"]):
+                    self.assertEqual(
+                        (min(axis), max(axis)), (-record["size"] / 2, record["size"] / 2)
+                    )
+
     def test_default_unchanged(self):
         for key in ("E2020", "E3030", "E4040"):
             with self.subTest(key=key):

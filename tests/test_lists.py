@@ -15,7 +15,7 @@ import shop
 
 
 def example(name):
-    return json.loads((ROOT / "examples" / f"{name}.json").read_text(encoding="utf-8"))
+    return json.loads((ROOT / "configs" / f"{name}.json").read_text(encoding="utf-8"))
 
 
 class ListsTests(unittest.TestCase):

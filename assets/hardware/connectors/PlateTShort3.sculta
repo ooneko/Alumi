@@ -1,0 +1,20 @@
+# T 形连接板 · 短臂 3 · 5 孔 · mm · 底面包围框中心为原点，孔轴沿 Z。
+# FreeCAD-library · @hasecilu · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/
+# https://github.com/FreeCAD/FreeCAD-library/blob/abe9eaf5243196137c68b25dda740b30dae6a423/Mechanical%20Parts/Mountings/Joining_plate/T-shape_brackets.FCStd
+# Sculta 重建。根据源表 Short 3 展开，孔距 20，内角斜边投影 19.9 × 39.9。
+units("mm")
+
+# XY 轮廓与孔心，t 板厚，d 孔径
+edgePlateTShort3 = [
+    (-30,10), (-29.9,10), (-10,-29.9), (-10,-30), (10,-30),
+    (10,-29.9), (29.9,10), (30,10), (30,30), (-30,30)
+]
+centersPlateTShort3 = [
+    (-20,20), (0,20), (20,20), (0,0), (0,-20)
+]
+
+def makePlateTShort3(t,d) = extrude2d(edgePlateTShort3,0,t)
+    | cut(cyl(d/2,t+2,segs=80),at=[(x,y,t/2) for (x,y) in centersPlateTShort3])
+
+# 放置示例
+PlateTShort3 = makePlateTShort3(4,5.5) | mat("satin",color=(0.64,0.71,0.76),metallic=0.53,roughness=0.38)

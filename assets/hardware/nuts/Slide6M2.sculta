@@ -1,0 +1,17 @@
+# 滑入螺母 · 2020 槽 6 M2 · mm · 底面中心为原点，槽颈朝 +Z，沿 Y 入槽。
+# FreeCAD-library · Charles Fox · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/
+# https://github.com/FreeCAD/FreeCAD-library/blob/abe9eaf5243196137c68b25dda740b30dae6a423/Mechanical%20Parts/Fasteners/T-nuts/TNut_2020_Slot6_Sliding_M2.FCStd
+# Sculta 重建。按原件截面拉伸，保留孔口倒角，螺旋牙形近似。
+units("mm")
+
+# length 沿槽长度，d 小径，major 公称直径，pitch 螺距
+def makeSlide6M2(length,d,major,pitch) = extrude2d([
+    (-3.3,0),(3.3,0),(4.5,1.2),(4.5,3),(3,3),(3,4.5),
+    (-3,4.5),(-3,3),(-4.5,3),(-4.5,1.2)
+],-length/2,length/2) | rot(90,0,0)
+    | cut(thread(d/2,major/2,pitch,4.5//pitch+3) | move(0,0,-1.13*pitch))
+    | cut(cone(major/2+0.5,major/2-0.6,1.1,segs=80,at=(0,0,0.45)))
+    | cut(cone(major/2-0.6,major/2+0.5,1.1,segs=80,at=(0,0,4.05)))
+
+# 放置示例
+Slide6M2 = makeSlide6M2(10,1.56699,2,0.4) | mat("satin",color=(0.64,0.71,0.76),metallic=0.53,roughness=0.38)

@@ -1,0 +1,12 @@
+# 3030 圆柱带柄连接件 · mm · 圆柱底面中心，柄朝 −Y，横孔沿 Y。
+# 依据 IMG_9316.JPG。镀镍锌合金。柱 Ø14 × 12，总长 23，柄宽 5.8，横孔 Ø6.5。背面避空和柄厚按照片估算。
+units("mm")
+
+# D 柱径，H 柱高，L 含柄总长，w 柄宽，d 横孔直径
+def makeBarrel3030(D,H,L,w,d) = revolve([(0,0),(D/2-0.18,0),(D/2,0.18),(D/2,H-0.18),(D/2-0.18,H),(0,H)],segs=80)
+    | add(box(w,L-D+2,0.19*H,at=(0,1-L/2,0.095*H)) | bevel(vertical,0.45,segs=5))
+    | cut(cyl(d/2,D+3,axis=y,segs=72,at=(0,0,H*0.53)))
+    | cut(box(D*0.84,D*0.78,H*0.76,at=(0,D*0.40,H/2)) | bevel(all,0.09*H,segs=5))
+
+# 放置示例
+Barrel3030 = makeBarrel3030(14,12,23,5.8,6.5) | mat("zinc",color=(0.71, 0.75, 0.79),metallic=0.52,roughness=0.34)

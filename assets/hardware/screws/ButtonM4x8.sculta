@@ -1,0 +1,12 @@
+# 圆头内六角 · M4×8 · 201 · mm · 头下承压面中心为原点，螺杆沿 −Z。
+# 依据用户提供的商品尺寸图 IMG_9297.JPG。201 不锈钢，头下长 8。按图估取头部 Ø7.6 × 2.2、对边 2.5、孔深 1.3，螺距取 0.7。
+units("mm")
+
+# L 为头下长度。头部直径、高度、内六角对边和深度均可单独指定。
+def makeButtonM4x8(L,D=7.6,H=2.2,s=2.5,t=1.3,p=0.7) = revolve([(0,0),(D/2-0.12,0)] + [(D*(0.25+0.25*cos(i*pi/48)),0.24+(H-0.24)*sin(i*pi/48)) for i in range(25)] + [(0,H)],segs=96)
+    | cut(cyl(s/sqrt(3),t+1,segs=6,at=(0,0,H+(1-t)/2)))
+    | cut(cone(0.04,s*0.48,0.45,segs=64,at=(0,0,H-t-0.2)))
+    | add(thread(1.57,2,p,L//p+3) | move(0,0,-L-p*0.37) | intersect(revolve([(0,-L),(1.54,-L),(2.12,-L+0.58),(2.12,0.24),(0,0.24)],segs=72)))
+
+# 放置示例
+ButtonM4x8 = makeButtonM4x8(8) | mat("stainless",color=(0.72, 0.76, 0.81),metallic=0.54,roughness=0.27)

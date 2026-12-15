@@ -11,7 +11,7 @@ from model import Design  # noqa: E402
 
 
 def main():
-    sample = json.loads((ROOT / "examples/demo-sway.json").read_text(encoding="utf8"))
+    sample = json.loads((ROOT / "configs/demo-sway.json").read_text(encoding="utf8"))
     peaks = {}
     for code in ("E2020", "E3030"):
         model = Design({**sample, "profile": code})

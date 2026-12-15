@@ -1,0 +1,22 @@
+# 圆头内六角 · M6×10 · 304 · mm · 头下承压面中心为原点，螺杆沿 −Z。
+# 依据用户提供的商品尺寸图 IMG_9285.JPG。头部 Ø10 × 3，对边 4，螺距 1。孔深估为 1.8，头部曲线按图近似。牙形和倒角简化。
+units("mm")
+
+# 头部 Ø10 × 3，圆弧连接外缘和六角孔周围的平面
+def headButtonM6x10() = revolve([(0,0),(4.82,0),(5,0.18)] + [(2.55+2.45*cos(i*pi/56),0.41+2.59*sin(i*pi/56)) for i in range(29)] + [(0,3)],segs=96)
+
+# M6 外螺纹，按头下长度截断，并在末端收口
+def shankButtonM6x10(length,pitch) = thread(2.39,3,pitch,length//pitch+3)
+    | move(0,0,-length-0.37*pitch)
+    | intersect(revolve([(0,-length),(2.32,-length),(3.12,-length+0.8),(3.12,0.31),(0,0.31)],segs=80))
+
+# 对边 s，直壁深度 depth，底部带钻尖
+def socketButtonM6x10(s,depth,top) = cyl(s/sqrt(3),depth+1,segs=6,at=(0,0,top+(1-depth)/2))
+    | add(cone(0.04,s*0.48,0.68,segs=64,at=(0,0,top-depth-0.30)))
+
+def makeButtonM6x10(length,pitch,s,depth) = headButtonM6x10()
+    | add(shankButtonM6x10(length,pitch))
+    | cut(socketButtonM6x10(s,depth,3))
+
+# 放置示例
+ButtonM6x10 = makeButtonM6x10(10,1,4,1.8) | mat("304",color=(0.72,0.77,0.81),metallic=0.55,roughness=0.29)

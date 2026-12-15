@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alumi · 柜门铰链装配</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#183e3a;background:#f3f5f2;font:15px/1.6 system-ui,sans-serif;--green:#14675e}
+header,nav,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{padding:0 4vw;height:78px;border-bottom:1px solid #d6dfdc;background:#fff}
+strong{font-size:22px;letter-spacing:3px;margin-right:18px}
+button{font:inherit;line-height:1.4;padding:10px 15px;color:inherit;cursor:pointer;border:1px solid #cddbd6;background:white;border-radius:8px}
+button:hover{border-color:var(--green)}
+button[aria-pressed=true],#play{color:white;background:var(--green);border-color:var(--green)}
+#save{font-size:14px}
+main{display:grid;grid-template-columns:1fr 340px;max-width:1720px;margin:auto;min-height:calc(100dvh - 78px)}
+section{display:flex;flex-direction:column;min-width:0;padding:24px 2.6vw 28px}
+nav{justify-content:center;flex-wrap:wrap}
+#stage{position:relative;min-height:415px;flex:1;margin:18px 0;background:radial-gradient(#fff,#e7ede9);border-radius:16px;overflow:hidden}
+canvas{width:100%;height:100%;position:absolute;left:0;top:0;touch-action:none}
+#hint{position:absolute;left:12px;bottom:12px;color:#46655e;background:#ffffffdc;padding:4px 10px;border-radius:6px;font-size:12px;pointer-events:none}
+footer{padding:12px;border:1px solid #dae2de;background:white;border-radius:12px}
+input{min-width:45px;flex:1;accent-color:var(--green);cursor:pointer}
+output{font-variant-numeric:tabular-nums;font-weight:650;width:48px;text-align:center;font-size:19px}
+aside{background:#fff;border-left:1px solid #d6dfdc;padding:30px 26px}
+aside button{text-align:left;width:100%;margin-bottom:7px;padding:11px 16px}
+aside button span{font-size:13px;float:right;opacity:.84}
+h2{font-size:13px;font-weight:500;color:#657c75;margin:0 0 12px;letter-spacing:1.4px}
+h1{font-size:23px;margin:22px 0 4px}
+p{margin:0 0 12px}
+svg{width:100%;height:136px;border-radius:10px;background:#f4f6f4}
+.line{border-bottom:1px solid #e3eae7;padding:9px 0;font-size:14px}
+small{display:block;color:#58736c;font-size:13px;margin-top:16px}
+i{display:inline-block;width:10px;height:10px;border-radius:3px;background:#26878c;margin-right:6px}
+@media(max-width:850px){
+ header{height:58px;font-size:13px}strong{font-size:17px;margin-right:8px}#save{font-size:12px}
+ main{display:flex;flex-direction:column}aside{display:contents}aside nav{order:-1;padding:14px 10px 0;gap:5px}
+ aside button{width:auto;text-align:center;flex:1;margin:0}aside button span{float:none;display:block}
+ article{padding:0 20px 24px;background:white}aside>h2{display:none}section{padding:12px 10px}button{padding:8px 10px;font-size:13px}
+ #stage{min-height:44dvh;margin:10px 0}footer{padding:8px;gap:4px}output{font-size:16px;width:36px}
+}
+</style>
+<header><div><strong>ALUMI</strong>柜门铰链装配</div><button id="save">↓ 导出当前姿态 .sculta</button></header>
+<main>
+<section>
+<nav aria-label="视角">
+<button data-view="detail">铰链特写</button><button data-view="whole">整门</button>
+<button data-view="top">俯视</button><button id="hide" aria-pressed="false">隐藏门板</button>
+</nav>
+<div id="stage"><canvas></canvas><div id="hint">载入模型…</div></div>
+<footer>
+<button id="play">▶ 播放</button><button data-angle="0">关门</button>
+<input aria-label="开门角度" id="angle" type="range" min="0" max="90" value="56">
+<output for="angle"></output><button data-angle="90">开门</button>
+</footer>
+</section>
+<aside>
+<h2>安装方式</h2>
+<nav aria-label="安装方式">
+<button data-key="Full">全盖<span>直弯</span></button>
+<button data-key="Half">半盖<span>中弯</span></button>
+<button data-key="Inset">无盖<span>大弯</span></button>
+</nav>
+<article>
+<h1></h1><p id="note"></p>
+<svg viewBox="-110 -84 200 160" role="img" aria-label="俯视运动示意">
+<path fill="#bac7c5" stroke="#657a76" d="M-20 -80H0V0H-20ZM-20 -40H0"/>
+<g id="plan"></g></svg>
+<div class="line">门板尺寸 <b id="size"></b></div>
+<div class="line">门杯孔径 × 深度 <b>Ø35 × 12.5</b></div>
+<div class="line">杯心距门边 <b>22</b></div>
+<div class="line"><span><i></i>转接板</span><b>46 × 66 × 4</b></div>
+<div class="line">铝型材立柱 <b>2040 × 2</b></div>
+<small>尺寸单位为 mm。每扇门配两只铰链，转接板通过槽内螺母固定。孔位与四杆运动按示意设计，加工前请核对实物。</small>
+</article>
+</aside>
+</main>
+<script>/*LIB*/</script>
+<script>
+const models=/*MODELS*/;
+const $=q=>document.querySelector(q), all=q=>document.querySelectorAll(q);
+const notes={
+ Full:['单门覆盖 18 mm','外侧露出 2 mm，门背离柱 8 mm。'],
+ Half:['双门共用立柱','左右各覆盖 9 mm，中缝 2 mm，门背与柱面相距 4 mm。'],
+ Inset:['内嵌齐平','门板嵌在开口内，正面与立柱齐平，侧缝 2 mm。']
+};
+let key,view='detail',current,parts=[],pins,playing=false,phase,last;
+const scene=new T.Scene(), camera=new T.OrthographicCamera(-1,1,1,-1,.001,5);
+let renderer;
+try{
+ renderer=new T.WebGLRenderer({canvas:$('canvas'),alpha:true,antialias:true});
+}catch(e){$('#hint').textContent='需要支持 WebGL 2 的浏览器。仍可导出模型。'}
+const Matrix=camera.matrix.constructor;
+const orbit=new T.OrbitControls(camera,$('canvas'));
+function draw(){renderer?.render(scene,camera)}
+orbit.addEventListener('change',draw);
+renderer?.setPixelRatio(Math.min(devicePixelRatio,2));
+scene.add(new T.HemisphereLight(0xfffdfa,0xb4cacf,1.95));
+for(const [x,y,z,p] of [[3,5,-3,2.1],[-2,2,4,1.5],[1,-2,1,.7]]){
+ const light=new T.DirectionalLight(0xffffff,p);
+ light.position.set(x,y,z);scene.add(light);
+}
+function resize(){
+ const {clientWidth:w,clientHeight:h}=$('#stage'), ratio=w/h;
+ const height=view==='detail'?Math.max(.134,.165/ratio):Math.max(.455,(key==='Half' ? .58 : .45)/ratio);
+ const a=height/2;
+ Object.assign(camera,{left:-a*ratio,right:a*ratio,top:a,bottom:-a});
+ camera.updateProjectionMatrix();renderer?.setSize(w,h,false);draw();
+}
+function frame(v){
+ view=v;
+ all('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
+ const target=v==='detail'?[.011,.096,-.023]:[key==='Half'?-.01:.064,0,.047];
+ const dir=v==='top'?[0,1,.0001]:v==='detail'?[1,.52,-.74]:[.88,.58,-1.36];
+ orbit.target.set(...target);camera.position.set(...dir).normalize().add(orbit.target);
+ camera.zoom=1;orbit.update();resize();
+}
+new ResizeObserver(resize).observe($('#stage'));
+
+// 四个轴心直接取自配件定义，与 Sculta 使用同一装配分支。
+const sub=([x,y],[u,v])=>[x-u,y-v], len=p=>Math.hypot(...p);
+function motion(r){
+ const [a,b,c,d]=pins,cos=Math.cos(r),sin=Math.sin(r);
+ const rot=([x,y])=>[x*cos+y*sin,y*cos-x*sin];
+ const u=sub(a,rot(c)),v=sub(b,rot(d)),w=sub(v,u),l=len(w);
+ const ac=sub(a,c),bd=sub(b,d);
+ const g=(len(ac)**2-len(bd)**2+l*l)/(2*l),h=Math.sqrt(len(ac)**2-g*g);
+ const t=[u[0]+(g*w[0]+h*w[1])/l,u[1]+(g*w[1]-h*w[0])/l];
+ const arg=([x,y])=>Math.atan2(y,x);
+ return [[[0,0],-r,t],[a,arg(sub(u,t))-arg(ac),[0,0]],[b,arg(sub(v,t))-arg(bd),[0,0]]];
+}
+function update(){
+ const degrees=Number($('#angle').value), {edge,back}=models[key];
+ $('output').textContent=degrees+'°';
+ const moves=motion(degrees*Math.PI/180);
+ const translation=(x,y)=>new Matrix().makeTranslation(x/1000,0,-y/1000);
+ for(const {obj,initial,sign,index} of parts){
+   const [[px,py],turn,[dx,dy]]=moves[index];
+   const x=sign*(edge+px+10)-10,y=back+py;
+   obj.matrix.copy(translation(x+sign*dx,y+dy))
+      .multiply(new Matrix().makeRotationY(sign*turn))
+      .multiply(translation(-x,-y)).multiply(initial);
+   obj.matrixWorldNeedsUpdate=true;
+   if(obj.name.endsWith('Panel'))obj.visible=$('#hide').getAttribute('aria-pressed')!=='true';
+ }
+ const [dx,dy]=moves[0][2];
+ // 俯视图裁去自由端，虚线为闭合位置。
+ const plan='<rect x="'+edge+'" y="'+(-back)+'" width="69" height="18" fill="none" stroke="#ad855f" stroke-dasharray="3 3"/>'+
+ '<rect y="'+(-back-35)+'" width="4" height="12" fill="#26878c"/>'+
+ '<g transform="translate('+(edge+dx)+' '+(-back-dy)+') rotate('+degrees+')">'+
+ '<rect width="69" height="18" rx="1" fill="#d4a978" stroke="#906743"/><circle cx="22" r="3" fill="#344e50"/></g>';
+ $('#plan').innerHTML=plan+(key==='Half'?'<g transform="translate(-20 0) scale(-1 1)">'+plan+'</g>':'');
+ draw();
+}
+// 木纹仅用于预览，按门板局部坐标着色，打开时跟随板件。
+function grain(material){
+ material.onBeforeCompile=shader=>{
+   shader.vertexShader='varying vec2 board;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+     '#include <begin_vertex>\n board=position.xy*1000.;');
+   shader.fragmentShader='varying vec2 board;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+     #include <color_fragment>
+     float u=board.x+.45*sin(board.y*.032+board.x*.17)+.35*sin(board.y*.054+board.x*.16);
+     float grain=sin(u*1.46+.55*sin(.22*u))+.54*cos(u*4.1)+.27*sin(u*6.2);
+     diffuseColor.rgb*=1.+.025*grain+.032*sin(u*.34+sin(u*.1));
+   `);
+ };
+}
+const cache={};
+async function choose(k){
+ key=k;
+ const m=models[k];
+ pins=[...'abcd'].map(i=>['x','y'].map(j=>Number(m.source.match(new RegExp('^'+i+j+'Concealed'+k+' = (.+)$','m'))[1])));
+ all('[data-key]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.key===k));
+ $('h1').textContent=notes[k][0];$('#note').textContent=notes[k][1];
+ $('#size').textContent=(180-m.edge)+' × 320 × 18';
+ if(current)scene.remove(current);
+ parts=[];update();
+ if(!renderer)return;
+ if(!cache[k])cache[k]=new T.GLTFLoader().parseAsync(Uint8Array.from(atob(m.glb),c=>c.charCodeAt(0)).buffer,'');
+ const gltf=await cache[k];
+ if(key!==k)return;
+ current=gltf.scene;scene.add(current);
+ current.traverse(obj=>{
+   const match=obj.name.match(/^([RL])(?:[01])?(Panel|Wood|Cup|Pivot[CD]|Outer|Inner)/);
+   if(!match)return;
+   if(obj.matrixAutoUpdate){
+     if(match[2]==='Panel' && obj.material)grain(obj.material);
+     obj.updateMatrix();obj.userData.initial=obj.matrix.clone();obj.matrixAutoUpdate=false;
+   }
+   parts.push({obj,initial:obj.userData.initial,sign:match[1]==='R'?1:-1,index:match[2]==='Outer'?1:match[2]==='Inner'?2:0});
+ });
+ $('#hint').textContent='拖动旋转　·　滚轮缩放　·　右键平移';
+ update();frame(view);
+}
+function stop(){playing=false;$('#play').textContent='▶ 播放'}
+function tick(now){
+ if(!playing)return;
+ phase+=Math.min(now-last,100)*Math.PI/3000;last=now;
+ $('#angle').value=Math.round(45-45*Math.cos(phase));update();requestAnimationFrame(tick);
+}
+$('#play').onclick=()=>{
+ if(playing)return stop();
+ playing=true;phase=Math.acos(1-Number($('#angle').value)/45);
+ last=performance.now();$('#play').textContent='Ⅱ 暂停';requestAnimationFrame(tick);
+};
+$('#angle').oninput=()=>{stop();update()};
+all('[data-angle]').forEach(b=>b.onclick=()=>{stop();$('#angle').value=b.dataset.angle;update()});
+all('[data-view]').forEach(b=>b.onclick=()=>frame(b.dataset.view));
+$('#hide').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');update()};
+$('#save').onclick=()=>{
+ const a=document.createElement('a'),angle=$('#angle').value;
+ a.href=URL.createObjectURL(new Blob([models[key].source.replace('angle = 0','angle = '+angle)],{type:'text/plain'}));
+ a.download=key+'-'+angle+'.sculta';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+all('[data-key]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.key});
+function load(){const k=location.hash.slice(1);choose(Object.hasOwn(models,k)?k:'Full').catch(e=>{$('#hint').textContent=e.message;console.error(e)})}
+window.onhashchange=load;load();
+</script>
+</html>

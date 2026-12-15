@@ -1,0 +1,26 @@
+# 4545 万能合页 · mm · 轴心为原点，销轴沿 Y，右叶可绕轴转动。
+# 依据 IMG_9314.JPG。银色烤漆锌合金。展开 80 × 45，叶厚 7.7，孔 Ø8.5。长圆孔 23.2 × 8.5，横距 40，排距估为 22。轴径、倒角和孔口按图估算。
+units("mm")
+
+# 展平时左叶朝 −X。旋转右叶与轴套用同一根 Y 轴，背面 Z=−R。
+def sleeveHinge4545(R,w) = cyl(R,w/4-0.14,axis=y,segs=80) | bevel(all,0.085,segs=3)
+    | add(box(R+0.6,w/4-0.14,R,at=((R+0.6)/2,0,-R/2)))
+def leafHinge4545(a,w,t,R) = extrude2d([(R+0.18,-R),(a,-R),(a,t-R-t*0.42),(a-0.59*t,t-R),(R+0.18,t-R)],-w/2,w/2)
+    | rot(90,0,0) | bevel(all,0.12,segs=3)
+    | add(sleeveHinge4545(R,w),at=[(0,-3*w/8,0),(0,w/8,0)])
+    | cut(cyl(R*0.57,w+2,axis=y,segs=64))
+def axleHinge4545(R,w) = cyl(0.557*R,w-0.26,segs=64,axis=y) | bevel(all,0.13,segs=3)
+
+# 两个中心通孔，四个长圆通孔。slot 为长圆孔端到端全长，p 为上下排间距。
+def makeHinge4545(a,w,t,R,x,p,d,slot=23.2) = leafHinge4545(a,w,t,R)
+    | cut(cyl(d/2,3*t,segs=64,at=(x,0,0)))
+    | cut(cyl(d/2+1.05,1,segs=64,at=(x,0,t-R+0.19)))
+    | cut(box(slot,d,t+2) | bevel(vertical,d/2-0.001,segs=20),at=[(x,p/2,t/2-R),(x,-p/2,t/2-R)])
+
+# 放置示例
+angleHinge4545 = 0
+widthHinge4545 = 45
+radiusHinge4545 = 7
+Hinge4545 = makeHinge4545(40,widthHinge4545,7.7,radiusHinge4545,20,22,8.5) | rot(0,0,180) | mat("zinc",color=(0.71, 0.75, 0.79),metallic=0.52,roughness=0.34)
+RightHinge4545 = makeHinge4545(40,widthHinge4545,7.7,radiusHinge4545,20,22,8.5) | rot(0,-angleHinge4545,0) | mat("zinc",color=(0.71, 0.75, 0.79),metallic=0.52,roughness=0.34)
+PinHinge4545 = axleHinge4545(radiusHinge4545,widthHinge4545) | mat("pin",color=(0.43, 0.48, 0.53),metallic=0.65,roughness=0.29)

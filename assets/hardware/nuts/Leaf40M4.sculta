@@ -1,0 +1,26 @@
+# 欧标弹片螺母 · 40 型 M4 · mm · 平面孔心为原点，沿 Y 入槽，圆背和弹片朝 +Z。
+# 依据用户提供的商品尺寸图 IMG_9290.JPG。本体 13.9 × 20 × 7.8，台阶宽 7.8。台阶高取 1.0，弹片厚取 0.24。自由态弹片和牙形近似。
+units("mm")
+
+# 横截面在 XZ 面。w 为本体宽，h 为本体高，neck 为台阶宽，lip 为台阶高。
+# 圆背按半椭圆近似，槽口侧的平面为 Z = 0。
+def backLeaf40M4(w,h,neck,lip) = [(-w/2,lip),(-neck/2,lip),(-neck/2,0),(neck/2,0),(neck/2,lip)] + [(w/2*cos(i*pi/80),lip+(h-lip)*sin(i*pi/80)) for i in range(80)]
+
+# 自由态弹片。板厚、伸出量、斜度及螺钉避让缺口按侧视图估算。
+def stripLeaf40M4(dx,dz,length,t) = box(sqrt(dx*dx+dz*dz),length-0.4,t)
+    | bevel(vertical,0.52,segs=6)
+    | rot(0,-atan2(dz,dx)*180/pi,0)
+def springLeaf40M4(w,length,h,lip,t,major) = stripLeaf40M4(0.4*w,h-lip+0.22*w,length,t)
+    | move(-0.25*w,0,(lip+h+0.52*w)/2)
+    | cut(cyl(major/2+0.65,h+2*w,segs=72,at=(0,0,h/2)))
+
+# 镀镍碳钢，本体与弹片根部合并。内孔两侧倒角，螺纹按公称尺寸近似。
+def makeLeaf40M4(w,length,h,neck,lip,t) = extrude2d(backLeaf40M4(w,h,neck,lip),-length/2,length/2)
+    | rot(90,0,0)
+    | cut(thread(1.64,4/2,0.7,h//0.7+3) | move(0,0,-0.45))
+    | cut(cone(4/2+0.65,4/2-0.65,1.3,segs=80,at=(0,0,0.55)))
+    | cut(cone(4/2-0.65,4/2+0.85,1.5,segs=80,at=(0,0,h-0.28)))
+    | add(springLeaf40M4(w,length,h,lip,t,4))
+
+# 放置示例
+Leaf40M4 = makeLeaf40M4(13.9,20,7.8,7.8,1.0,0.24) | mat("nickel",color=(0.73,0.72,0.68),metallic=0.48,roughness=0.34)

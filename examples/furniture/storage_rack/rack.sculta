@@ -1,0 +1,180 @@
+# AR-710-F1 · 九层齐平储物架
+units("mm")
+
+width = 710
+depth = 280
+height = 2400
+pitch = 262
+first = 32
+def level(i) = first + (i-1)*pitch
+
+# 2020 截面，槽口 6.2 mm，槽唇 1.8 mm，槽深 5.6 mm。
+outline = [
+    (-9.45,-10), (-3.1,-10), (-3.1,-8.2), (-5.6,-8.2), (-5.6,-6.9), (-3.1,-4.4),
+    (3.1,-4.4), (5.6,-6.9), (5.6,-8.2), (3.1,-8.2), (3.1,-10), (9.45,-10),
+    (10,-9.45), (10,-3.1), (8.2,-3.1), (8.2,-5.6), (6.9,-5.6), (4.4,-3.1),
+    (4.4,3.1), (6.9,5.6), (8.2,5.6), (8.2,3.1), (10,3.1), (10,9.45),
+    (9.45,10), (3.1,10), (3.1,8.2), (5.6,8.2), (5.6,6.9), (3.1,4.4),
+    (-3.1,4.4), (-5.6,6.9), (-5.6,8.2), (-3.1,8.2), (-3.1,10), (-9.45,10),
+    (-10,9.45), (-10,3.1), (-8.2,3.1), (-8.2,5.6), (-6.9,5.6), (-4.4,3.1),
+    (-4.4,-3.1), (-6.9,-5.6), (-8.2,-5.6), (-8.2,-3.1), (-10,-3.1), (-10,-9.45)
+]
+bore = [
+    (2.45,-0), (2.2635,-0.93757), (1.73241,-1.73241), (0.93757,-2.2635), (0,-2.45), (-0.93757,-2.2635),
+    (-1.73241,-1.73241), (-2.2635,-0.93757), (-2.45,-0), (-2.2635,0.93757), (-1.73241,1.73241), (-0.93757,2.2635),
+    (-0,2.45), (0.93757,2.2635), (1.73241,1.73241), (2.2635,0.93757)
+]
+def rail(length) = extrude2d(outline,0,length,holes=[bore]) | mat("Aluminium",color=(0.72,0.765,0.79),metallic=0.55,roughness=0.47)
+
+# 托件截面。横坐标自前梁内表面向架内，纵坐标向上。
+seatOutline = [
+    (0,-0.3), (0,-9), (2,-9), (4,-6), (23,-6), (24,-5),
+    (24,-3), (23,-2), (1.2,-2), (1.2,1.85), (-2.15,1.85), (-2.15,4.35),
+    (-3.35,4.35), (-4,3.3), (-4,-0.3)
+]
+_seat = extrude2d(seatOutline,-12,12) | rot(90,0,0) | rot(0,0,90) | mat("SlotSeat",color=(0.9,0.36,0.1),metallic=0.04,roughness=0.47)
+
+# 母件与定位基准
+left = 10
+right = width - 10
+front = 10
+back = depth - 10
+_pad = box(20,20,5,z0=0) | mat("Pad",color=(0.16,0.2,0.22),metallic=0.04,roughness=0.47)
+_post = rail(height-5)
+_side = rail(depth-40) | rot(-90,0,0)
+_beam = rail(width-40) | rot(0,90,0)
+_deck = box(width-42,depth-44,12) | mat("Birch",color=(0.83,0.685,0.495),metallic=0.04,roughness=0.47)
+_rearSeat = _seat | rot(0,0,180)
+
+# 四角立柱与脚垫
+Pad_LF = _pad | move(left,front,0)
+Post_LF = _post | move(left,front,5)
+Pad_LB = _pad | move(left,back,0)
+Post_LB = _post | move(left,back,5)
+Pad_RF = _pad | move(right,front,0)
+Post_RF = _post | move(right,front,5)
+Pad_RB = _pad | move(right,back,0)
+Post_RB = _post | move(right,back,5)
+
+z01 = level(1)
+Side_01_L = _side | move(left,20,z01)
+Side_01_R = _side | move(right,20,z01)
+Beam_01_F = _beam | move(20,front,z01)
+Beam_01_B = _beam | move(20,back,z01)
+Seat_01_FL = _seat | move(100,20,z01)
+Seat_01_FC = _seat | move(width/2,20,z01)
+Seat_01_FR = _seat | move(width-100,20,z01)
+Seat_01_BL = _rearSeat | move(100,depth-20,z01)
+Seat_01_BC = _rearSeat | move(width/2,depth-20,z01)
+Seat_01_BR = _rearSeat | move(width-100,depth-20,z01)
+Deck_01 = _deck | move(width/2,depth/2,z01+4)
+
+z02 = level(2)
+Side_02_L = _side | move(left,20,z02)
+Side_02_R = _side | move(right,20,z02)
+Beam_02_F = _beam | move(20,front,z02)
+Beam_02_B = _beam | move(20,back,z02)
+Seat_02_FL = _seat | move(100,20,z02)
+Seat_02_FC = _seat | move(width/2,20,z02)
+Seat_02_FR = _seat | move(width-100,20,z02)
+Seat_02_BL = _rearSeat | move(100,depth-20,z02)
+Seat_02_BC = _rearSeat | move(width/2,depth-20,z02)
+Seat_02_BR = _rearSeat | move(width-100,depth-20,z02)
+Deck_02 = _deck | move(width/2,depth/2,z02+4)
+
+z03 = level(3)
+Side_03_L = _side | move(left,20,z03)
+Side_03_R = _side | move(right,20,z03)
+Beam_03_F = _beam | move(20,front,z03)
+Beam_03_B = _beam | move(20,back,z03)
+Seat_03_FL = _seat | move(100,20,z03)
+Seat_03_FC = _seat | move(width/2,20,z03)
+Seat_03_FR = _seat | move(width-100,20,z03)
+Seat_03_BL = _rearSeat | move(100,depth-20,z03)
+Seat_03_BC = _rearSeat | move(width/2,depth-20,z03)
+Seat_03_BR = _rearSeat | move(width-100,depth-20,z03)
+Deck_03 = _deck | move(width/2,depth/2,z03+4)
+
+z04 = level(4)
+Side_04_L = _side | move(left,20,z04)
+Side_04_R = _side | move(right,20,z04)
+Beam_04_F = _beam | move(20,front,z04)
+Beam_04_B = _beam | move(20,back,z04)
+Seat_04_FL = _seat | move(100,20,z04)
+Seat_04_FC = _seat | move(width/2,20,z04)
+Seat_04_FR = _seat | move(width-100,20,z04)
+Seat_04_BL = _rearSeat | move(100,depth-20,z04)
+Seat_04_BC = _rearSeat | move(width/2,depth-20,z04)
+Seat_04_BR = _rearSeat | move(width-100,depth-20,z04)
+Deck_04 = _deck | move(width/2,depth/2,z04+4)
+
+z05 = level(5)
+Side_05_L = _side | move(left,20,z05)
+Side_05_R = _side | move(right,20,z05)
+Beam_05_F = _beam | move(20,front,z05)
+Beam_05_B = _beam | move(20,back,z05)
+Seat_05_FL = _seat | move(100,20,z05)
+Seat_05_FC = _seat | move(width/2,20,z05)
+Seat_05_FR = _seat | move(width-100,20,z05)
+Seat_05_BL = _rearSeat | move(100,depth-20,z05)
+Seat_05_BC = _rearSeat | move(width/2,depth-20,z05)
+Seat_05_BR = _rearSeat | move(width-100,depth-20,z05)
+Deck_05 = _deck | move(width/2,depth/2,z05+4)
+
+z06 = level(6)
+Side_06_L = _side | move(left,20,z06)
+Side_06_R = _side | move(right,20,z06)
+Beam_06_F = _beam | move(20,front,z06)
+Beam_06_B = _beam | move(20,back,z06)
+Seat_06_FL = _seat | move(100,20,z06)
+Seat_06_FC = _seat | move(width/2,20,z06)
+Seat_06_FR = _seat | move(width-100,20,z06)
+Seat_06_BL = _rearSeat | move(100,depth-20,z06)
+Seat_06_BC = _rearSeat | move(width/2,depth-20,z06)
+Seat_06_BR = _rearSeat | move(width-100,depth-20,z06)
+Deck_06 = _deck | move(width/2,depth/2,z06+4)
+
+z07 = level(7)
+Side_07_L = _side | move(left,20,z07)
+Side_07_R = _side | move(right,20,z07)
+Beam_07_F = _beam | move(20,front,z07)
+Beam_07_B = _beam | move(20,back,z07)
+Seat_07_FL = _seat | move(100,20,z07)
+Seat_07_FC = _seat | move(width/2,20,z07)
+Seat_07_FR = _seat | move(width-100,20,z07)
+Seat_07_BL = _rearSeat | move(100,depth-20,z07)
+Seat_07_BC = _rearSeat | move(width/2,depth-20,z07)
+Seat_07_BR = _rearSeat | move(width-100,depth-20,z07)
+Deck_07 = _deck | move(width/2,depth/2,z07+4)
+
+z08 = level(8)
+Side_08_L = _side | move(left,20,z08)
+Side_08_R = _side | move(right,20,z08)
+Beam_08_F = _beam | move(20,front,z08)
+Beam_08_B = _beam | move(20,back,z08)
+Seat_08_FL = _seat | move(100,20,z08)
+Seat_08_FC = _seat | move(width/2,20,z08)
+Seat_08_FR = _seat | move(width-100,20,z08)
+Seat_08_BL = _rearSeat | move(100,depth-20,z08)
+Seat_08_BC = _rearSeat | move(width/2,depth-20,z08)
+Seat_08_BR = _rearSeat | move(width-100,depth-20,z08)
+Deck_08 = _deck | move(width/2,depth/2,z08+4)
+
+z09 = level(9)
+Side_09_L = _side | move(left,20,z09)
+Side_09_R = _side | move(right,20,z09)
+Beam_09_F = _beam | move(20,front,z09)
+Beam_09_B = _beam | move(20,back,z09)
+Seat_09_FL = _seat | move(100,20,z09)
+Seat_09_FC = _seat | move(width/2,20,z09)
+Seat_09_FR = _seat | move(width-100,20,z09)
+Seat_09_BL = _rearSeat | move(100,depth-20,z09)
+Seat_09_BC = _rearSeat | move(width/2,depth-20,z09)
+Seat_09_BR = _rearSeat | move(width-100,depth-20,z09)
+Deck_09 = _deck | move(width/2,depth/2,z09+4)
+
+z10 = level(10)
+Side_10_L = _side | move(left,20,z10)
+Side_10_R = _side | move(right,20,z10)
+Beam_10_F = _beam | move(20,front,z10)
+Beam_10_B = _beam | move(20,back,z10)

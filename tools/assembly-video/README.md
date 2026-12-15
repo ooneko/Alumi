@@ -7,7 +7,7 @@ node tools/assembly-video/rack-render.mjs --compare build/comparison
 
 21 秒中英文视频比较原搭接层板架的两组 PyNite 静力结果。两侧均为 2020 型材，架体 710 × 280 × 2400 mm，原层板 668 × 278 × 12 mm。18 箱各 8 kg，在前左柱 2390 mm 处向右施力。只改变背撑，右侧在后柱标高 32、1342、2390 mm 之间加上下两组受拉钢带。两组均省略墙固，仅作计算对照，实架须完成四点墙固和承载复核后才可使用。
 
-[comparison.json](../../examples/storage_rack/comparison.json) 按 0.5 N 间隔保存 0 到 20 N 的 41 组数据，每组含 11 个高度、每个高度 4 根柱的 X 向位移增量，单位 mm，顺序为前左、前右、后左、后右。[compare-scene.js](compare-scene.js) 在相邻计算点间插值，水平变形放大 100 倍。视频时间表示播放进度，不能用来读取振动频率、阻尼或回弹时间。
+[comparison.json](../../examples/furniture/storage_rack/comparison.json) 按 0.5 N 间隔保存 0 到 20 N 的 41 组数据，每组含 11 个高度、每个高度 4 根柱的 X 向位移增量，单位 mm，顺序为前左、前右、后左、后右。[compare-scene.js](compare-scene.js) 在相邻计算点间插值，水平变形放大 100 倍。视频时间表示播放进度，不能用来读取振动频率、阻尼或回弹时间。
 
 ## Compare two 2020 racks
 
@@ -18,7 +18,7 @@ The commands above render the two 21-second videos. Both cases use the same orig
 从仓库根目录执行以下命令。渲染器读取 Sculta 生成的 `show.glb` 和同目录的 `joint.glb`。后者是横梁与层板托的剖面特写。所有部件按编号取自 AR-710-F1 的固定尺寸模型。
 
 ```sh
-python3 examples/storage_rack/build.py -o build/storage-rack
+python3 scripts/build_example.py storage-rack
 npm install --prefix tools/assembly-video --ignore-scripts --no-package-lock
 node tools/assembly-video/rack-render.mjs build/storage-rack/show.glb build/rack-video
 ```
@@ -35,12 +35,12 @@ Run the three commands above with Chrome, Node.js 18+, FFmpeg and a Chinese font
 
 [English](#render-the-workbench-video)
 
-这个脚本把 [bench.json](../../examples/bench.json) 的 134 件装配做成 39 秒的中英文视频。每个镜头按示例的零件编号、孔位和轴向编排。换尺寸或换接头后需要重新编排镜头。
+这个脚本把 [bench.json](../../configs/bench.json) 的 134 件装配做成 39 秒的中英文视频。每个镜头按示例的零件编号、孔位和轴向编排。换尺寸或换接头后需要重新编排镜头。
 
 准备 Python 3.10 及以上版本、Node.js 18 及以上版本、Google Chrome 和带 libx264 编码器的 FFmpeg。从仓库根目录执行以下命令。
 
 ```sh
-python3 scripts/frame.py build examples/bench.json -o build/bench
+python3 scripts/frame.py build configs/bench.json -o build/bench
 npm install --prefix tools/assembly-video --ignore-scripts --no-package-lock
 node tools/assembly-video/render.mjs build/bench/model.glb build/movie
 ```

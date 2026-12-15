@@ -4,7 +4,7 @@ set -eu
 root="${0:A:h}"
 export PATH="$PATH:$HOME/.local/share/fnm/aliases/default/bin:/opt/homebrew/bin:/usr/local/bin"
 out="${2:-$root/../我的铝型材设计}"
-input="${1:-$root/examples/bench.json}"
+input="${1:-$root/configs/bench.json}"
 if [[ $# -eq 0 && -f "$out/design.json" ]]; then
     input="$out/design.json"
 fi

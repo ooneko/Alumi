@@ -1,0 +1,23 @@
+# L 形五孔板 · 孔口倒角 · mm · 底面包围框中心为原点，孔轴沿 Z。
+# FreeCAD-library · @hasecilu · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/
+# https://github.com/FreeCAD/FreeCAD-library/blob/abe9eaf5243196137c68b25dda740b30dae6a423/Mechanical%20Parts/Mountings/Joining_plate/L_shaped_5_holes-Plate.step
+# Sculta 重建。孔距 20，保留孔口倒角和外轮廓上沿 C0.5。
+units("mm")
+
+# XY 轮廓与孔心，t 板厚，d 孔径
+edgePlateL5 = [
+    (-30,10), (10,-30), (30,-30), (30,30), (-30,30)
+]
+centersPlateL5 = [
+    (-20,20), (0,20), (20,20), (20,0), (20,-20)
+]
+
+# 两面孔口 C0.5
+def borePlateL5(t,d) = revolve([(0,-1),(d/2+0.5,-1),(d/2+0.5,0),(d/2,0.5),(d/2,t-0.5),(d/2+0.5,t),(d/2+0.5,t+1),(0,t+1)],segs=80)
+# 上表面外棱倒角 C0.5
+topPlateL5 = [(-29.5,10.207107),(10.207107,-29.5),(29.5,-29.5),(29.5,29.5),(-29.5,29.5)]
+def makePlateL5(t,d) = loft([(0,edgePlateL5),(t-0.5,edgePlateL5),(t,topPlateL5)])
+    | cut(borePlateL5(t,d),at=[(x,y,0) for (x,y) in centersPlateL5])
+
+# 放置示例
+PlateL5 = makePlateL5(4,5.5) | mat("satin",color=(0.64,0.71,0.76),metallic=0.53,roughness=0.38)
