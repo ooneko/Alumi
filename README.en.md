@@ -6,7 +6,7 @@
 
 Can 18 boxes fit in a space 720 mm wide and 300 mm deep? This nine-tier rack uses 44 pieces of 20 × 20 mm extrusion. Fit the supports after assembling the frame, then rest the birch shelves on them. Neither face of the plywood needs drilling.
 
-[Download the 3D rack](https://github.com/ooneko/Alumi/releases/download/v0.2.0/rack-en.html) · [39-second installation video](https://github.com/ooneko/Alumi/releases/download/v0.2.0/alumi-rack-en.mp4) · [STEP and Sculta models](https://github.com/ooneko/Alumi/releases/download/v0.2.0/rack-cad.zip) · [Quickstart](#quickstart)
+[Current T1 model and assembly notes](examples/furniture/storage_rack/README.md#nine-tier-storage-rack) · [Earlier F1 viewer](https://github.com/ooneko/Alumi/releases/download/v0.2.0/rack-en.html) · [39-second installation video](https://github.com/ooneko/Alumi/releases/download/v0.2.0/alumi-rack-en.mp4) · [STEP and Sculta models](https://github.com/ooneko/Alumi/releases/download/v0.2.0/rack-cad.zip) · [Quickstart](#quickstart)
 
 ## 1. Leave enough space to pull each box out
 
@@ -34,7 +34,9 @@ Alumi asks for supplier data only when you request analysis. A photo of the spec
 
 ## 3. Send each shop its own order
 
-The extrusion shop cuts four posts, 20 front and rear beams and 20 side rails. Their combined finished length is 27.78 m. The panel shop works to the dimensions after edge banding. Check that both drawings and spreadsheets carry the same revision, **AR-710-F1**.
+The current [rack example](examples/furniture/storage_rack/README.md#nine-tier-storage-rack) is **AR-710-T1**. All 40 corners use a spring clip and button head on the side rail and a counterbored cap screw on the front or rear rail. Build the T1 packages locally and open **Corners** to inspect assembly order.
+
+The screenshots and release downloads below cover the earlier F1 section and joint design. The extrusion shop cuts four posts, 20 front and rear beams and 20 side rails. Their combined finished length is 27.78 m. The panel shop works to the dimensions after edge banding. Check that both drawings and spreadsheets carry the same revision, **AR-710-F1**.
 
 ![Separate orders for the extrusion shop and panel shop, including 54 shelf supports and nine boards without holes.](docs/demo/rack-shops-en.png)
 
@@ -43,7 +45,7 @@ The extrusion shop cuts four posts, 20 front and rear beams and 20 side rails. T
 | Extrusion shop | Cut lengths, support detail and hardware list. Confirm the concealed connectors before machining the 80 beam ends. | [Extrusion ZIP](https://github.com/ooneko/Alumi/releases/download/v0.2.0/extrusions.zip) |
 | Panel shop | Nine 668 × 236 × 12 mm birch plywood shelves, edge banding instructions and the outline DXF without holes. | [Panel ZIP](https://github.com/ooneko/Alumi/releases/download/v0.2.0/panels.zip) |
 
-Send each ZIP for a quote. Fit one tier first to check the slots, connectors, supports and finished board thickness.
+Use matching revisions for quotes. Fit one tier first to check the slots, connectors, supports and finished board thickness.
 
 ## 4. Assemble the frame and rest the shelves on the supports
 
@@ -92,6 +94,10 @@ npx --yes sculta-3d@0.4.7 eval --strict --scene --out model.step --out model.glb
 
 Replace the last path with [the bracket desk](examples/furniture/desk/angle.sculta), [the tapped desk](examples/furniture/desk/tap.sculta) or [the workbench](examples/basics/bench/model.sculta). With a local CLI, replace `npx --yes sculta-3d@0.4.7` with `sculta`.
 
+### Inspect a three-way joint
+
+The [2020 three-way joint example](examples/basics/three-way-joint/README.md#three-way-joint) uses a spring clip and button head on one rail and a counterbored socket cap screw on the other. Run `python3 scripts/build_example.py three-way-joint` and open `build/three-way-joint/three-way-joint-en.html` to inspect the tool path and assembly order.
+
 ### Build the rack viewer and shop packages
 
 The optional packaging scripts require Python 3.10+. Install Chrome for automatic PDF export. The shop drawings use the published dimensions. Check them separately after changing geometry.
@@ -100,7 +106,7 @@ The optional packaging scripts require Python 3.10+. Install Chrome for automati
 python3 scripts/build_example.py storage-rack
 ```
 
-Open `build/storage-rack/rack-en.html` to inspect the rack and the clip installation. The same directory holds the three ZIP packages, STEP, GLB and Sculta files. See the [rack example](examples/furniture/storage_rack/README.md#nine-tier-storage-rack).
+Open `build/storage-rack/rack-en.html` to inspect the rack, all 40 corners and the shelf supports. The same directory holds the three ZIP packages, STEP, GLB and Sculta files. See the [rack example](examples/furniture/storage_rack/README.md#nine-tier-storage-rack).
 
 ### Build both desk versions
 

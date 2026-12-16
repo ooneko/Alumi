@@ -1,5 +1,28 @@
-# AR-710-F1 · 九层齐平储物架
+# AR-710-T1 · 九层齐平储物架，按 ../../basics/three-way-joint 的三向节点连接。
+# 2020 · OpenBuilds V-Slot · X × Y = 20 × 20 mm，沿 +Z 拉伸。
+# FreeCAD-library · Charles Fox (@charles-fox) · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/
+# https://github.com/FreeCAD/FreeCAD-library/blob/abe9eaf5243196137c68b25dda740b30dae6a423/Mechanical%20Parts/Profiles%20EN/OpenBuilds/V-Slot-20x20-100mm.stl
+# 提取 STL 端面并按毫米拉伸。
 units("mm")
+
+# 截面外轮廓，中心为 (0,0)。
+outline = [
+    (-4.58,-10), (-3.125,-8.545), (-3.125,-8.2), (-5.5,-8.2), (-5.5,-6.56066),
+    (-2.83934,-3.9), (2.83934,-3.9), (5.5,-6.56066), (5.5,-8.2), (3.125,-8.2),
+    (3.125,-8.545), (4.58,-10), (10,-10), (10,-4.58), (8.545,-3.125),
+    (8.2,-3.125), (8.2,-5.5), (6.56066,-5.5), (3.9,-2.83934), (3.9,2.83934),
+    (6.56066,5.5), (8.2,5.5), (8.2,3.125), (8.545,3.125), (10,4.58),
+    (10,10), (4.58,10), (3.125,8.545), (3.125,8.2), (5.5,8.2),
+    (5.5,6.56066), (2.83934,3.9), (-2.83934,3.9), (-5.5,6.56066), (-5.5,8.2),
+    (-3.125,8.2), (-3.125,8.545), (-4.58,10), (-10,10), (-10,4.58),
+    (-8.545,3.125), (-8.2,3.125), (-8.2,5.5), (-6.56066,5.5), (-3.9,2.83934),
+    (-3.9,-2.83934), (-6.56066,-5.5), (-8.2,-5.5), (-8.2,-3.125), (-8.545,-3.125),
+    (-10,-4.58), (-10,-10)
+]
+
+# 与三向角节点相同的 V 槽和 Ø4.2 芯孔。
+pilot = [(2.1*cos(i*pi/24),-2.1*sin(i*pi/24)) for i in range(48)]
+def stock(length) = extrude2d(outline,0,length,holes=[pilot])
 
 width = 710
 depth = 280
@@ -8,23 +31,79 @@ pitch = 262
 first = 32
 def level(i) = first + (i-1)*pitch
 
-# 2020 截面，槽口 6.2 mm，槽唇 1.8 mm，槽深 5.6 mm。
-outline = [
-    (-9.45,-10), (-3.1,-10), (-3.1,-8.2), (-5.6,-8.2), (-5.6,-6.9), (-3.1,-4.4),
-    (3.1,-4.4), (5.6,-6.9), (5.6,-8.2), (3.1,-8.2), (3.1,-10), (9.45,-10),
-    (10,-9.45), (10,-3.1), (8.2,-3.1), (8.2,-5.6), (6.9,-5.6), (4.4,-3.1),
-    (4.4,3.1), (6.9,5.6), (8.2,5.6), (8.2,3.1), (10,3.1), (10,9.45),
-    (9.45,10), (3.1,10), (3.1,8.2), (5.6,8.2), (5.6,6.9), (3.1,4.4),
-    (-3.1,4.4), (-5.6,6.9), (-5.6,8.2), (-3.1,8.2), (-3.1,10), (-9.45,10),
-    (-10,9.45), (-10,3.1), (-8.2,3.1), (-8.2,5.6), (-6.9,5.6), (-4.4,3.1),
-    (-4.4,-3.1), (-6.9,-5.6), (-8.2,-5.6), (-8.2,-3.1), (-10,-3.1), (-10,-9.45)
-]
-bore = [
-    (2.45,-0), (2.2635,-0.93757), (1.73241,-1.73241), (0.93757,-2.2635), (0,-2.45), (-0.93757,-2.2635),
-    (-1.73241,-1.73241), (-2.2635,-0.93757), (-2.45,-0), (-2.2635,0.93757), (-1.73241,1.73241), (-0.93757,2.2635),
-    (-0,2.45), (0.93757,2.2635), (1.73241,1.73241), (2.2635,0.93757)
-]
-def rail(length) = extrude2d(outline,0,length,holes=[bore]) | mat("Aluminium",color=(0.72,0.765,0.79),metallic=0.55,roughness=0.47)
+# X 穿柱杯头，Y 扳手孔通往槽内半圆头。柱底从脚垫上表面起算。
+lip = 1.8
+gaugeClip2020 = 1.2
+recess = 6.5
+capLength = 25
+buttonLength = 10
+xGrip = 20-recess
+yGrip = lip+gaugeClip2020
+holes = [(0,0,level(i)-5) for i in range(1,11)]
+_post = stock(height-5)
+    | cut(cyl(2.75,24,axis=x,segs=32),at=holes)
+    | cut(cyl(5,recess+1,axis=x,segs=40,at=(-10+(recess-1)/2,0,0)),at=holes)
+    | cut(cyl(2.1,24,axis=y,segs=32),at=holes)
+    | mat("Aluminium",color=(0.72,0.765,0.79),metallic=0.55,roughness=0.47)
+_rightPost = _post | rot(0,0,180)
+
+# 两端 M5 × 0.8。整架以螺纹包络代替螺旋牙，Ø5.16 只画内牙大径，禁止按此钻底孔。
+# 牙形与扳手路径见 ../../basics/three-way-joint/model.sculta。
+def tapped(length,reach) = stock(length)
+    | cut(cyl(2.58,reach+1,segs=32),at=[(0,0,(reach-1)/2),(0,0,length-(reach-1)/2)])
+    | mat("Aluminium",color=(0.72,0.765,0.79),metallic=0.55,roughness=0.47)
+_beam = tapped(width-40,15.2) | rot(0,90,0)
+_side = tapped(depth-40,10.4) | rot(-90,0,0)
+
+# 双钩扣件沿用 assets/hardware/connectors/Clip2020.sculta 的轮廓构造。
+# 沿用图 9291 的自由形状，未模拟受压变形。
+spanClip2020 = 19
+riseClip2020 = 4.7
+bandClip2020 = 5
+gapClip2020 = 0.38
+
+# 在 XZ 截面画右钩。外半径 r 取总高的一半，中心半径为 r-t/2。
+# 末端半圆与直段相切。reach 从外侧最宽处量到钩尖最内侧。
+def angleClip2020(u,v,r) = pi+atan2(v,u)-acos(r/sqrt(u*u+v*v))
+def arcClip2020(x,z,r,a,b,n) = [(x+r*cos(a+(b-a)*i/n),z+r*sin(a+(b-a)*i/n)) for i in range(n)]
+def pathClip2020(x,r,t,a,tx,tz) = (arcClip2020(x,r,r,-pi/2,pi/2,16)
+    + arcClip2020(x,r,r,pi/2,a,6) + [(x+r*cos(a),r+r*sin(a))]
+    + arcClip2020(tx,tz,t/2,a,pi,6) + arcClip2020(tx,tz,t/2,pi,a+pi,6)
+    + [(tx-t/2*cos(a),tz-t/2*sin(a))]
+    + arcClip2020(x,r,r-t,a,-pi/2,20) + [(x,t),(x-0.4,t),(x-0.4,0)])
+def hookClip2020(x,r,t,tx,tz) = extrude2d(pathClip2020(x,r,t,angleClip2020(x-tx,r-tz,r-t/2),tx,tz),-bandClip2020/2,bandClip2020/2)
+    | rot(90,0,0)
+def curlClip2020(reach) = hookClip2020((spanClip2020-riseClip2020)/2,riseClip2020/2,gaugeClip2020,spanClip2020/2-reach+gaugeClip2020/2,1.5*gaugeClip2020+gapClip2020)
+
+# 只有中间一段板料卷起，两边保留平肩。孔口倒角为估值。
+def makeClip2020(flat,depth,d,reach) = box(flat,depth,gaugeClip2020,z0=0)
+    | bevel(vertical,0.28,segs=5)
+    | cut(box(riseClip2020,bandClip2020,gaugeClip2020+2),at=[(spanClip2020/2,0,gaugeClip2020/2),(-spanClip2020/2,0,gaugeClip2020/2)])
+    | add(curlClip2020(reach))
+    | add(curlClip2020(reach) | mirror(x))
+    | cut(revolve([(0,-1),(d/2+0.16,-1),(d/2+0.16,0),(d/2,0.16),(d/2,gaugeClip2020-0.16),(d/2+0.16,gaugeClip2020),(d/2+0.16,gaugeClip2020+1),(0,gaugeClip2020+1)],segs=32))
+
+# 以梁端为原点，螺杆沿 +Z，装配时转到 X 或 Y。
+def shank(length,grip) = cyl(2.5,length+0.15,z0=-grip-0.15,segs=32)
+_cap = revolve([(0,0),(4.1,0),(4.25,0.15),(4.25,4.8),(4.05,5),(0,5)],segs=32)
+    | cut(cyl(4/sqrt(3),3.5,segs=6,z0=2.5))
+    | rot(180,0,0) | move(0,0,-xGrip)
+    | add(shank(capLength,xGrip))
+    | mat("Cap",color=(0.08,0.32,0.38),metallic=0.43,roughness=0.31)
+_button = revolve([(0,0),(4.6,0),(4.75,0.15),(4.75,0.38),(4.57,0.88),
+                   (4.22,1.43),(3.76,1.93),(3.22,2.34),(2.61,2.62),(2.04,2.75),(0,2.75)],segs=32)
+    | cut(cyl(3/sqrt(3),2.6,segs=6,z0=1.15))
+    | rot(180,0,0) | move(0,0,-yGrip)
+    | add(shank(buttonLength,yGrip))
+    | mat("Button",color=(0.23,0.33,0.51),metallic=0.44,roughness=0.29)
+
+# 母件按左前角定向。后端与右端分别绕竖轴转 180°。
+_clipF = makeClip2020(16.7,10.2,6.4,6.3) | rot(0,-90,0) | rot(0,0,-90) | move(0,-yGrip,0) | mat("Spring",color=(0.95,0.46,0.11),metallic=0.44,roughness=0.33)
+_clipB = _clipF | rot(0,0,180)
+_buttonF = _button | rot(-90,0,0)
+_buttonB = _buttonF | rot(0,0,180)
+_capL = _cap | rot(0,90,0)
+_capR = _capL | rot(0,0,180)
 
 # 托件截面。横坐标自前梁内表面向架内，纵坐标向上。
 seatOutline = [
@@ -40,9 +119,6 @@ right = width - 10
 front = 10
 back = depth - 10
 _pad = box(20,20,5,z0=0) | mat("Pad",color=(0.16,0.2,0.22),metallic=0.04,roughness=0.47)
-_post = rail(height-5)
-_side = rail(depth-40) | rot(-90,0,0)
-_beam = rail(width-40) | rot(0,90,0)
 _deck = box(width-42,depth-44,12) | mat("Birch",color=(0.83,0.685,0.495),metallic=0.04,roughness=0.47)
 _rearSeat = _seat | rot(0,0,180)
 
@@ -52,15 +128,27 @@ Post_LF = _post | move(left,front,5)
 Pad_LB = _pad | move(left,back,0)
 Post_LB = _post | move(left,back,5)
 Pad_RF = _pad | move(right,front,0)
-Post_RF = _post | move(right,front,5)
+Post_RF = _rightPost | move(right,front,5)
 Pad_RB = _pad | move(right,back,0)
-Post_RB = _post | move(right,back,5)
+Post_RB = _rightPost | move(right,back,5)
 
 z01 = level(1)
 Side_01_L = _side | move(left,20,z01)
 Side_01_R = _side | move(right,20,z01)
 Beam_01_F = _beam | move(20,front,z01)
 Beam_01_B = _beam | move(20,back,z01)
+ClipY_01_LF = _clipF | move(left,20,z01)
+ButtonY_01_LF = _buttonF | move(left,20,z01)
+CapX_01_LF = _capL | move(20,front,z01)
+ClipY_01_LB = _clipB | move(left,depth-20,z01)
+ButtonY_01_LB = _buttonB | move(left,depth-20,z01)
+CapX_01_LB = _capL | move(20,back,z01)
+ClipY_01_RF = _clipF | move(right,20,z01)
+ButtonY_01_RF = _buttonF | move(right,20,z01)
+CapX_01_RF = _capR | move(width-20,front,z01)
+ClipY_01_RB = _clipB | move(right,depth-20,z01)
+ButtonY_01_RB = _buttonB | move(right,depth-20,z01)
+CapX_01_RB = _capR | move(width-20,back,z01)
 Seat_01_FL = _seat | move(100,20,z01)
 Seat_01_FC = _seat | move(width/2,20,z01)
 Seat_01_FR = _seat | move(width-100,20,z01)
@@ -74,6 +162,18 @@ Side_02_L = _side | move(left,20,z02)
 Side_02_R = _side | move(right,20,z02)
 Beam_02_F = _beam | move(20,front,z02)
 Beam_02_B = _beam | move(20,back,z02)
+ClipY_02_LF = _clipF | move(left,20,z02)
+ButtonY_02_LF = _buttonF | move(left,20,z02)
+CapX_02_LF = _capL | move(20,front,z02)
+ClipY_02_LB = _clipB | move(left,depth-20,z02)
+ButtonY_02_LB = _buttonB | move(left,depth-20,z02)
+CapX_02_LB = _capL | move(20,back,z02)
+ClipY_02_RF = _clipF | move(right,20,z02)
+ButtonY_02_RF = _buttonF | move(right,20,z02)
+CapX_02_RF = _capR | move(width-20,front,z02)
+ClipY_02_RB = _clipB | move(right,depth-20,z02)
+ButtonY_02_RB = _buttonB | move(right,depth-20,z02)
+CapX_02_RB = _capR | move(width-20,back,z02)
 Seat_02_FL = _seat | move(100,20,z02)
 Seat_02_FC = _seat | move(width/2,20,z02)
 Seat_02_FR = _seat | move(width-100,20,z02)
@@ -87,6 +187,18 @@ Side_03_L = _side | move(left,20,z03)
 Side_03_R = _side | move(right,20,z03)
 Beam_03_F = _beam | move(20,front,z03)
 Beam_03_B = _beam | move(20,back,z03)
+ClipY_03_LF = _clipF | move(left,20,z03)
+ButtonY_03_LF = _buttonF | move(left,20,z03)
+CapX_03_LF = _capL | move(20,front,z03)
+ClipY_03_LB = _clipB | move(left,depth-20,z03)
+ButtonY_03_LB = _buttonB | move(left,depth-20,z03)
+CapX_03_LB = _capL | move(20,back,z03)
+ClipY_03_RF = _clipF | move(right,20,z03)
+ButtonY_03_RF = _buttonF | move(right,20,z03)
+CapX_03_RF = _capR | move(width-20,front,z03)
+ClipY_03_RB = _clipB | move(right,depth-20,z03)
+ButtonY_03_RB = _buttonB | move(right,depth-20,z03)
+CapX_03_RB = _capR | move(width-20,back,z03)
 Seat_03_FL = _seat | move(100,20,z03)
 Seat_03_FC = _seat | move(width/2,20,z03)
 Seat_03_FR = _seat | move(width-100,20,z03)
@@ -100,6 +212,18 @@ Side_04_L = _side | move(left,20,z04)
 Side_04_R = _side | move(right,20,z04)
 Beam_04_F = _beam | move(20,front,z04)
 Beam_04_B = _beam | move(20,back,z04)
+ClipY_04_LF = _clipF | move(left,20,z04)
+ButtonY_04_LF = _buttonF | move(left,20,z04)
+CapX_04_LF = _capL | move(20,front,z04)
+ClipY_04_LB = _clipB | move(left,depth-20,z04)
+ButtonY_04_LB = _buttonB | move(left,depth-20,z04)
+CapX_04_LB = _capL | move(20,back,z04)
+ClipY_04_RF = _clipF | move(right,20,z04)
+ButtonY_04_RF = _buttonF | move(right,20,z04)
+CapX_04_RF = _capR | move(width-20,front,z04)
+ClipY_04_RB = _clipB | move(right,depth-20,z04)
+ButtonY_04_RB = _buttonB | move(right,depth-20,z04)
+CapX_04_RB = _capR | move(width-20,back,z04)
 Seat_04_FL = _seat | move(100,20,z04)
 Seat_04_FC = _seat | move(width/2,20,z04)
 Seat_04_FR = _seat | move(width-100,20,z04)
@@ -113,6 +237,18 @@ Side_05_L = _side | move(left,20,z05)
 Side_05_R = _side | move(right,20,z05)
 Beam_05_F = _beam | move(20,front,z05)
 Beam_05_B = _beam | move(20,back,z05)
+ClipY_05_LF = _clipF | move(left,20,z05)
+ButtonY_05_LF = _buttonF | move(left,20,z05)
+CapX_05_LF = _capL | move(20,front,z05)
+ClipY_05_LB = _clipB | move(left,depth-20,z05)
+ButtonY_05_LB = _buttonB | move(left,depth-20,z05)
+CapX_05_LB = _capL | move(20,back,z05)
+ClipY_05_RF = _clipF | move(right,20,z05)
+ButtonY_05_RF = _buttonF | move(right,20,z05)
+CapX_05_RF = _capR | move(width-20,front,z05)
+ClipY_05_RB = _clipB | move(right,depth-20,z05)
+ButtonY_05_RB = _buttonB | move(right,depth-20,z05)
+CapX_05_RB = _capR | move(width-20,back,z05)
 Seat_05_FL = _seat | move(100,20,z05)
 Seat_05_FC = _seat | move(width/2,20,z05)
 Seat_05_FR = _seat | move(width-100,20,z05)
@@ -126,6 +262,18 @@ Side_06_L = _side | move(left,20,z06)
 Side_06_R = _side | move(right,20,z06)
 Beam_06_F = _beam | move(20,front,z06)
 Beam_06_B = _beam | move(20,back,z06)
+ClipY_06_LF = _clipF | move(left,20,z06)
+ButtonY_06_LF = _buttonF | move(left,20,z06)
+CapX_06_LF = _capL | move(20,front,z06)
+ClipY_06_LB = _clipB | move(left,depth-20,z06)
+ButtonY_06_LB = _buttonB | move(left,depth-20,z06)
+CapX_06_LB = _capL | move(20,back,z06)
+ClipY_06_RF = _clipF | move(right,20,z06)
+ButtonY_06_RF = _buttonF | move(right,20,z06)
+CapX_06_RF = _capR | move(width-20,front,z06)
+ClipY_06_RB = _clipB | move(right,depth-20,z06)
+ButtonY_06_RB = _buttonB | move(right,depth-20,z06)
+CapX_06_RB = _capR | move(width-20,back,z06)
 Seat_06_FL = _seat | move(100,20,z06)
 Seat_06_FC = _seat | move(width/2,20,z06)
 Seat_06_FR = _seat | move(width-100,20,z06)
@@ -139,6 +287,18 @@ Side_07_L = _side | move(left,20,z07)
 Side_07_R = _side | move(right,20,z07)
 Beam_07_F = _beam | move(20,front,z07)
 Beam_07_B = _beam | move(20,back,z07)
+ClipY_07_LF = _clipF | move(left,20,z07)
+ButtonY_07_LF = _buttonF | move(left,20,z07)
+CapX_07_LF = _capL | move(20,front,z07)
+ClipY_07_LB = _clipB | move(left,depth-20,z07)
+ButtonY_07_LB = _buttonB | move(left,depth-20,z07)
+CapX_07_LB = _capL | move(20,back,z07)
+ClipY_07_RF = _clipF | move(right,20,z07)
+ButtonY_07_RF = _buttonF | move(right,20,z07)
+CapX_07_RF = _capR | move(width-20,front,z07)
+ClipY_07_RB = _clipB | move(right,depth-20,z07)
+ButtonY_07_RB = _buttonB | move(right,depth-20,z07)
+CapX_07_RB = _capR | move(width-20,back,z07)
 Seat_07_FL = _seat | move(100,20,z07)
 Seat_07_FC = _seat | move(width/2,20,z07)
 Seat_07_FR = _seat | move(width-100,20,z07)
@@ -152,6 +312,18 @@ Side_08_L = _side | move(left,20,z08)
 Side_08_R = _side | move(right,20,z08)
 Beam_08_F = _beam | move(20,front,z08)
 Beam_08_B = _beam | move(20,back,z08)
+ClipY_08_LF = _clipF | move(left,20,z08)
+ButtonY_08_LF = _buttonF | move(left,20,z08)
+CapX_08_LF = _capL | move(20,front,z08)
+ClipY_08_LB = _clipB | move(left,depth-20,z08)
+ButtonY_08_LB = _buttonB | move(left,depth-20,z08)
+CapX_08_LB = _capL | move(20,back,z08)
+ClipY_08_RF = _clipF | move(right,20,z08)
+ButtonY_08_RF = _buttonF | move(right,20,z08)
+CapX_08_RF = _capR | move(width-20,front,z08)
+ClipY_08_RB = _clipB | move(right,depth-20,z08)
+ButtonY_08_RB = _buttonB | move(right,depth-20,z08)
+CapX_08_RB = _capR | move(width-20,back,z08)
 Seat_08_FL = _seat | move(100,20,z08)
 Seat_08_FC = _seat | move(width/2,20,z08)
 Seat_08_FR = _seat | move(width-100,20,z08)
@@ -165,6 +337,18 @@ Side_09_L = _side | move(left,20,z09)
 Side_09_R = _side | move(right,20,z09)
 Beam_09_F = _beam | move(20,front,z09)
 Beam_09_B = _beam | move(20,back,z09)
+ClipY_09_LF = _clipF | move(left,20,z09)
+ButtonY_09_LF = _buttonF | move(left,20,z09)
+CapX_09_LF = _capL | move(20,front,z09)
+ClipY_09_LB = _clipB | move(left,depth-20,z09)
+ButtonY_09_LB = _buttonB | move(left,depth-20,z09)
+CapX_09_LB = _capL | move(20,back,z09)
+ClipY_09_RF = _clipF | move(right,20,z09)
+ButtonY_09_RF = _buttonF | move(right,20,z09)
+CapX_09_RF = _capR | move(width-20,front,z09)
+ClipY_09_RB = _clipB | move(right,depth-20,z09)
+ButtonY_09_RB = _buttonB | move(right,depth-20,z09)
+CapX_09_RB = _capR | move(width-20,back,z09)
 Seat_09_FL = _seat | move(100,20,z09)
 Seat_09_FC = _seat | move(width/2,20,z09)
 Seat_09_FR = _seat | move(width-100,20,z09)
@@ -178,3 +362,15 @@ Side_10_L = _side | move(left,20,z10)
 Side_10_R = _side | move(right,20,z10)
 Beam_10_F = _beam | move(20,front,z10)
 Beam_10_B = _beam | move(20,back,z10)
+ClipY_10_LF = _clipF | move(left,20,z10)
+ButtonY_10_LF = _buttonF | move(left,20,z10)
+CapX_10_LF = _capL | move(20,front,z10)
+ClipY_10_LB = _clipB | move(left,depth-20,z10)
+ButtonY_10_LB = _buttonB | move(left,depth-20,z10)
+CapX_10_LB = _capL | move(20,back,z10)
+ClipY_10_RF = _clipF | move(right,20,z10)
+ButtonY_10_RF = _buttonF | move(right,20,z10)
+CapX_10_RF = _capR | move(width-20,front,z10)
+ClipY_10_RB = _clipB | move(right,depth-20,z10)
+ButtonY_10_RB = _buttonB | move(right,depth-20,z10)
+CapX_10_RB = _capR | move(width-20,back,z10)

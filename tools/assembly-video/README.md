@@ -15,7 +15,7 @@ The commands above render the two 21-second videos. Both cases use the same orig
 
 # 九层储物架装配演示
 
-从仓库根目录执行以下命令。渲染器读取 Sculta 生成的 `show.glb` 和同目录的 `joint.glb`。后者是横梁与层板托的剖面特写。所有部件按编号取自 AR-710-F1 的固定尺寸模型。
+从仓库根目录执行以下命令。渲染器读取 Sculta 生成的 `show.glb` 和同目录的 `joint.glb`。后者是横梁与层板托的剖面特写。所有部件按编号取自 AR-710-T1 的固定尺寸模型。
 
 ```sh
 python3 scripts/build_example.py storage-rack

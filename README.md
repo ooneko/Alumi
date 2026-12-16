@@ -6,7 +6,7 @@
 
 宽 720 mm、深 300 mm 的空位，能放下 18 个纸箱吗？这套九层储物架用 44 根 2020 铝型材，每层放两箱。架子装好以后再装层板托，9 块桦木层板直接搁上去，正反面都不用打孔。
 
-[下载三维预览](https://github.com/ooneko/Alumi/releases/download/v0.2.0/rack-zh.html) · [39 秒安装视频](https://github.com/ooneko/Alumi/releases/download/v0.2.0/alumi-rack-zh.mp4) · [下载 STEP 和 Sculta 模型](https://github.com/ooneko/Alumi/releases/download/v0.2.0/rack-cad.zip) · [快速上手](#快速上手)
+[当前 T1 模型与加工说明](examples/furniture/storage_rack/README.md) · [旧版 F1 三维预览](https://github.com/ooneko/Alumi/releases/download/v0.2.0/rack-zh.html) · [39 秒安装视频](https://github.com/ooneko/Alumi/releases/download/v0.2.0/alumi-rack-zh.mp4) · [下载 STEP 和 Sculta 模型](https://github.com/ooneko/Alumi/releases/download/v0.2.0/rack-cad.zip) · [快速上手](#快速上手)
 
 ## 1. 像老手一样画，连取箱的空隙也留好
 
@@ -34,7 +34,9 @@
 
 ## 3. 画好就能分单，两家商家各拿一份
 
-型材厂要切 4 根立柱、20 根前后梁和 20 根侧梁，成品净长共 27.78 m。板材厂只需按封边后尺寸开料。图纸和 Excel 都印有 **AR-710-F1**，方便对版。
+当前[储物架示例](examples/furniture/storage_rack/README.md)为 **AR-710-T1**。40 个柱角都采用[三向节点](examples/basics/three-way-joint/README.md)，侧梁用双钩扣件和半圆头，前后梁用穿柱杯头。请用下方构建命令生成 T1 的加工包，在「梁柱连接」中检查装配顺序。
+
+以下截图和下载链接保留的是旧版 F1，型材截面与梁柱孔位不同。型材厂要切 4 根立柱、20 根前后梁和 20 根侧梁，成品净长共 27.78 m。板材厂只需按封边后尺寸开料。图纸和 Excel 都印有 **AR-710-F1**，方便对版。
 
 ![两张加工单分别列出 2020 型材下料、54 只后装层板托和 9 块无孔层板](docs/demo/rack-shops-zh.png)
 
@@ -43,7 +45,7 @@
 | 铝型材厂 | 逐根下料、层板托配合图和配件清单。80 处梁端按内置接头实物确认加工要求 | [铝型材包](https://github.com/ooneko/Alumi/releases/download/v0.2.0/extrusions.zip) |
 | 板材厂 | 9 块 668 × 236 × 12 mm 桦木多层板、封边要求、无孔外轮廓 DXF | [板材包](https://github.com/ooneko/Alumi/releases/download/v0.2.0/panels.zip) |
 
-把对应的 ZIP 发给商家询价。批量开料前先试装一层，核实槽口、接头、托件卡合和封边后的板厚。
+询价时请按同一版号选择文件。批量开料前先试装一层，核实槽口、接头、托件卡合和封边后的板厚。
 
 ## 4. 到家装好框架，层板直接搁上去
 
@@ -92,6 +94,10 @@ npx --yes sculta-3d@0.4.7 eval --strict --scene --out model.step --out model.glb
 
 最后一个路径可换成[角码书桌](examples/furniture/desk/angle.sculta)、[攻丝书桌](examples/furniture/desk/tap.sculta)或[工作台](examples/basics/bench/model.sculta)。已安装命令行工具时，直接把 `npx --yes sculta-3d@0.4.7` 换成 `sculta`。
 
+### 先看三根型材怎样连接
+
+[2020 三向直角节点](examples/basics/three-way-joint/README.md)用双钩弹性扣件和半圆头螺丝固定侧梁，再用杯头螺丝穿柱锁入横梁。运行 `python3 scripts/build_example.py three-way-joint`，打开 `build/three-way-joint/three-way-joint-zh.html`，可以分步查看扳手通道、平底沉孔和两颗螺丝的位置。
+
 ### 生成储物架交互预览和加工包
 
 打包需要 Python 3.10+，安装 Chrome 后可自动导出 PDF。配套加工图按案例原尺寸编制，修改几何后需单独复核。
@@ -100,7 +106,7 @@ npx --yes sculta-3d@0.4.7 eval --strict --scene --out model.step --out model.glb
 python3 scripts/build_example.py storage-rack
 ```
 
-打开 `build/storage-rack/rack-zh.html` 看整架和托件装拆。两套厂商包、组装包、STEP、GLB 和 Sculta 脚本保存在同一目录。详见[九层储物架案例](examples/furniture/storage_rack/README.md)。
+打开 `build/storage-rack/rack-zh.html` 看整架、40 个梁柱节点和托件装拆。两套厂商包、组装包、STEP、GLB 和 Sculta 脚本保存在同一目录。详见[九层储物架案例](examples/furniture/storage_rack/README.md)。
 
 ### 重建两版书桌
 

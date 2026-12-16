@@ -1,21 +1,23 @@
-"""Alumi AR-710-F1 — build three independent shop packs for the flush-shelf rack."""
+"""Alumi AR-710-T1 — build three independent shop packs for the flush-shelf rack."""
 
 from sheets import ACC, AL, INK, LINE, PAPER, Sheet
 
-ISSUE = "AR-710-F1"
+ISSUE = "AR-710-T1"
 LEVELS = range(1, 11)
 Z = [32 + 262 * i for i in range(10)]
 CENTERS = (80, 335, 590)
 WOOD = "#f2d1a4"
 SEAT = "#eb8b46"
 CUTS = [
-    ["Post", "通高立柱", "2020", 2395, 4, 9580, "柱底另装 5 mm 脚垫"],
-    ["Beam", "前、后横梁", "2020", 670, 20, 13400, "每框 2 根，含顶框"],
-    ["Side", "左、右侧梁", "2020", 240, 20, 4800, "每框 2 根，含顶框"],
+    ["Post", "通高立柱", "2020", 2395, 4, 9580, "每柱 10 组交叉孔，孔位见 E03 / A05"],
+    ["Beam", "前、后横梁", "2020", 670, 20, 13400, "两端攻 M5 × 0.8，含顶框"],
+    ["Side", "左、右侧梁", "2020", 240, 20, 4800, "两端攻 M5 × 0.8，含顶框"],
 ]
 HARDWARE = [
     ["Pad", "防滑脚垫", "20 × 20 × 5", 4, "只", "硬质，实测压缩厚度"],
-    ["梁端", "内置连接件", "按实物选型", 80, "处", "含紧固件，正交不干涉"],
+    ["ClipY", "双钩弹性扣件", "2020，光孔 Ø6.4，厚 1.2", 40, "只", "侧梁端，双钩朝向侧梁"],
+    ["ButtonY", "半圆头内六角螺丝", "M5 × 10，螺距 0.8", 40, "颗", "穿扣件拧入侧梁，3 mm 扳手"],
+    ["CapX", "杯头内六角螺丝", "M5 × 25，螺距 0.8", 40, "颗", "穿柱拧入前后梁，4 mm 扳手"],
     [
         "Seat",
         "后装式层板托",
@@ -104,7 +106,7 @@ def extrusion_page():
     g.note(
         48,
         207,
-        "均为 20 × 20 方型材，端面直角切断。表内不含锯缝及修边。确认截面、合金状态、表面处理和长度公差后先制样。",
+        "均为 20 × 20 V 槽型材，芯孔 Ø4.2，端面直角切断。表内不含锯缝及修边。确认截面、合金状态、表面处理和长度公差后先制样。",
     )
     g.table(48, 237, [140, 208, 134, 170, 99, 163, 430], CUT_HEAD, CUTS, 48)
     for i, (key, label, _, length, *_) in enumerate(CUTS):
@@ -122,13 +124,75 @@ def extrusion_page():
     )
     g.warn(
         893,
-        "内置接头型号待确认。未批准配套件孔图前，不预钻、不攻丝。两根正交梁须在同一标高试装并验证工具空间。",
+        "参照 E03 核对 40 组交叉孔与 80 处梁端攻丝。沉孔只在左右外侧加工，按样件复核后再批量加工。",
     )
     return g
 
 
-def detail(g, profile):
-    # Front rail side section in local (depth, height) coordinates. T-slot throat 6.2 is illustrative.
+# 成品柱底为加工基准，现场梁心标高包含脚垫。
+HOLE_HEAD = ["框号", "距柱底 mm", "距柱顶 mm", "梁心离地 mm"]
+HOLE_ROWS = [[f"{i:02d}", z - 5, 2400 - z, z] for i, z in zip(LEVELS, Z)]
+PROCESS = [
+    ["截面", "V 槽 2020，槽喉 6.25，槽唇 1.8，芯孔 Ø4.2。先核型材和扣件实物。"],
+    ["X 柱孔", "左右柱分别从左、右外侧加工。面宽居中，Ø5.5 通孔，同轴 Ø10 平底沉孔深 6.5，共 40 组。"],
+    ["Y 柱孔", "前后柱分别从前、后外侧开 Ø4.2 扳手通孔，面宽居中，与 X 孔同高，共 40 孔。"],
+    ["梁端", "20 根横梁、20 根侧梁，两端芯孔攻 M5 × 0.8，共 80 端。横梁名义入牙 11.5，侧梁 7。"],
+    ["试装", "先锁侧梁半圆头，退出扳手，再穿柱锁杯头。核实有效牙深、沉孔承压面和交叉孔剩余截面。"],
+]
+
+
+def connection_page(role, code):
+    g = Page(role, code, "三向节点    /    立柱交叉孔与梁端攻丝")
+    g.label(48, 169, "四柱共用孔位    /    每柱 10 组，节距 262")
+    g.table(48, 199, [85, 145, 145, 156], HOLE_HEAD, HOLE_ROWS, 42)
+    g.note(48, 702, "柱长 2395。从成品柱底量起，脚垫厚 5 另计。")
+    g.note(48, 741, "两孔均在各自面宽中线，距侧边 10。")
+    g.note(48, 780, "左柱向左沉孔，右柱向右沉孔，切勿做反。")
+    g.note(48, 819, "前柱从前面穿扳手，后柱从后面穿扳手。")
+    g.label(626, 169, "左前柱俯视    /    两梁同高，槽形与螺纹简化")
+    # 沿两孔中心切开，用颜色区分安装好的两颗螺丝及光孔扣件。
+    x, y, k = 850, 448, 11
+
+    def box(x0, y0, x1, y1, color):
+        g.rect(x + k*x0, y - k*y1, (x1-x0)*k, (y1-y0)*k, color, INK, 1)
+
+    box(-10, -10, 10, 10, AL)
+    box(10, -10, 37, 10, PAPER)
+    box(-10, 10, 10, 21, PAPER)
+    box(-2.1, -10, 2.1, 3.9, "white")
+    box(-5.5, 3.9, 5.5, 8.2, "white")
+    box(-3.125, 8.2, 3.125, 10, "white")
+    box(-10, -2.75, 10, 2.75, "white")
+    box(-10, -5, -3.5, 5, "white")
+    box(-8.5, -4.25, -3.5, 4.25, ACC)
+    box(-3.5, -2.5, 21.5, 2.5, ACC)
+    box(-5.1, 7, -3.2, 8.2, SEAT)
+    box(3.2, 7, 5.1, 8.2, SEAT)
+    box(-2.5, 7, 2.5, 17, "#48618e")
+    g.polygon([(x+a*k, y-b*k) for a,b in [
+        (-4.75, 7), (-4.5, 6), (-3.6, 5), (-2, 4.25),
+        (2, 4.25), (3.6, 5), (4.5, 6), (4.75, 7)
+    ]], "#48618e")
+    g.line(646, y, 1290, y, INK, 1, "7 5")
+    g.line(x, 190, x, 593, INK, 1, "7 5")
+    g.txt(630, 429, "X  杯头 →", 17, ACC, 650)
+    g.txt(980, 242, "Y  侧梁长 240", 18, INK, 650)
+    g.txt(1160, 397, "横梁长 670", 17, INK, 650, "middle")
+    g.txt(865, 595, "↑  扳手从前面伸入", 17, INK, 650)
+    g.line(900, 364, 977, 298, RED)
+    g.txt(987, 303, "双钩扣件  /  光孔 Ø6.4", 17, RED, 650)
+    g.line(782, 502, 703, 552, ACC)
+    g.txt(625, 579, "沉孔深 6.5", 17, ACC, 650)
+    g.note(626, 652, "Y   Ø4.2 扳手通孔。侧梁两端预装双钩扣件与 M5 × 10 半圆头。")
+    g.note(626, 693, "X   Ø5.5 通孔，外侧 Ø10 平底沉孔深 6.5。用 M5 × 25 杯头穿柱。")
+    g.note(626, 734, "两向梁端均攻 M5 × 0.8。名义入梁 X 向 11.5、Y 向 7，另留引牙余量。")
+    g.note(626, 775, "先锁 Y，退出 3 mm 扳手，再用 4 mm 扳手锁 X。返拆时先退杯头。")
+    g.note(626, 816, "背撑端件和墙固件须避开交叉孔及工具路径，先合框，后装附件。")
+    g.warn(899, "先试装一个闭合框。核实槽唇、芯孔、有效牙深、交叉孔剩余截面及沉孔承压面。原 Ø4.9 芯孔型材不可直接套用。")
+    return g
+
+
+def detail(g, profile, outline):
     x, y, k = 386, 432, 14
 
     def p(a, b):
@@ -138,34 +202,17 @@ def detail(g, profile):
         g.polygon([p(*pt) for pt in verts], color)
 
     g.label(48, 171, "前梁截面    /    后装式层板托宽 24、出挑 24    /    后梁镜像安装")
-    poly(
-        [
-            (-20, -10),
-            (0, -10),
-            (0, -3.1),
-            (-1.8, -3.1),
-            (-1.8, -5.6),
-            (-3.1, -5.6),
-            (-5.6, -3.1),
-            (-5.6, 3.1),
-            (-3.1, 5.6),
-            (-1.8, 5.6),
-            (-1.8, 3.1),
-            (0, 3.1),
-            (0, 10),
-            (-20, 10),
-        ],
-        AL,
-    )
+    poly([(a - 10, b) for a, b in outline], AL)
+    g.dot(*p(-10, 0), 2.1 * k, "white", INK)
     # Interface sketch. The actual head, catch and heel must follow the purchased component.
     poly(profile, SEAT)
     g.body.append(
         f'<rect x="{x - 6 * k}" y="{y - 4 * k}" width="{7 * k}" height="{8 * k}" stroke="{RED}" stroke-width="2" stroke-dasharray="7 4" fill="#ffefe2" fill-opacity="0.12"/>'
     )
-    g.line(*p(-3, 3), *p(-10, 6), RED, 1.2)
-    g.txt(*p(-12, 6), "卡头", 16, RED, 650)
+    g.line(*p(-3, 3), *p(-7, 11), RED, 1.2)
+    g.txt(*p(-8, 11.2), "卡头", 16, RED, 650)
     g.rect(*p(2, 10), 28 * k, 12 * k, WOOD)
-    g.txt(*p(-17, -0.5), "2020 前梁", 19, INK, 650)
+    g.txt(*p(-20, -12.5), "2020 前梁", 19, INK, 650)
     g.txt(*p(10, 4.1), "桦木层板厚 12", 19, INK, 650)
     g.line(78, 292, 853, 292, ACC, 1, "10 4")
     g.dim(292, 460, 806, 39, "12", True)
@@ -174,7 +221,7 @@ def detail(g, profile):
     g.txt(330, 600, "靠脚贴梁", 17, RED, 600, "end")
     g.line(408, 460, 722, 460, ACC, 2.8)
     g.txt(106, 254, "梁顶与板面齐平，层板直接搁放", 18, ACC, 600)
-    g.note(48, 675, "示意槽口 6.2，虚线区为卡头接口。以实物核对卡头、槽唇和靠脚配合。")
+    g.note(48, 675, "V 槽喉宽 6.25，虚线区为卡头接口。以实物核对卡头、槽唇和靠脚配合。")
     g.label(912, 213, "安装动作    /    沿梁长 X 轴观察")
     # Sketch the entering angle from the side. No shelf is present while the support turns.
     g.rect(950, 266, 74, 134, AL, INK)
@@ -329,7 +376,7 @@ def assembly_page():
         [153, 203, 301, 94, 105, 488],
         HARD_HEAD,
         HARDWARE + [["墙固", "刚性墙固组件", "按墙距及基层实测选型", 4, "处", "必选，左右后柱各 2 处"]],
-        43,
+        37,
     )
     g.note(
         48,
@@ -339,11 +386,11 @@ def assembly_page():
     steps = [
         (
             "试装一层",
-            "先核对型材截面与接头，试装一个闭合层框，检查正交梁端、槽口、卡头、靠脚及安装净空。",
+            "按 A05 试装一框。侧梁两端预装双钩扣件和半圆头，双钩朝向梁端，从柱顶同时滑入两根立柱。",
         ),
         (
             "组装骨架",
-            "使用临时支撑与夹具，按 A01 装脚垫并逐框组装。检查对角线、垂直度与前后槽向，按供应商扭矩紧固。",
+            "临时支稳。从底框起先锁两侧全部半圆头，抽出扳手，再装前后梁及杯头。校方、紧固，装脚垫。",
         ),
         (
             "安装墙固",
@@ -373,7 +420,7 @@ def assembly_page():
     return g
 
 
-def packages(profile):
+def packages(profile, outline):
     """按图号整理三套清单和图纸。托件轮廓取自 Sculta 模型。"""
     tags = [
         [f"Post_{pos}", 2395, t]
@@ -393,6 +440,8 @@ def packages(profile):
     assert len(tags) == 44 and sum(r[1] for r in tags) == 27780
     cuts = ("型材下料", CUT_HEAD, CUTS)
     ids = ("逐根编号", ["杆号", "成品长度 mm", "位置"], tags)
+    holes = ("立柱孔位", HOLE_HEAD, HOLE_ROWS)
+    process = ("连接工艺", ["工序", "要求 mm"], PROCESS)
     hw = ("五金单独报价", HARD_HEAD, HARDWARE)
     panel = ("层板规格", PANEL_HEAD, [BOARD])
     return [
@@ -402,6 +451,8 @@ def packages(profile):
             [
                 cuts,
                 ids,
+                holes,
+                process,
                 hw,
                 (
                     "待核工艺",
@@ -413,7 +464,7 @@ def packages(profile):
                         ],
                         [
                             "梁端",
-                            "80 处为位置数，内置接头与紧固件须按实物试装。未批准孔图前不钻孔、不攻丝。",
+                            "40 组三向节点，按连接工艺与立柱孔位表试装。整架螺纹按包络示意，加工按 M5 × 0.8 螺纹要求。",
                         ],
                         [
                             "层板托",
@@ -421,14 +472,15 @@ def packages(profile):
                         ],
                         [
                             "报价",
-                            "槽口示意 6.2。托面比 8 mm 参考款降低 4 mm，底部有靠脚。按实购件复核防滑移、抗抬升和承载。",
+                            "V 槽喉宽 6.25。托面比 8 mm 参考款降低 4 mm，底部有靠脚。按实购件复核防滑移、抗抬升和承载。",
                         ],
                     ],
                 ),
             ],
             [
                 extrusion_page(),
-                detail(Page("铝型材厂商", "E02", "后装式层板托配合复核    /    五金单独报价"), profile),
+                detail(Page("铝型材厂商", "E02", "后装式层板托配合复核    /    五金单独报价"), profile, outline),
+                connection_page("铝型材厂商", "E03"),
             ],
         ),
         (
@@ -458,6 +510,8 @@ def packages(profile):
             [
                 cuts,
                 ids,
+                holes,
+                process,
                 panel,
                 (
                     "安装五金",
@@ -472,7 +526,7 @@ def packages(profile):
                     [
                         [
                             "配合",
-                            "后装式层板托宽 24、出挑 24、无孔，底部带靠脚。槽口 6.2 为示意值，按实物试配。",
+                            "后装式层板托宽 24、出挑 24、无孔，底部带靠脚。V 槽喉宽 6.25，按实物试配。",
                         ],
                         ["布置", "前后梁各 3 只，距梁左端 80、335、590。共 9 层，顶框不设托件。"],
                         [
@@ -503,8 +557,9 @@ def packages(profile):
             [
                 frame_page(),
                 plan_page(),
-                detail(Page("组装", "A03", "后装式层板托    /    直接搁放"), profile),
+                detail(Page("组装", "A03", "后装式层板托    /    直接搁放"), profile, outline),
                 assembly_page(),
+                connection_page("组装", "A05"),
             ],
         ),
     ]

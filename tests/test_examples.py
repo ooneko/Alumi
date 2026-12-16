@@ -1,6 +1,7 @@
 """检查独立 Sculta 示例、加工图纸共用的轮廓及可选的实体回归。"""
 
 import importlib.util
+import itertools
 import json
 import math
 import os
@@ -8,6 +9,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -15,12 +17,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from build_hinges import MODES, assembly
 from build_example import EXAMPLES, validate_rack
+import rack_shop
 from frame import sculta
 from import_profiles import contour
 from model import Design
 
 CONFIGS = ROOT / "configs"
 BASICS = EXAMPLES / "basics"
+THREE_WAY_JOINT = BASICS / "three-way-joint"
 RACK = EXAMPLES / "furniture" / "storage_rack"
 DESK = EXAMPLES / "furniture" / "desk"
 
@@ -258,6 +262,99 @@ class HardwareTests(unittest.TestCase):
 
 
 class ExampleTests(unittest.TestCase):
+    def test_three_way_joint(self):
+        model = THREE_WAY_JOINT / "model.sculta"
+        ids = parts(model.read_text(encoding="utf8"))
+        self.assertEqual(set(ids), {"Post", "CapX", "ButtonY", "ClipY", "BeamX", "SideY"})
+        self.assertEqual(
+            contour(model, "outline2020"),
+            contour(ROOT / "assets/profiles/2020.sculta", "outline2020"),
+        )
+        self.assertIn("makeClip2020(16.7,10.2,6.4,6.3)", ids["ClipY"])
+        self.assertEqual(set(parts((THREE_WAY_JOINT / "key.sculta").read_text())), {"KeyY"})
+
+    def solids(self, *sources):
+        import trimesh
+        from manifold3d import Manifold, Mesh64
+
+        meshes = {}
+        with tempfile.TemporaryDirectory() as tmp:
+            for source in sources:
+                out = Path(tmp) / f"{source.stem}.glb"
+                subprocess.run(
+                    sculta() + ["eval", "--strict", "--scene", "--out", out, source],
+                    check=True, capture_output=True,
+                )
+                scene = trimesh.load_scene(out)
+                for name in scene.graph.nodes_geometry:
+                    matrix, key = scene.graph[name]
+                    mesh = scene.geometry[key].copy().apply_transform(matrix).apply_scale(1000)
+                    mesh.merge_vertices(merge_norm=True, merge_tex=True)
+                    self.assertTrue(mesh.is_volume, name)
+                    solid = Manifold(Mesh64(mesh.vertices, mesh.faces.astype("uint64")))
+                    self.assertFalse(solid.is_empty(), name)
+                    meshes[name] = solid
+        return meshes
+
+    @unittest.skipUnless(
+        (os.getenv("SCULTA_BIN") or shutil.which("sculta"))
+        and importlib.util.find_spec("trimesh") and importlib.util.find_spec("manifold3d"),
+        "需要 Sculta、trimesh 和 manifold3d",
+    )
+    def test_storage_rack_fit(self):
+        meshes = self.solids(RACK / "rack.sculta", THREE_WAY_JOINT / "key.sculta")
+        tool = meshes.pop("KeyY")
+        for n, z in enumerate(rack_shop.Z, 1):
+            for post in ("LF", "LB", "RF", "RB"):
+                suffix = f"{n:02d}_{post}"
+                cap = meshes[f"CapX_{suffix}"]
+                clip = meshes[f"ClipY_{suffix}"]
+                button = meshes[f"ButtonY_{suffix}"]
+                column = meshes[f"Post_{post}"]
+                beam = meshes[f"Beam_{n:02d}_{post[1]}"]
+                side = meshes[f"Side_{n:02d}_{post[0]}"]
+                for a, b in itertools.combinations((cap, clip, button, column, beam, side), 2):
+                    # GLB 的单精度米坐标在接触面有舍入误差。只忽略厚度小于 0.0005 mm 的薄片。
+                    common = a ^ b
+                    if not common.is_empty():
+                        box = common.bounding_box()
+                        self.assertLess(min(box[i+3] - box[i] for i in range(3)), 0.0005, suffix)
+                front = post[1] == "F"
+                key = tool.rotate((0, 0 if front else 180, 0)).translate(
+                    (10 if post[0] == "L" else 700, z - 80, -10 if front else -270)
+                )
+                for part in (column, clip, button):
+                    self.assertLess(abs((key ^ part).volume()), 1e-4, suffix)
+                self.assertGreater((key ^ cap).volume(), 1, suffix)
+
+    @unittest.skipUnless(
+        (os.getenv("SCULTA_BIN") or shutil.which("sculta"))
+        and importlib.util.find_spec("trimesh") and importlib.util.find_spec("manifold3d"),
+        "需要 Sculta、trimesh 和 manifold3d",
+    )
+    def test_three_way_joint_fit(self):
+        meshes = self.solids(THREE_WAY_JOINT / "model.sculta", THREE_WAY_JOINT / "key.sculta")
+
+        def overlap(a, b):
+            return abs((a ^ b).volume())
+
+        for a, b in itertools.combinations(meshes, 2):
+            volume = overlap(meshes[a], meshes[b])
+            if {a, b} == {"KeyY", "CapX"}:
+                self.assertGreater(volume, 1, "杯头装入后应阻挡扳手")
+            else:
+                self.assertLess(volume, 1e-4, (a, b))
+
+        # GLB 使用米、Y 向上。转换为毫米后，CAD 的 +Y 对应 GLB 的 −Z。
+        button = meshes["ButtonY"].translate((0, -80, 0)).rotate((0, 0, 90)).translate((0, 80, 0))
+        side = meshes["SideY"].translate((0, 0, -0.2))
+        self.assertLess(overlap(button, side), 1e-4)
+        self.assertLess(overlap(meshes["ClipY"], side), 1e-4)
+        for part in (button, side, meshes["ClipY"]):
+            for dz in range(27):
+                moving = part.translate((0, dz, 0))
+                self.assertLess(overlap(moving, meshes["Post"]), 1e-4, dz)
+
     def test_hinge_sources(self):
         for key in MODES:
             source = EXAMPLES / "furniture" / "hinges" / (key + ".sculta")
@@ -278,8 +375,17 @@ class ExampleTests(unittest.TestCase):
         self.assertEqual(sum(k.startswith("Seat_") for k in ids), 54)
         self.assertEqual(sum(k.startswith("Deck_") for k in ids), 9)
         self.assertEqual(sum(k.startswith(("Beam_", "Side_", "Post_")) for k in ids), 44)
-        self.assertNotIn("Screw", rack)
-        self.assertNotIn("cut(", rack)
+        self.assertEqual(len(ids), 231)
+        self.assertEqual(
+            contour(RACK / "rack.sculta", "outline"),
+            contour(THREE_WAY_JOINT / "model.sculta", "outline2020"),
+        )
+        counts = {row[0]: row[3] for row in rack_shop.HARDWARE}
+        for prefix in ("ClipY", "ButtonY", "CapX"):
+            self.assertEqual(counts[prefix], 40)
+            self.assertEqual(sum(uid.startswith(prefix + "_") for uid in ids), counts[prefix])
+        self.assertEqual([row[1] for row in rack_shop.HOLE_ROWS], list(range(27, 2386, 262)))
+        self.assertEqual(rack_shop.HOLE_ROWS[-1], ["10", 2385, 10, 2390])
         self.assertEqual(sum(k.startswith("Carton_") for k in parts(show)), 18)
         self.assertIn("pitch = 262", rack)
         seat = contour(RACK / "rack.sculta", "seatOutline")
@@ -290,8 +396,8 @@ class ExampleTests(unittest.TestCase):
         )
         head = [(y, z) for y, z in seat if y < 0]
         a = math.radians(40)
-        self.assertLess(max(abs(y * math.sin(a) + z * math.cos(a)) for y, z in head), 3.1)
-        self.assertGreater(max(z for y, z in head), 3.1)
+        self.assertLess(max(abs(y * math.sin(a) + z * math.cos(a)) for y, z in head), 3.125)
+        self.assertGreater(max(z for y, z in head), 3.125)
         self.assertEqual(max(z for y, z in seat if y > 2), -2)
 
     @unittest.skipUnless(importlib.util.find_spec("shapely"), "配合检查需要 Shapely")
@@ -369,7 +475,14 @@ class ExampleTests(unittest.TestCase):
             source = path.read_text(encoding="utf8")
             model = models[path] = evaluate(source)
             self.assertEqual(set(model), set(parts(source)), path)
-            if path.parent.parent == BASICS:
+            if path.parent == THREE_WAY_JOINT and path.stem == "model":
+                self.assertEqual(model["CapX"]["bbox_min"][0], -8.5)
+                self.assertEqual(model["CapX"]["bbox_max"][0], 21.5)
+                self.assertEqual(model["ButtonY"]["bbox_max"][1], 17)
+                for name in ("BeamX", "SideY"):
+                    self.assertEqual(model[name]["bbox_max"][2], 90)
+                    self.assertGreater(model[name]["tags"]["thread"], 0)
+            elif path.parent.parent == BASICS and path.parent != THREE_WAY_JOINT:
                 config_path = CONFIGS / f"{path.parent.name}.json"
                 config = json.loads(config_path.read_text(encoding="utf8"))
                 expected = evaluate(Design(config).script)

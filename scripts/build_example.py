@@ -1,4 +1,4 @@
-"""将书桌或九层储物架的 Sculta 源文件导出为离线预览和配套加工包。"""
+"""将 Sculta 示例导出为离线预览和配套模型。"""
 
 import argparse
 import json
@@ -121,6 +121,21 @@ def check_size(parts, expected):
             raise ValueError(f"模型外廓与加工图 {expected} mm 不符")
 
 
+def three_way_joint(folder):
+    here = EXAMPLES / "basics" / "three-way-joint"
+    parts = export(here / "model.sculta", folder)
+    check_size(parts, (85, 75, 90))
+    if set(parts) != {"Post", "SideY", "ClipY", "ButtonY", "BeamX", "CapX"}:
+        raise ValueError("三向直角节点与预览件号不符")
+    export(here / "key.sculta", folder, step=False)
+    viewer(
+        here / "viewer.html",
+        folder,
+        "three-way-joint",
+        {"MODEL": "model", "KEY": "key"},
+    )
+
+
 def desk(folder):
     here = EXAMPLES / "furniture" / "desk"
     source = metadata()["E3030"]["source"]
@@ -175,14 +190,35 @@ def validate_rack(rack, show):
     check_size(rack, (710, 280, 2400))
     check_size(show, (734.5, 292, 2400))
     if (
-        len(rack) != 111
-        or len(show) != 293
+        len(rack) != 231
+        or len(show) != 413
         or not rack.keys() <= show.keys()
         or sum(k.startswith("Seat_") for k in rack) != 54
         or sum(k.startswith("Carton_") for k in show) != 18
-        or any(k.startswith(("Deck_10", "Seat_10", "Screw")) for k in rack)
+        or any(k.startswith(("Deck_10", "Seat_10")) for k in rack)
     ):
         raise ValueError("储物架件号与九层装配清单不符")
+    for lr, x, sx in [("L", 10, 1), ("R", 700, -1)]:
+        for fb, y, sy in [("F", 10, 1), ("B", 270, -1)]:
+            post = lr + fb
+            # 原芯孔加十组交叉孔，每组增加六个贯通环。
+            if rack["Post_" + post]["genus"] != 61:
+                raise ValueError(f"{post} 立柱孔数不符")
+            for n, z in enumerate(rack_shop.Z, 1):
+                for kind, cx, cy, size in (
+                    ("CapX", x + sx * 6.5, y, (30, 8.5, 8.5)),
+                    ("ButtonY", x, y + sy * 10.625, (9.5, 12.75, 9.5)),
+                    ("ClipY", x, y + sy * 9.35, (10.2, 4.7, 19)),
+                ):
+                    uid = f"{kind}_{n:02d}_{post}"
+                    for parts in (rack, show):
+                        part = parts[uid]
+                        for axis, center in enumerate((cx, cy, z)):
+                            if (
+                                abs(part["size"][axis] - size[axis]) > 1e-4
+                                or abs(part["bbox_min"][axis] + size[axis] / 2 - center) > 1e-4
+                            ):
+                                raise ValueError(f"{uid} 与三向角节点的尺寸或朝向不符")
     for n, base in enumerate(rack_shop.Z[:-1], 1):
         plate = rack[f"Deck_{n:02d}"]
         top = plate["bbox_max"][2]
@@ -215,7 +251,8 @@ def storage_rack(folder):
         for key in ("seat", "joint", "rack", "show")
     }
     validate_rack(models["rack"], models["show"])
-    viewer(here / "viewer.html", folder, "rack", {"MODEL": "show"})
+    export(EXAMPLES / "basics/three-way-joint/key.sculta", folder, step=False)
+    viewer(here / "viewer.html", folder, "rack", {"MODEL": "show", "KEY": "key"})
     template = (here / "support.tpl").read_text(encoding="utf8")
     for lang, title in [
         ("zh", "九层储物架 · 静力对比"),
@@ -228,15 +265,27 @@ def storage_rack(folder):
         )
         (folder / f"rack-support-{lang}.html").write_text(text, encoding="utf8")
     deck = shop._drawing([(0, 0), (668, 0), (668, 236), (0, 236)])
-    orders = rack_shop.packages(contour(here / "rack.sculta", "seatOutline"))
+    outline = contour(here / "rack.sculta", "outline")
+    orders = rack_shop.packages(contour(here / "rack.sculta", "seatOutline"), outline)
+    attribution = {
+        "profiles.md": (ROOT / "references/profiles.md").read_bytes(),
+        "LICENSE-Assets": (ROOT / "assets/LICENSE-Assets").read_bytes(),
+    }
     packages(
         folder,
         rack_shop.ISSUE,
-        "储物架 · 齐平内嵌层板",
+        "储物架 · 双钩扣件与穿柱杯头",
         orders,
         {
             "panels": {rack_shop.ISSUE + "-Deck-668x236-outline.dxf": deck},
-            "assembly": {"AR-710-F1-三维装配.html": (folder / "rack-zh.html").read_bytes()},
+            "extrusions": {
+                rack_shop.ISSUE + "-2020.dxf": shop._drawing(outline, circles=[(0, 0, 2.1)]),
+                **attribution,
+            },
+            "assembly": {
+                rack_shop.ISSUE + "-三维装配.html": (folder / "rack-zh.html").read_bytes(),
+                **attribution,
+            },
         },
     )
     with ZipFile(folder / "rack-cad.zip", "w", ZIP_DEFLATED) as z:
@@ -244,11 +293,27 @@ def storage_rack(folder):
             for suffix in (".sculta", ".glb", ".step"):
                 if stem != "show" or suffix != ".step":
                     z.write(folder / (stem + suffix), stem + suffix)
-        z.write(here / "README.md", "README.md")
+        for filename, content in attribution.items():
+            z.writestr(filename, content)
+        for filename in ("model.sculta", "key.sculta"):
+            z.write(EXAMPLES / "basics/three-way-joint" / filename, "three-way-joint/" + filename)
+        z.write(ROOT / "assets/profiles/2020.sculta", "2020.sculta")
+        readme = (here / "README.md").read_text(encoding="utf8")
+        z.writestr("README.md", readme.replace("../../basics/three-way-joint/", "three-way-joint/")
+                   .replace("../../../assets/profiles/", ""))
+        detail = (EXAMPLES / "basics/three-way-joint/README.md").read_text(encoding="utf8")
+        z.writestr("three-way-joint/README.md", detail.replace("../../furniture/storage_rack/", "../")
+                   .replace("../../../assets/profiles/", "../")
+                   .replace("../../../assets/hardware/connectors/", ""))
+        z.write(ROOT / "assets/hardware/connectors/Clip2020.sculta", "three-way-joint/Clip2020.sculta")
 
 
 if __name__ == "__main__":
-    builders = {"desk": desk, "storage-rack": storage_rack}
+    builders = {
+        "three-way-joint": three_way_joint,
+        "desk": desk,
+        "storage-rack": storage_rack,
+    }
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("example", choices=builders)
     parser.add_argument("-o", "--out", type=Path)

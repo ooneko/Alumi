@@ -1,0 +1,101 @@
+# 三向直角节点 · X 穿柱杯头，Y 双钩扣件与半圆头，Z 立柱。单位 mm。
+# 柱轴为 (0,0)，X、Y 两梁的端面分别位于 x=10、y=10。
+# 2020 · OpenBuilds V-Slot · X × Y = 20 × 20 mm，沿 +Z 拉伸。
+# FreeCAD-library · Charles Fox (@charles-fox) · CC BY 3.0 · https://creativecommons.org/licenses/by/3.0/
+# https://github.com/FreeCAD/FreeCAD-library/blob/abe9eaf5243196137c68b25dda740b30dae6a423/Mechanical%20Parts/Profiles%20EN/OpenBuilds/V-Slot-20x20-100mm.stl
+# 提取 STL 端面并按毫米拉伸。
+units("mm")
+
+# 截面外轮廓，中心为 (0,0)。
+outline2020 = [
+    (-4.58,-10), (-3.125,-8.545), (-3.125,-8.2), (-5.5,-8.2), (-5.5,-6.56066),
+    (-2.83934,-3.9), (2.83934,-3.9), (5.5,-6.56066), (5.5,-8.2), (3.125,-8.2),
+    (3.125,-8.545), (4.58,-10), (10,-10), (10,-4.58), (8.545,-3.125),
+    (8.2,-3.125), (8.2,-5.5), (6.56066,-5.5), (3.9,-2.83934), (3.9,2.83934),
+    (6.56066,5.5), (8.2,5.5), (8.2,3.125), (8.545,3.125), (10,4.58),
+    (10,10), (4.58,10), (3.125,8.545), (3.125,8.2), (5.5,8.2),
+    (5.5,6.56066), (2.83934,3.9), (-2.83934,3.9), (-5.5,6.56066), (-5.5,8.2),
+    (-3.125,8.2), (-3.125,8.545), (-4.58,10), (-10,10), (-10,4.58),
+    (-8.545,3.125), (-8.2,3.125), (-8.2,5.5), (-6.56066,5.5), (-3.9,2.83934),
+    (-3.9,-2.83934), (-6.56066,-5.5), (-8.2,-5.5), (-8.2,-3.125), (-8.545,-3.125),
+    (-10,-4.58), (-10,-10)
+]
+
+postLength = 90
+beamLength = 65
+sideLength = 55
+axisZ = postLength-10
+pitch = 0.8
+lip = 1.8
+gaugeClip2020 = 1.2
+recess = 6.5
+capLength = 25
+buttonLength = 10
+xGrip = 20-recess
+yGrip = lip+gaugeClip2020
+
+# Ø4.2 芯孔。沿局部 +Z 攻丝，螺纹只画在接头端。内外牙同相位，留示意间隙。
+pilot = [(2.1*cos(i*pi/24),-2.1*sin(i*pi/24)) for i in range(48)]
+def stock(length) = extrude2d(outline2020,0,length,holes=[pilot])
+def tapped(length,turns) = stock(length)
+    | cut(thread(2.12,2.58,pitch,turns) | move(0,0,-pitch))
+    | mat("Beam",color=(0.72,0.79,0.83),metallic=0.52,roughness=0.34)
+
+# 从 -X 面加工 Ø5.5 通孔与 Ø10 平底沉孔。-Y 面 Ø4.2 孔只走扳手。
+_post = stock(postLength)
+    | cut(cyl(2.75,24,axis=x,segs=48,at=(0,0,axisZ)))
+    | cut(cyl(5,recess+1,axis=x,segs=64,at=(-10+(recess-1)/2,0,axisZ)))
+    | cut(cyl(2.1,24,axis=y,segs=48,at=(0,0,axisZ)))
+    | mat("Post",color=(0.61,0.72,0.78),metallic=0.51,roughness=0.35)
+
+# 双钩扣件沿用 assets/hardware/connectors/Clip2020.sculta 的轮廓构造。
+# 沿用图 9291 的自由形状，未模拟受压变形。
+spanClip2020 = 19
+riseClip2020 = 4.7
+bandClip2020 = 5
+gapClip2020 = 0.38
+
+# 在 XZ 截面画右钩。外半径 r 取总高的一半，中心半径为 r-t/2。
+# 末端半圆与直段相切。reach 从外侧最宽处量到钩尖最内侧。
+def angleClip2020(u,v,r) = pi+atan2(v,u)-acos(r/sqrt(u*u+v*v))
+def arcClip2020(x,z,r,a,b,n) = [(x+r*cos(a+(b-a)*i/n),z+r*sin(a+(b-a)*i/n)) for i in range(n)]
+def pathClip2020(x,r,t,a,tx,tz) = (arcClip2020(x,r,r,-pi/2,pi/2,64)
+    + arcClip2020(x,r,r,pi/2,a,16) + [(x+r*cos(a),r+r*sin(a))]
+    + arcClip2020(tx,tz,t/2,a,pi,16) + arcClip2020(tx,tz,t/2,pi,a+pi,16)
+    + [(tx-t/2*cos(a),tz-t/2*sin(a))]
+    + arcClip2020(x,r,r-t,a,-pi/2,80) + [(x,t),(x-0.4,t),(x-0.4,0)])
+def hookClip2020(x,r,t,tx,tz) = extrude2d(pathClip2020(x,r,t,angleClip2020(x-tx,r-tz,r-t/2),tx,tz),-bandClip2020/2,bandClip2020/2)
+    | rot(90,0,0)
+def curlClip2020(reach) = hookClip2020((spanClip2020-riseClip2020)/2,riseClip2020/2,gaugeClip2020,spanClip2020/2-reach+gaugeClip2020/2,1.5*gaugeClip2020+gapClip2020)
+
+# 只有中间一段板料卷起，两边保留平肩。孔口倒角为估值。
+def makeClip2020(flat,depth,d,reach) = box(flat,depth,gaugeClip2020,z0=0)
+    | bevel(vertical,0.28,segs=5)
+    | cut(box(riseClip2020,bandClip2020,gaugeClip2020+2),at=[(spanClip2020/2,0,gaugeClip2020/2),(-spanClip2020/2,0,gaugeClip2020/2)])
+    | add(curlClip2020(reach))
+    | add(curlClip2020(reach) | mirror(x))
+    | cut(revolve([(0,-1),(d/2+0.16,-1),(d/2+0.16,0),(d/2,0.16),(d/2,gaugeClip2020-0.16),(d/2+0.16,gaugeClip2020),(d/2+0.16,gaugeClip2020+1),(0,gaugeClip2020+1)],segs=96))
+
+# 螺钉以梁端为 z=0，杆朝 +Z。握长是头下平面至梁端的距离。
+def shank(length,grip) = thread(2.01,2.5,pitch,length//pitch+5)
+    | move(0,0,-(grip//pitch+2)*pitch)
+    | intersect(cyl(2.6,length+0.15,z0=-grip-0.15,segs=48))
+_cap = revolve([(0,0),(4.1,0),(4.25,0.15),(4.25,4.8),(4.05,5),(0,5)],segs=64)
+    | cut(cyl(4/sqrt(3),3.5,segs=6,z0=2.5))
+    | rot(180,0,0) | move(0,0,-xGrip)
+    | add(shank(capLength,xGrip))
+    | mat("Cap",color=(0.08,0.32,0.38),metallic=0.43,roughness=0.31)
+_button = revolve([(0,0),(4.6,0),(4.75,0.15),(4.75,0.38),(4.57,0.88),
+                   (4.22,1.43),(3.76,1.93),(3.22,2.34),(2.61,2.62),(2.04,2.75),(0,2.75)],segs=64)
+    | cut(cyl(3/sqrt(3),2.6,segs=6,z0=1.15))
+    | rot(180,0,0) | move(0,0,-yGrip)
+    | add(shank(buttonLength,yGrip))
+    | mat("Button",color=(0.23,0.33,0.51),metallic=0.44,roughness=0.29)
+
+# 六个独立实体。先锁 Y，退出扳手后再装 X。
+Post = _post
+SideY = tapped(sideLength,14) | rot(-90,0,0) | move(0,10,axisZ)
+ClipY = makeClip2020(16.7,10.2,6.4,6.3) | rot(0,-90,0) | rot(0,0,-90) | move(0,10-yGrip,axisZ) | mat("Spring",color=(0.95,0.46,0.11),metallic=0.44,roughness=0.33)
+ButtonY = _button | rot(-90,0,0) | move(0,10,axisZ)
+BeamX = tapped(beamLength,20) | rot(0,90,0) | move(10,0,axisZ)
+CapX = _cap | rot(0,90,0) | move(10,0,axisZ)

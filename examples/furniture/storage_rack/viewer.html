@@ -6,13 +6,39 @@
 main{display:grid;grid-template-columns:minmax(0,1fr) 351px;height:calc(100dvh - 67px)}#stage{position:relative;overflow:hidden;background:radial-gradient(#cedde4 .8px,transparent .9px) 0 0/21px 21px,linear-gradient(150deg,#f4f8fa,#e8f0f3)}canvas,#labels{position:absolute;inset:0;width:100%;height:100%;display:block}canvas{touch-action:none}#labels,#caption,#hint{pointer-events:none}#caption{position:absolute;left:23px;top:19px;color:#405e70;font-size:13px;font-weight:600}#caption strong{font-size:16px;display:block;color:#173849}#hint{position:absolute;bottom:10px;left:0;width:100%;text-align:center;font-size:12px;color:#50697b}#loading{position:absolute;width:100%;text-align:center;top:46%;font-weight:600}#bar{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;background:#fff;border:1px solid var(--line);box-shadow:0 4px 15px #123c5010;border-radius:10px;padding:5px;gap:2px;white-space:nowrap}#bar button{border:0}
 aside{padding:19px 20px 24px;background:#fff;overflow-y:auto;border-left:1px solid var(--line)}nav,.row{display:flex;gap:7px}nav button,.row button{flex:1}nav{margin-bottom:17px}nav button{padding:10px 6px;font-size:14px}.alert{background:#fff3e8;color:#8a381c;border-left:3px solid #d9662a;border-radius:0 6px 6px 0;font-size:13px;padding:10px 12px}.alert strong{display:block;font-size:14px;margin-bottom:2px}section{border-bottom:1px solid var(--line);padding:16px 0}section:last-child{border-bottom:0;padding-bottom:0}section p{color:var(--dim);margin-top:6px;font-size:13px}section h2{margin-bottom:8px}.row{margin-top:10px}label{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;font-weight:600}label input{width:17px;height:17px;margin:0}label+small{display:block;color:var(--dim);margin-top:3px;font-size:12px}label:not(:first-of-type){margin-top:13px}input[type=range]{width:100%;margin:13px 0 4px}output{color:var(--accent);font-weight:650}#deckInfo{display:flex;justify-content:space-between;font-size:12px;color:var(--dim)}#phase{font-weight:650;color:var(--accent);min-height:20px}#wall{width:100%;margin-top:10px}.step{display:flex;gap:9px;align-items:baseline;margin:8px 0;font-size:13px}.step b{color:var(--accent);font-family:Menlo,monospace}#labels text{font:600 13px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;paint-order:stroke;stroke:#eff6f8;stroke-width:5px;stroke-linejoin:round;fill:#1b5c6b}[hidden]{display:none!important}
 @media(max-width:760px){header{height:56px;padding:0 14px;gap:8px}header b,header i{display:none}header h1{font-size:14px}header #size{font-size:10px}header svg{width:24px}main{display:block;height:auto}#stage{height:51dvh;min-height:310px;position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line)}aside{overflow:visible;padding:14px 17px 25px}#hint{display:none}#bar{bottom:8px}#bar button{padding:7px 9px;font-size:12px}#caption{left:12px;top:9px;font-size:11px}#caption strong{font-size:13px}#labels text{font-size:11px}nav{margin-bottom:10px}}
+#location select{min-width:0;flex:1;font:inherit;color:inherit;background:white;border:1px solid var(--line);border-radius:7px;padding:7px}
+#connection h2{margin-top:0}#connection label{margin-top:14px}
+#connection .step b{white-space:nowrap}
+#sequence{color:var(--accent);font-weight:600;min-height:40px}
+#caption,#hint{background:#f1f6f9df;border-radius:5px;padding:2px 5px}
+#postNote{font-size:12px}
+@media(max-width:760px){nav button{font-size:13px}}
 </style></head><body>
 <header><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#047569" fill-rule="evenodd" d="M0 0h12v4H6l6 7h8l6-7h-6V0h12v12h-4V6l-7 6v8l7 6v-6h4v12H20v-4h6l-6-7h-8l-6 7h6v4H0V20h4v6l7-6v-8L4 6v6H0ZM13 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/></svg><b>Alumi</b><i></i><h1>{{九层储物架|Nine-tier rack}}</h1><span id="size"></span></header>
 <main><div id="stage"><canvas id="view" aria-label="{{储物架三维模型|3D storage rack}}"></canvas><svg id="labels"></svg><div id="caption"><strong id="mode"></strong><span id="sub"></span></div><div id="loading">{{正在载入模型…|Loading model…}}</div>
 <div id="bar"><button data-view="iso">{{等轴|3D}}</button><button data-view="front">{{正面|Front}}</button><button data-view="right">{{右侧|Right}}</button><button data-view="back">{{背面|Rear}}</button><button id="fit">{{复位|Reset}}</button></div>
 <div id="hint">{{拖动旋转　·　滚轮或双指缩放　·　右键平移|Drag to orbit   ·   Scroll or pinch to zoom   ·   Right-drag to pan}}</div></div>
-<aside><nav><button id="all">{{整架|Full rack}}</button><button id="tier">{{第五层详图|Tier 5 detail}}</button></nav>
+<aside><nav><button id="all">{{整架|Full rack}}</button><button id="tier">{{第五层详图|Tier 5 detail}}</button><button id="corner">{{梁柱连接|Corners}}</button></nav>
 <div class="alert"><strong>{{必须四点墙固|Four wall anchors required}}</strong>{{固定前严禁装箱或推拉。双 X 不能替代墙固。承载与托件卡合仍需核验。|Do not load or push the rack before anchoring. X braces cannot replace wall anchors. Capacity and clip fit are unverified.}}</div>
+<div id="connection" hidden>
+<section><h2>{{三向节点 · 共 40 处|40 three-way corners}}</h2>
+<div id="location" class="row"><select id="frame" aria-label="{{框号|Frame}}"></select>
+<select id="post" aria-label="{{立柱|Post}}">
+<option value="LF">{{左前柱|Front left}}</option><option value="RF">{{右前柱|Front right}}</option>
+<option value="LB">{{左后柱|Rear left}}</option><option value="RB">{{右后柱|Rear right}}</option>
+</select></div>
+<p id="postNote"></p>
+<div class="row"><button id="lockY">{{锁侧梁|Tighten Y}}</button><button id="enterX">{{装杯头|Insert X}}</button><button id="doneX">{{装好|Fitted}}</button></div>
+<p id="sequence" aria-live="polite"></p>
+<label>{{型材透明|Ghost profiles}}<input type="checkbox" id="ghost" checked></label>
+<div class="row"><button id="above">{{俯视两颗螺丝|Top view}}</button><button id="outside">{{查看沉孔|Counterbore}}</button></div>
+</section>
+<section><h2>{{先锁 Y 向，再锁 X 向|Tighten Y before X}}</h2>
+<div class="step"><b>01</b><span>{{侧梁两端各预装双钩弹性扣件与 M5 × 10 半圆头。两端一起从柱顶滑入，先装最下层。|Fit a spring clip and M5 × 10 button head to each side rail end. Slide both clips down from the post tops, lowest rail first.}}</span></div>
+<div class="step"><b>02</b><span>{{用 3 mm 内六角扳手穿过 Ø4.2 工具孔，锁紧半圆头并退出扳手。先完成左右两片侧框。|Tighten through the Ø4.2 access holes with a 3 mm hex key. Withdraw the key. Complete both side frames first.}}</span></div>
+<div class="step"><b>03</b><span>{{前后梁两端各用 M5 × 25 杯头穿柱锁紧。Ø5.5 通孔，外侧 Ø10 平底沉孔深 6.5 mm。|Use an M5 × 25 cap screw at each front and rear rail end. Ø5.5 through hole with an outer Ø10 counterbore 6.5 mm deep.}}</span></div>
+<p>{{每种连接件各 40 件。两向梁端均攻 M5 × 0.8，整架简化显示螺纹。后装背撑会遮住部分工具孔，返拆前先检查。|40 of each part. Tap both rail types M5 × 0.8. Threads are simplified. Rear braces may cover access holes. Check before removal.}}</p>
+</section></div>
 <div id="whole">
 <section><h2>{{箱位预览|Box layout}}</h2><div class="row"><button id="empty">{{空架|Empty}}</button><button id="filled">{{装箱示意|18 boxes}}</button></div><p>{{9 层，每层 2 箱。顶框不铺板。|Nine tiers with two boxes per tier. The top frame stays open.}}</p>
 <button id="wall">{{查看四点墙固位置|Show anchor locations}}</button>
@@ -43,24 +69,37 @@ aside{padding:19px 20px 24px;background:#fff;overflow-y:auto;border-left:1px sol
 "use strict";
 const $=id=>document.getElementById(id),vec=(x,y,z)=>new T.Vector3(x,y,z);
 const model='/*MODEL*/';
-const state={detail:false,close:false,wall:false,loaded:false,pose:'iso',progress:70};
+const state={detail:false,step:'doneX',close:false,wall:false,loaded:false,pose:'iso',progress:70};
 const directions={iso:[.51,.3,1],under:[.14,-2.4,1],right:[1,0,0],front:[0,0,1],back:[0,0,-1]};
 const X=vec(1,0,0);
 function on(id,val){$(id).classList.toggle('on',val);$(id).setAttribute('aria-pressed',val)}
 const number=v=>Number(v.toFixed(1));
 function fail(err){console.error(err);$('loading').hidden=false;$('loading').textContent='{{请使用支持 WebGL 2 的浏览器。|Please use a WebGL 2 browser.}}'}
-new T.GLTFLoader().parseAsync(Uint8Array.from(atob(model),x=>x.charCodeAt(0)).buffer,'').then(({scene})=>start(scene)).catch(fail);
-function start(root){
+const load=data=>new T.GLTFLoader().parseAsync(Uint8Array.from(atob(data),x=>x.charCodeAt(0)).buffer,'');
+Promise.all([load(model),load('/*KEY*/')]).then(([rack,tool])=>start(rack.scene,tool.scene)).catch(fail);
+function start(root,key){
  const canvas=$('view'),stage=$('stage'),renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.001,50),controls=new T.OrbitControls(camera,canvas);
- scene.add(root,new T.HemisphereLight(0xffffff,0xb6c9d5,1.95));
+ scene.add(root,key,new T.HemisphereLight(0xffffff,0xb6c9d5,1.95));
  for(const [pos,power] of [[[3,6,4],1.75],[[-3,4,-2],1.15],[[4,2,-5],.85]]){
   const sun=new T.DirectionalLight(0xffffff,power);sun.position.set(...pos);scene.add(sun);
  }
- const nodes=root.children.map(node=>({node,id:node.name,pos:node.position.clone(),rot:node.quaternion.clone()}));
+ const nodes=root.children.map(node=>({node,id:node.name,solid:node.material,pos:node.position.clone(),rot:node.quaternion.clone()}));
  const deck=root.getObjectByName("Deck_05"),original=deck.material,ghost=original.clone();
  ghost.transparent=true;ghost.opacity=.21;ghost.depthWrite=false;
+ const clear=root.getObjectByName("Post_LF").material.clone();
+ clear.transparent=true;clear.opacity=.13;clear.depthWrite=false;clear.side=0;
+ const frame=$('frame'),post=$('post');
+ for(let i=10;i>=1;i--){
+   const n=String(i).padStart(2,'0');
+   frame.add(new Option('{{第 |Frame }}'+n+'{{ 框| }}',n));
+ }
+ function jointPosition(){
+   const [lr,fb]=post.value,n=frame.value,z=32+(Number(n)-1)*262;
+   const sx=lr==='L'?1:-1,sy=fb==='F'?1:-1;
+   return {n,lr,fb,z,sx,sy,x:sx===1?10:700,y:sy===1?10:270};
+ }
  const end=Math.PI/180;
  function project(x,y,z){
   const p=vec(x/1000,z/1000,-y/1000).project(camera);
@@ -98,13 +137,17 @@ function start(root){
  controls.addEventListener('change',repaint);
  function cameraFit(){
   const W=stage.clientWidth,H=stage.clientHeight;renderer.setSize(W,H,false);
-  const detail=state.detail,close=state.close&&detail;
-  const center=close?vec(.355,1.085,-.024):detail?vec(.355,1.175,-.14):vec(.355,1.15,-.14);
-  const dir=state.pose==='iso'?(close?[.62,.35,-1]:detail?[.22,.76,1]:directions.iso):directions[state.pose];
+  const joint=state.detail==='corner',detail=state.detail===true,close=state.close&&detail;
+  const {x,y,z,sx,sy}=jointPosition();
+  const center=joint?vec((x+(state.step==='enterX'?-9:1)*sx)/1000,z/1000,-(y+(state.step==='lockY'?-5:1)*sy)/1000):close?vec(.355,1.085,-.024):detail?vec(.355,1.175,-.14):vec(.355,1.15,-.14);
+  const dir=joint&&state.pose==='above'?[0,1,.0001]:
+   joint&&state.pose==='outside'?[-sx,.18,.26*sy]:
+   joint&&state.pose==='iso'?(state.step==='doneX'&&$('ghost').checked?[-.26*sx,1.2,.45*sy]:[-.8*sx,.56,.95*sy]):
+   state.pose==='iso'?(close?[.62,.35,-1]:detail?[.22,.76,1]:directions.iso):directions[state.pose];
   camera.position.copy(center).add(vec(...dir).normalize().multiplyScalar(5));
   camera.lookAt(center);controls.target.copy(center);camera.updateMatrixWorld();
-  const span=close?.195:detail?.92:1.29;
-  const height=close?.15:detail?.61:2.99;
+  const span=joint?(state.step==='enterX'?.125:.092):close?.195:detail?.92:1.29;
+  const height=joint?.075:close?.15:detail?.61:2.99;
   const r=Math.max(span/W,height/Math.max(H-66,180));
   camera.left=-W*r/2;camera.right=W*r/2;camera.top=H*r/2;camera.bottom=-H*r/2;
   camera.zoom=1;camera.updateProjectionMatrix();controls.update();
@@ -112,10 +155,24 @@ function start(root){
   repaint()
  }
  function update(){
-  const d=state.detail,q=state.progress;
+  const joint=state.detail==='corner',d=state.detail===true,q=state.progress;
+  const {n,lr,fb,x,y,z,sx,sy}=jointPosition();
+  const lock=state.step==='lockY',enter=state.step==='enterX',suffix=n+'_'+lr+fb;
+  key.visible=joint&&lock;
+  key.rotation.y=sy===1?0:Math.PI;
+  key.position.set(x/1000,(z-80)/1000,-y/1000);
+  const rails=['Post_'+lr+fb,'Side_'+n+'_'+lr];
+  if(!lock)rails.push('Beam_'+n+'_'+fb);
   deck.material=d&&state.close?ghost:original;
   const raised=Math.max(0,Math.min(1,(100-q)/30))*210,angle=Math.max(0,Math.min(1,(70-q)/40))*40,dist=Math.max(0,(30-q)/30)*12;
-  for(const {id,node,pos,rot} of nodes){
+  for(const {id,node,pos,rot,solid} of nodes){
+    if(/^(Post|Beam|Side)_/.test(id))node.material=joint&&$('ghost').checked?clear:solid;
+    if(id.startsWith('CapX_'))node.position.copy(pos);
+    if(joint){
+      node.visible=rails.includes(id)||id==='ClipY_'+suffix||id==='ButtonY_'+suffix||(!lock&&id==='CapX_'+suffix);
+      if(enter&&id==='CapX_'+suffix)node.position.x-=sx*.04;
+      continue;
+    }
     node.visible=d?/^(Deck|Seat|Beam|Side)_05(?:_|$)/.test(id):
      id.startsWith('Carton')?state.loaded:id.startsWith('Br_')?$('brace').checked:id.startsWith('Panel_')?$('peg').checked:id.startsWith('Hook_')?$('hooks').checked:true;
     if(!id.startsWith('Seat_05')&&id!=='Deck_05')continue;
@@ -130,14 +187,25 @@ function start(root){
      }
     }
   }
-  $('whole').hidden=d;$('detail').hidden=!d;
+  $('whole').hidden=d||joint;$('detail').hidden=!d;$('connection').hidden=!joint;
+  on('corner',joint);
+  for(const step of ['lockY','enterX','doneX'])on(step,step===state.step);
+  on('above',state.pose==='above');on('outside',state.pose==='outside');
   $('size').textContent=($('hooks').checked?'734.5':'710')+' × '+($('brace').checked?'292':'280')+' × 2400 mm';
   $('mode').textContent=d?(state.close?'{{前梁中托|Center front clip}}':'{{第五层 · 齐平内嵌|Tier 5 · Flush fit}}'):state.wall?'{{墙固参考点|Anchor layout}}':'{{整架 · 2020 型材|Full rack · 20 × 20}}';
   $('sub').textContent=d?'{{落座标高 1090 mm|Seated height 1,090 mm}}':state.wall?'{{参考标高 · mm|Reference heights · mm}}':'{{外廓尺寸 · mm|Overall dimensions · mm}}';
+  if(joint){
+    $('mode').textContent=post.selectedOptions[0].text+' · '+frame.selectedOptions[0].text;
+    $('sub').textContent='{{梁心离地 |Rail center }}'+z+' mm';
+    $('postNote').textContent='{{两向孔心距柱底 |Hole centers from post bottom }}'+(z-5)+' mm{{，不含脚垫。|, excluding pad.}}';
+    $('sequence').textContent=lock?'{{棕色为扳手。锁紧蓝色半圆头后，先抽出扳手。|Withdraw the brown hex key after tightening the blue button head.}}':
+     enter?'{{沿 X 向穿柱，绿色杯头拧入横梁。此处为装入前的位置。|Insert the green cap screw along X through the post into the rail. Shown before insertion.}}':
+     '{{杯头低于柱面 1.5 mm。螺杆挡住扳手通道，拆卸时先退杯头。|The cap head sits 1.5 mm below the face. Remove this screw first to clear the key path.}}';
+  }
   $('state').textContent=number(angle)+'° · '+number(raised)+' mm';
   $('phase').textContent=q<30?'{{槽口外距离|Gap to slot}} '+number(dist)+' mm':q<70?'{{托件仰角|Clip tilt}} '+number(angle)+'°':q===100?'{{层板已落座|Board seated}}':'{{层板抬高|Board lift}} '+number(raised)+' mm';
   $('progress').value=q;
-  on('all',!d);on('tier',d);on('empty',!state.loaded);on('filled',state.loaded);on('wall',state.wall);on('closeup',state.close);on('overview',!state.close&&state.pose!=='under');on('under',state.pose==='under');on('lift',q===70);on('seat',q===100);
+  on('all',!d&&!joint);on('tier',d);on('empty',!state.loaded);on('filled',state.loaded);on('wall',state.wall);on('closeup',state.close);on('overview',!state.close&&state.pose!=='under');on('under',state.pose==='under');on('lift',q===70);on('seat',q===100);
   repaint()
  }
  let anim=0;
@@ -159,6 +227,14 @@ function start(root){
  function switchTo(d,close=false,pose='iso',wall=false){
   cancelAnimationFrame(anim);Object.assign(state,{detail:d,close,pose,wall});update();cameraFit();
  }
+ $('corner').onclick=()=>switchTo('corner');
+ frame.onchange=post.onchange=()=>switchTo('corner');
+ for(const step of ['lockY','enterX','doneX'])$(step).onclick=()=>{
+   state.step=step;$('ghost').checked=step!=='enterX';switchTo('corner')
+ };
+ $('ghost').onchange=update;
+ $('above').onclick=()=>{state.step='doneX';$('ghost').checked=true;switchTo('corner',false,'above')};
+ $('outside').onclick=()=>{state.step='lockY';$('ghost').checked=false;switchTo('corner',false,'outside')};
  $('all').onclick=()=>switchTo(false);$('tier').onclick=()=>switchTo(true);
  $('empty').onclick=()=>{state.loaded=false;update()};$('filled').onclick=()=>{state.loaded=true;update()};
  $('brace').onchange=()=>switchTo(false,false,$('brace').checked?'back':'iso');
@@ -173,10 +249,11 @@ function start(root){
  for(const btn of document.querySelectorAll('[data-view]'))btn.onclick=()=>switchTo(state.detail,state.close,btn.dataset.view);
  $('fit').onclick=()=>switchTo(state.detail,state.close);
  controls.addEventListener("start",()=>{
+   on('above',false);on('outside',false);
    if(state.wall){state.wall=false;on('wall',false);update()}
    for(const btn of document.querySelectorAll('[data-view]'))btn.classList.remove('on')
  });
  new ResizeObserver(cameraFit).observe(stage);
- $('loading').hidden=true;switchTo(false)
+ $('loading').hidden=true;switchTo(location.hash==='#corner'?'corner':false)
 }
 </script></body></html>

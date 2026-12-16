@@ -18,9 +18,9 @@ const labels = {
       "拼装骨架",
       "先把框架搭好",
       "上下共 10 道框，顶框不铺板。",
-      "临时支稳，校方后紧固内置接头。",
+      "先锁侧梁半圆头，再装穿柱杯头。",
       "44 根型材   /   4 个脚垫",
-      "内置接头按实物选型",
+      "临时支稳，校方后紧固",
     ],
     [
       "防倾倒",
@@ -35,7 +35,7 @@ const labels = {
       "从槽口装进去",
       "从架内侧将托面向上倾。",
       "插入卡头，再向下转平。",
-      "约 40°   /   示例槽宽 6.2 mm",
+      "约 40°   /   V 槽喉宽 6.25 mm",
       "先用实物试装，检查卡合",
     ],
     [
@@ -99,10 +99,10 @@ const labels = {
     [
       "FRAME",
       "Build the frame first",
-      "Leave the top frame open. Brace the",
-      "rack, square it and secure the joints.",
+      "Tighten side rail button heads first.",
+      "Then fit the cap screws across the posts.",
       "44 extrusions   /   4 foot pads",
-      "Check the concealed connectors",
+      "Brace the frame and check square",
     ],
     [
       "TIP PREVENTION",
@@ -117,7 +117,7 @@ const labels = {
       "Tilt, insert, rotate",
       "Tilt the support up from inside the rack.",
       "Insert the hook and rotate it down.",
-      "About 40°   /   6.2 mm slot",
+      "About 40°   /   6.25 mm throat",
       "Test the fit on your extrusion",
     ],
     [
@@ -219,6 +219,9 @@ window.setup = async ({ model, sample, width, height }) => {
   const parts = {},
     mat = {
       Aluminium: solid(0x9caeb9, 0.53, 0.36),
+      Spring: solid(0xe78330, 0.44),
+      Cap: solid(0x125868, 0.43),
+      Button: solid(0x394f83, 0.44),
       Pad: solid(0x263a49, 0.3, 0.32),
       SlotSeat: solid(0xf26b26, 0.34, 0.41),
       Birch: solid(0xc38e52, 0.02, 0.58),
@@ -259,8 +262,8 @@ window.setup = async ({ model, sample, width, height }) => {
     "",
   );
   insert(closeup, "Sample_");
-  if (Object.keys(parts).length !== 296 || !parts.Seat_05_FC || !parts.Sample_Seat)
-    throw Error("Use the AR-710-F1 model");
+  if (Object.keys(parts).length !== 416 || !parts.CapX_10_LF || !parts.Seat_05_FC || !parts.Sample_Seat)
+    throw Error("Use the AR-710-T1 model");
   const shadowTexture = document.createElement("canvas");
   shadowTexture.width = shadowTexture.height = 256;
   const sx = shadowTexture.getContext("2d"),
@@ -330,7 +333,8 @@ window.setup = async ({ model, sample, width, height }) => {
       .addScaledVector(Y, side * 12 * (1 - ease(u, 0.06, 0.49)));
     p.obj.quaternion.setFromAxisAngle(X, angle);
   }
-  const isFrame = (p) => ["Post", "Beam", "Side", "Pad"].includes(p.type);
+  const isRail = (p) => ["Post", "Beam", "Side", "Pad"].includes(p.type);
+  const isFrame = (p) => isRail(p) || ["ClipY", "ButtonY", "CapX"].includes(p.type);
   const isShelf = (p) => p.type === "Seat" || p.type === "Deck";
   const isBox = (p) => p.type.startsWith("Carton");
   const frame = () => all(isFrame);
@@ -348,7 +352,8 @@ window.setup = async ({ model, sample, width, height }) => {
     } else if (i === 1) {
       cameraAt([355, 140, 1200], 29 + 12 * a, 12, 2910 - 210 * a);
       const spread = 1 - ease(t, 3.54, 6.1);
-      all(isFrame, (p) =>
+      // Only show installed fasteners once the frame has closed.
+      all(spread ? isRail : isFrame, (p) =>
         V(
           (p.center.x < 355 ? -1 : 1) * (p.type === "Beam" ? 0 : 256) * spread,
           (p.center.y < 140 ? -1 : 1) * (p.type === "Side" ? 0 : 245) * spread,
@@ -377,7 +382,7 @@ window.setup = async ({ model, sample, width, height }) => {
         i === 4 ? 41 + 18 * a : 51 - 25 * a,
         i === 4 ? 740 - 72 * a : 895 - 175 * a,
       );
-      all((p) => select(p) && isFrame(p));
+      all((p) => select(p) && isRail(p));
       for (const p of Object.values(parts))
         if (p.type === "Seat" && select(p)) {
           const side = p.center.y < 140 ? 1 : -1;
